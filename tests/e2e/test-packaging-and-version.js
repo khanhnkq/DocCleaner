@@ -162,6 +162,8 @@ async function runTests() {
     assert.ok(!zipList.includes('.git/'), 'ZIP must NOT contain .git/');
     assert.ok(!/\s\.git(\s|$)/m.test(zipList), 'ZIP must NOT contain worktree .git file');
     assert.ok(!zipList.includes('.github/'), 'ZIP must NOT contain .github/');
+    assert.ok(!zipList.includes('uninstall.html'), 'ZIP must NOT contain uninstall.html');
+    assert.ok(!zipList.includes('report.html'), 'ZIP must NOT contain report.html');
   });
 
   // =========================================================================

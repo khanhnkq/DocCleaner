@@ -18,6 +18,47 @@
   let cachedDocsCount = 0;
   let isInitialized = false;
 
+  const REPORT_BUG_BASE_URL = 'https://khanhnkq.github.io/DocCleaner/report.html';
+
+  function buildPopupReportUrl(opts = {}) {
+    const params = new URLSearchParams();
+    let version = opts.v || '';
+    if (!version) {
+      try {
+        if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getManifest === 'function') {
+          version = chrome.runtime.getManifest().version || '';
+        }
+      } catch (e) {}
+    }
+    params.set('v', version || '2.0.0');
+
+    let safeUrl = '';
+    const rawUrl = typeof opts.url === 'string' ? opts.url.trim() : '';
+    if (rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          safeUrl = rawUrl.slice(0, 500);
+        }
+      } catch (e) {}
+    }
+
+    let site = opts.site;
+    if (!site) {
+      const lower = safeUrl.toLowerCase();
+      if (lower.includes('studocu.com') || lower.includes('studocu.vn')) site = 'studocu';
+      else if (lower.includes('scribd.com')) site = 'scribd';
+      else site = 'other';
+    }
+    params.set('site', site);
+    if (safeUrl) params.set('url', safeUrl);
+    params.set('lang', normalizeDocLang(opts.lang || currentLang));
+    params.set('shield', (opts.shield === 'off' || opts.shield === false) ? 'off' : 'on');
+    params.set('blurred', (opts.blurred === 'yes' || opts.blurred === true) ? 'yes' : 'no');
+    params.set('source', opts.source || 'popup');
+    return `${REPORT_BUG_BASE_URL}?${params.toString()}`;
+  }
+
   // Safe i18n accessors
   function getT(lang, key, params) {
     if (typeof window !== 'undefined' && typeof window.t === 'function') {
@@ -422,6 +463,15 @@
     if (emptyDesc) {
       emptyDesc.innerText = getT(norm, currentFilter === 'starred' ? 'emptyStarredDesc' : 'emptyRecentsDesc');
     }
+
+    const reportBugBtn = document.getElementById('reportBugBtn');
+    if (reportBugBtn) {
+      const tooltip = getT(norm, 'reportBugTooltip');
+      if (tooltip) {
+        reportBugBtn.title = tooltip;
+        reportBugBtn.setAttribute('aria-label', tooltip);
+      }
+    }
   }
 
   // Context & Tab Status
@@ -711,6 +761,48 @@
   }
 
   function setupActionButtons() {
+    // Report Bug Button
+    const reportBugBtn = document.getElementById('reportBugBtn');
+    if (reportBugBtn && !reportBugBtn._dc_bound) {
+      reportBugBtn._dc_bound = true;
+      reportBugBtn.addEventListener('click', async () => {
+        let tabUrl = '';
+        let shieldEnabled = true;
+        try {
+          if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.query) {
+            const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+            if (tabs && tabs[0] && tabs[0].url) {
+              tabUrl = tabs[0].url;
+            }
+          }
+        } catch (e) {}
+
+        try {
+          const shieldToggle = document.getElementById('cookieShieldToggle');
+          if (shieldToggle) {
+            shieldEnabled = Boolean(shieldToggle.checked);
+          } else if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+            const stored = await chrome.storage.local.get(['dc_cookie_shield']);
+            shieldEnabled = stored.dc_cookie_shield !== false;
+          }
+        } catch (e) {}
+
+        const reportUrl = buildPopupReportUrl({
+          url: tabUrl,
+          lang: currentLang,
+          shield: shieldEnabled ? 'on' : 'off',
+          blurred: 'no',
+          source: 'popup'
+        });
+
+        if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.create) {
+          chrome.tabs.create({ url: reportUrl });
+        } else if (typeof window !== 'undefined' && window.open) {
+          window.open(reportUrl, '_blank', 'noopener,noreferrer');
+        }
+      });
+    }
+
     // Buy Me A Coffee Button
     const coffeeBtn = document.getElementById('coffeeBtn');
     if (coffeeBtn && !coffeeBtn._dc_bound) {

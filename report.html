@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocCleaner — Quick Bug Report</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/icon32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/icon16.png">
+
+  <style>
+    /* ==========================================================================
+       DocCleaner Quick Bug Report — Graphic Poster Pure Flat Architecture
+       Palette: #091b42 navy, #193582 blue, #f6f7ef cream, #c6eb34 lime,
+                #58c474 green, #d94826 / #ff6b4a coral-amber
+       Rules: ZERO box-shadow, ZERO filter, ZERO backdrop-filter, ZERO emoji
+       ========================================================================== */
+
+    :root {
+      --navy: #091b42;
+      --primary-blue: #193582;
+      --slate: #5e6d8a;
+      --cream: #f6f7ef;
+      --white: #ffffff;
+      --lime: #c6eb34;
+      --lime-hover: #d4f73e;
+      --green: #58c474;
+      --coral: #d94826;
+      --coral-soft: #fff1ed;
+      --coral-accent: #ff6b4a;
+      --border-crisp: 1.5px solid #091b42;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--cream);
+      color: var(--navy);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 36px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .page-container {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      background-color: var(--navy);
+      color: var(--white);
+      border: var(--border-crisp);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--white);
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1.5px solid var(--cream);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .version-tag {
+      background-color: var(--lime);
+      color: var(--navy);
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      white-space: nowrap;
+    }
+
+    /* 4-Pill Language Switcher */
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background-color: var(--cream);
+      border: var(--border-crisp);
+      border-radius: 9999px;
+      padding: 2px 4px;
+      flex-shrink: 0;
+    }
+
+    .lang-opt {
+      background: transparent;
+      border: none;
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 7px;
+      border-radius: 9999px;
+      cursor: pointer;
+      line-height: 1;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-opt:hover {
+      color: var(--navy);
+    }
+
+    .lang-opt.active {
+      background-color: var(--navy);
+      color: var(--lime);
+    }
+
+    .lang-opt:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 1px;
+    }
+
+    /* Main Card */
+    .card {
+      background-color: var(--white);
+      border: var(--border-crisp);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .header-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bug-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--coral-soft);
+      color: var(--coral);
+      border: 1.5px solid var(--coral);
+      border-radius: 9999px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+
+    .subtext {
+      color: var(--slate);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* Pre-filled Context Strip */
+    .context-strip {
+      background-color: var(--cream);
+      border: var(--border-crisp);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .context-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .context-label-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .context-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .site-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 6px;
+      border: 1.5px solid var(--navy);
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: var(--navy);
+      background-color: var(--white);
+      text-transform: uppercase;
+    }
+
+    .site-badge.studocu {
+      background-color: var(--lime);
+    }
+
+    .site-badge.scribd {
+      background-color: var(--green);
+    }
+
+    .context-meta {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--slate);
+    }
+
+    .captured-url-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--white);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+
+    .captured-url-icon {
+      color: var(--primary-blue);
+      flex-shrink: 0;
+    }
+
+    .captured-url-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .manual-url-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .manual-url-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      background-color: var(--white);
+      color: var(--navy);
+      border: var(--border-crisp);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary-blue);
+      background-color: #ffffff;
+    }
+
+    /* Form & 4 Big 1-Tap Issue Cards */
+    .report-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .issue-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .issue-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 68px;
+      padding: 14px;
+      background-color: var(--cream);
+      color: var(--navy);
+      border: var(--border-crisp);
+      border-radius: 14px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+      outline: none;
+    }
+
+    .issue-card:hover {
+      transform: translateY(-2px);
+      background-color: var(--white);
+    }
+
+    .issue-card:focus-visible {
+      outline: 2.5px solid var(--primary-blue);
+      outline-offset: 2px;
+    }
+
+    .issue-card.selected {
+      background-color: var(--coral-soft);
+      border: 2px solid var(--coral);
+    }
+
+    .issue-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: var(--border-crisp);
+      background-color: var(--white);
+      color: var(--coral);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .issue-card.selected .issue-icon {
+      background-color: var(--coral);
+      color: var(--white);
+      border-color: var(--coral);
+    }
+
+    .issue-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+      flex: 1;
+    }
+
+    .issue-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--navy);
+      background-color: var(--white);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .issue-card.selected .issue-check {
+      background-color: var(--coral);
+      border-color: var(--coral);
+    }
+
+    .issue-check::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: transparent;
+    }
+
+    .issue-card.selected .issue-check::after {
+      background-color: var(--white);
+    }
+
+    /* Optional 1-Line Note */
+    .note-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .note-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--slate);
+    }
+
+    /* Submit CTA */
+    .submit-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px 20px;
+      background-color: var(--lime);
+      color: var(--navy);
+      border: var(--border-crisp);
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background-color: var(--lime-hover);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .submit-btn:disabled {
+      background-color: #e2e8f0;
+      color: var(--slate);
+      border-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .submit-btn:focus-visible {
+      outline: 2.5px solid var(--navy);
+      outline-offset: 2px;
+    }
+
+    .submit-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--slate);
+    }
+
+    .submit-hint.hidden {
+      display: none;
+    }
+
+    /* Instant Confirmation Screen */
+    .success-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      padding: 20px 12px 10px;
+    }
+
+    .success-box.show {
+      display: flex;
+    }
+
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background-color: var(--green);
+      color: var(--navy);
+      border: var(--border-crisp);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .success-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .success-text {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--slate);
+      max-width: 420px;
+    }
+
+    .close-btn {
+      padding: 12px 24px;
+      background-color: var(--navy);
+      color: var(--cream);
+      border: var(--border-crisp);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background-color: var(--primary-blue);
+    }
+
+    .close-fallback {
+      display: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--slate);
+      padding: 4px 0;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 16px 12px 28px;
+      }
+      .top-bar {
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      .card {
+        padding: 18px 16px;
+      }
+      .issue-grid {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 1.22rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-container">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <a href="https://khanhnkq.github.io/DocCleaner/" class="brand-group" aria-label="DocCleaner Home">
+        <img src="icons/icon32.png" alt="DocCleaner Logo" width="26" height="26" class="brand-logo">
+        <span class="brand-name">DocCleaner</span>
+        <span class="version-tag" id="version-badge">v2.0.0</span>
+      </a>
+
+      <div class="lang-switch" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-opt" data-lang="vi">VN</button>
+        <button type="button" class="lang-opt active" data-lang="en">EN</button>
+        <button type="button" class="lang-opt" data-lang="es">ES</button>
+        <button type="button" class="lang-opt" data-lang="fr">FR</button>
+      </div>
+    </header>
+
+    <!-- Main Report Card -->
+    <main class="card">
+      <div class="header-block">
+        <div class="eyebrow-row">
+          <span class="bug-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m8 2 1.88 1.88"></path>
+              <path d="M14.12 3.88 16 2"></path>
+              <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"></path>
+              <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"></path>
+              <path d="M12 20v-9"></path>
+            </svg>
+            <span id="i18n-badge-pill">2-Click Report</span>
+          </span>
+        </div>
+        <h1 id="i18n-heading">Report a broken document page</h1>
+        <p class="subtext" id="i18n-subtext">Your page link is already filled in. Just tap 1 issue below and press send.</p>
+      </div>
+
+      <!-- Pre-filled Read-Only Context Strip -->
+      <section class="context-strip" aria-label="Page context">
+        <div class="context-top">
+          <div class="context-label-row">
+            <span class="context-label" id="i18n-context-label">Detected Page</span>
+            <span class="site-badge" id="context-site-badge">Web</span>
+          </div>
+          <span class="context-meta" id="context-meta-text"></span>
+        </div>
+
+        <div class="captured-url-box" id="captured-url-box">
+          <svg class="captured-url-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span class="captured-url-text" id="captured-url-text"></span>
+        </div>
+
+        <div class="manual-url-wrap" id="manual-url-wrap">
+          <label for="manual-url-input" class="manual-url-label" id="i18n-manual-url-label">Document link (Optional):</label>
+          <input type="url" id="manual-url-input" class="text-input" placeholder="https://www.studocu.com/..." maxlength="500">
+        </div>
+      </section>
+
+      <!-- Ultra-Simple 1-Tap Report Form -->
+      <form class="report-form" id="report-form">
+        <h2 class="step-title" id="i18n-step-title">1. What went wrong?</h2>
+
+        <div class="issue-grid" role="radiogroup" aria-labelledby="i18n-step-title">
+          <button type="button" class="issue-card" id="issue-card-blurred_pages" data-issue="blurred_pages" aria-pressed="false">
+            <span class="issue-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <span class="issue-label" id="i18n-issue-blurred_pages">Pages are blurred or locked</span>
+            <span class="issue-check" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="issue-card" id="issue-card-missing_pages" data-issue="missing_pages" aria-pressed="false">
+            <span class="issue-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+                <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+                <path d="m9.5 12.5 5 5"></path>
+                <path d="m14.5 12.5-5 5"></path>
+              </svg>
+            </span>
+            <span class="issue-label" id="i18n-issue-missing_pages">Missing or blank pages</span>
+            <span class="issue-check" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="issue-card" id="issue-card-pdf_export_fail" data-issue="pdf_export_fail" aria-pressed="false">
+            <span class="issue-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect width="12" height="8" x="6" y="14"></rect>
+              </svg>
+            </span>
+            <span class="issue-label" id="i18n-issue-pdf_export_fail">Cannot export or print PDF</span>
+            <span class="issue-check" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="issue-card" id="issue-card-layout_or_ads" data-issue="layout_or_ads" aria-pressed="false">
+            <span class="issue-icon" aria-hidden="true">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                <path d="M3 9h18"></path>
+                <path d="M9 21V9"></path>
+              </svg>
+            </span>
+            <span class="issue-label" id="i18n-issue-layout_or_ads">Ads still showing / layout issue</span>
+            <span class="issue-check" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <!-- Optional 1-line Note -->
+        <div class="note-wrap">
+          <label for="note-input" class="note-label" id="i18n-note-label">Extra note (Optional)</label>
+          <input type="text" id="note-input" class="text-input" maxlength="300" placeholder="Optional note (not required)...">
+        </div>
+
+        <!-- 1-Tap Submit -->
+        <div class="submit-block">
+          <button type="submit" id="submit-btn" class="submit-btn" disabled>Send Bug Report</button>
+          <p class="submit-hint" id="i18n-submit-hint">Tap 1 issue card above to send immediately.</p>
+        </div>
+      </form>
+
+      <!-- Instant Confirmation Screen -->
+      <div class="success-box" id="success-box" role="status" aria-live="polite">
+        <div class="success-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <h2 class="success-title" id="i18n-success-title">Bug Report Sent</h2>
+        <p class="success-text" id="i18n-success-text">Thank you — we will inspect this link as soon as possible.</p>
+        <button type="button" class="close-btn" id="close-tab-btn"><span id="i18n-close-btn">Close Tab</span></button>
+        <p class="close-fallback" id="i18n-close-fallback">You can now safely close this tab.</p>
+      </div>
+    </main>
+
+    <footer>
+      <p id="i18n-footer-copy">DocCleaner — Free & Open-Source Study Tool</p>
+    </footer>
+  </div>
+
+  <script>
+    const translations = {
+      vi: {
+        badgePill: "Báo lỗi 2 chạm",
+        heading: "Báo lỗi trang tài liệu",
+        subtext: "Link trang đã được điền sẵn. Chỉ cần chạm chọn 1 lỗi rồi bấm gửi ngay.",
+        contextLabel: "Trang gặp lỗi",
+        manualUrlLabel: "Link tài liệu gặp lỗi (Không bắt buộc):",
+        stepTitle: "1. Trang này đang bị lỗi gì?",
+        blurred_pages: "Trang bị mờ / khóa",
+        missing_pages: "Thiếu trang / trang trắng",
+        pdf_export_fail: "Không tải / in được PDF",
+        layout_or_ads: "Còn quảng cáo / lỗi hiển thị",
+        noteLabel: "Ghi chú thêm (Không bắt buộc)",
+        notePlaceholder: "Ghi chú thêm nếu có (không bắt buộc)...",
+        submitBtn: "Gửi báo lỗi ngay",
+        submitting: "Đang gửi báo lỗi...",
+        submitHint: "Chạm chọn 1 ô lỗi ở trên để bật nút gửi ngay.",
+        successTitle: "Đã gửi báo lỗi!",
+        successText: "Đã gửi báo lỗi! Cảm ơn bạn — tụi mình sẽ kiểm tra link này sớm nhất.",
+        closeBtn: "Đóng tab",
+        closeFallback: "Bạn có thể đóng tab này lại ngay bây giờ.",
+        footerCopy: "DocCleaner — Công cụ học tập miễn phí 100%"
+      },
+      en: {
+        badgePill: "2-Click Report",
+        heading: "Report a broken document page",
+        subtext: "Your page link is pre-filled. Just tap 1 issue below and press send.",
+        contextLabel: "Detected Page",
+        manualUrlLabel: "Document link (Optional):",
+        stepTitle: "1. What went wrong?",
+        blurred_pages: "Pages are blurred or locked",
+        missing_pages: "Missing or blank pages",
+        pdf_export_fail: "Cannot export or print PDF",
+        layout_or_ads: "Ads still showing / layout issue",
+        noteLabel: "Extra note (Optional)",
+        notePlaceholder: "Optional note (not required)...",
+        submitBtn: "Send Bug Report",
+        submitting: "Sending report...",
+        submitHint: "Tap 1 issue card above to enable sending.",
+        successTitle: "Bug Report Sent!",
+        successText: "Bug report sent! Thank you — we will inspect this link as soon as possible.",
+        closeBtn: "Close Tab",
+        closeFallback: "You can safely close this browser tab now.",
+        footerCopy: "DocCleaner — Free & Open-Source Study Tool"
+      },
+      es: {
+        badgePill: "Reporte en 2 clics",
+        heading: "Reportar un problema en la página",
+        subtext: "El enlace ya está completado. Solo elige 1 problema abajo y pulsa enviar.",
+        contextLabel: "Página detectada",
+        manualUrlLabel: "Enlace del documento (Opcional):",
+        stepTitle: "1. ¿Qué ocurrió?",
+        blurred_pages: "Páginas borrosas o bloqueadas",
+        missing_pages: "Faltan páginas o salen en blanco",
+        pdf_export_fail: "No puedo exportar o imprimir PDF",
+        layout_or_ads: "Siguen saliendo anuncios / error de diseño",
+        noteLabel: "Nota adicional (Opcional)",
+        notePlaceholder: "Nota adicional opcional...",
+        submitBtn: "Enviar reporte ahora",
+        submitting: "Enviando reporte...",
+        submitHint: "Elige 1 problema arriba para activar el envío.",
+        successTitle: "¡Reporte enviado!",
+        successText: "¡Reporte enviado! Gracias — revisaremos este enlace lo antes posible.",
+        closeBtn: "Cerrar pestaña",
+        closeFallback: "Ya puedes cerrar esta pestaña con seguridad.",
+        footerCopy: "DocCleaner — Herramienta de estudio gratuita y de código abierto"
+      },
+      fr: {
+        badgePill: "Signalement en 2 clics",
+        heading: "Signaler une page défectueuse",
+        subtext: "Le lien est déjà pré-rempli. Sélectionnez 1 problème ci-dessous puis envoyez.",
+        contextLabel: "Page détectée",
+        manualUrlLabel: "Lien du document (Facultatif) :",
+        stepTitle: "1. Quel est le problème ?",
+        blurred_pages: "Pages floutées ou verrouillées",
+        missing_pages: "Pages manquantes ou blanches",
+        pdf_export_fail: "Impossible d'exporter ou imprimer en PDF",
+        layout_or_ads: "Publicités visibles / problème d'affichage",
+        noteLabel: "Note supplémentaire (Facultatif)",
+        notePlaceholder: "Note supplémentaire facultative...",
+        submitBtn: "Envoyer le signalement",
+        submitting: "Envoi en cours...",
+        submitHint: "Sélectionnez 1 problème ci-dessus pour envoyer.",
+        successTitle: "Signalement envoyé !",
+        successText: "Signalement envoyé ! Merci — nous vérifierons ce lien dès que possible.",
+        closeBtn: "Fermer l'onglet",
+        closeFallback: "Vous pouvez fermer cet onglet en toute sécurité.",
+        footerCopy: "DocCleaner — Outil d'étude gratuit et open-source"
+      }
+    };
+
+    const ISSUE_IDS = ['blurred_pages', 'missing_pages', 'pdf_export_fail', 'layout_or_ads'];
+
+    // Obfuscated endpoint loader — Reuses exact Apps Script Web App endpoint from uninstall.html
+    const _k = [
+      'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYW',
+      'Nyb3Mvcy9BS2Z5Y2J5cE9jTkkyaF9sNDJUVzc1',
+      'QW1NeHlJNlgtakMtbExNQ0Z3Z1VIQkdqajh1MF',
+      'V1anVxRGNROFVJN2FmazBHelBnbGwvZXhlYw=='
+    ];
+
+    function getEndpoint() {
+      try {
+        return atob(_k.join(''));
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function normalizeLangCode(raw) {
+      if (!raw || typeof raw !== 'string') return 'en';
+      const clean = raw.toLowerCase().trim().replace(/_/g, '-');
+      if (clean === 'vn' || clean.startsWith('vn-')) return 'vi';
+      if (translations[clean]) return clean;
+      const primary = clean.split('-')[0];
+      return translations[primary] ? primary : 'en';
+    }
+
+    function sanitizeHttpUrl(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return trimmed.slice(0, 500);
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    let currentLang = 'en';
+    let selectedIssue = '';
+    let isSubmitting = false;
+    let queryContext = {
+      version: '2.0.0',
+      site: 'other',
+      url: '',
+      shield: 'on',
+      blurred: 'no',
+      source: 'direct'
+    };
+
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setLanguage(lang) {
+      const norm = normalizeLangCode(lang);
+      currentLang = norm;
+      document.documentElement.lang = norm;
+      const t = translations[norm];
+
+      setText('i18n-badge-pill', t.badgePill);
+      setText('i18n-heading', t.heading);
+      setText('i18n-subtext', t.subtext);
+      setText('i18n-context-label', t.contextLabel);
+      setText('i18n-manual-url-label', t.manualUrlLabel);
+      setText('i18n-step-title', t.stepTitle);
+      setText('i18n-note-label', t.noteLabel);
+      setText('i18n-submit-hint', t.submitHint);
+      setText('i18n-success-title', t.successTitle);
+      setText('i18n-success-text', t.successText);
+      setText('i18n-close-btn', t.closeBtn);
+      setText('i18n-close-fallback', t.closeFallback);
+      setText('i18n-footer-copy', t.footerCopy);
+
+      for (const issueId of ISSUE_IDS) {
+        setText('i18n-issue-' + issueId, t[issueId]);
+      }
+
+      const noteInput = document.getElementById('note-input');
+      if (noteInput) noteInput.placeholder = t.notePlaceholder;
+
+      const submitBtn = document.getElementById('submit-btn');
+      if (submitBtn && !isSubmitting) {
+        submitBtn.textContent = t.submitBtn;
+      }
+
+      const langButtons = document.querySelectorAll('.lang-opt');
+      langButtons.forEach((btn) => {
+        const btnLang = btn.getAttribute('data-lang');
+        if (normalizeLangCode(btnLang) === norm) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+    }
+
+    function parseContextParams() {
+      const params = new URLSearchParams(window.location.search);
+      const rawVersion = (params.get('v') || '2.0.0').trim().slice(0, 20);
+      const safeVersion = rawVersion.replace(/[^0-9a-zA-Z._-]/g, '') || '2.0.0';
+      const rawSite = (params.get('site') || '').toLowerCase().trim();
+      const safeSite = ['studocu', 'scribd', 'other'].includes(rawSite) ? rawSite : 'other';
+      const safeUrl = sanitizeHttpUrl(params.get('url') || '');
+      const safeShield = (params.get('shield') || '').toLowerCase() === 'off' ? 'off' : 'on';
+      const safeBlurred = (params.get('blurred') || '').toLowerCase() === 'yes' ? 'yes' : 'no';
+      const rawSource = (params.get('source') || 'direct').toLowerCase().trim();
+      const safeSource = ['fab', 'reader_bar', 'popup', 'direct'].includes(rawSource) ? rawSource : 'direct';
+
+      queryContext = {
+        version: safeVersion,
+        site: safeSite,
+        url: safeUrl,
+        shield: safeShield,
+        blurred: safeBlurred,
+        source: safeSource
+      };
+
+      const versionBadge = document.getElementById('version-badge');
+      if (versionBadge) {
+        versionBadge.textContent = 'v' + queryContext.version;
+      }
+
+      const siteBadge = document.getElementById('context-site-badge');
+      if (siteBadge) {
+        const label = safeSite === 'studocu' ? 'Studocu' : (safeSite === 'scribd' ? 'Scribd' : 'Web');
+        siteBadge.textContent = label;
+        siteBadge.className = 'site-badge' + (safeSite === 'studocu' || safeSite === 'scribd' ? ' ' + safeSite : '');
+      }
+
+      const metaEl = document.getElementById('context-meta-text');
+      if (metaEl) {
+        const parts = ['Shield: ' + queryContext.shield.toUpperCase()];
+        if (queryContext.blurred === 'yes') {
+          parts.push('Blurred');
+        }
+        metaEl.textContent = parts.join(' · ');
+      }
+
+      const capturedBox = document.getElementById('captured-url-box');
+      const capturedText = document.getElementById('captured-url-text');
+      const manualWrap = document.getElementById('manual-url-wrap');
+
+      if (queryContext.url) {
+        if (capturedText) {
+          capturedText.textContent = queryContext.url;
+          capturedText.setAttribute('title', queryContext.url);
+        }
+        if (capturedBox) capturedBox.style.display = 'flex';
+        if (manualWrap) manualWrap.style.display = 'none';
+      } else {
+        if (capturedText) {
+          capturedText.textContent = '';
+          capturedText.removeAttribute('title');
+        }
+        if (capturedBox) capturedBox.style.display = 'none';
+        if (manualWrap) manualWrap.style.display = 'flex';
+      }
+
+      return normalizeLangCode(params.get('lang') || 'en');
+    }
+
+    function selectIssue(issueId) {
+      if (!ISSUE_IDS.includes(issueId)) return;
+      selectedIssue = issueId;
+
+      const cards = document.querySelectorAll('.issue-card');
+      cards.forEach((card) => {
+        const isTarget = card.getAttribute('data-issue') === issueId;
+        if (isTarget) {
+          card.classList.add('selected');
+          card.setAttribute('aria-pressed', 'true');
+        } else {
+          card.classList.remove('selected');
+          card.setAttribute('aria-pressed', 'false');
+        }
+      });
+
+      const submitBtn = document.getElementById('submit-btn');
+      if (submitBtn && !isSubmitting) {
+        submitBtn.disabled = false;
+      }
+
+      const hint = document.getElementById('i18n-submit-hint');
+      if (hint) {
+        hint.classList.add('hidden');
+      }
+    }
+
+    function sendToBackend(payload) {
+      try {
+        const endpoint = getEndpoint();
+        if (!endpoint) return;
+        fetch(endpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+      } catch (err) {}
+    }
+
+    function handleSubmit(e) {
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
+      if (isSubmitting || !selectedIssue) return;
+      isSubmitting = true;
+
+      const submitBtn = document.getElementById('submit-btn');
+      const form = document.getElementById('report-form');
+      const successBox = document.getElementById('success-box');
+      const noteInput = document.getElementById('note-input');
+      const manualUrlInput = document.getElementById('manual-url-input');
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = translations[currentLang].submitting;
+      }
+
+      const finalUrl = queryContext.url || sanitizeHttpUrl(manualUrlInput ? manualUrlInput.value : '');
+      const note = noteInput && typeof noteInput.value === 'string' ? noteInput.value.trim().slice(0, 300) : '';
+      const issueLabel = translations[currentLang][selectedIssue] || selectedIssue;
+
+      const reportId = 'bug_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      const timestamp = new Date().toISOString();
+      const readableReason = '[BUG][' + queryContext.site + '] ' + issueLabel;
+      const detailsPayload =
+        'URL: ' + (finalUrl || 'N/A') +
+        ' | Shield: ' + queryContext.shield +
+        ' | Blurred: ' + queryContext.blurred +
+        ' | Source: ' + queryContext.source +
+        (note ? ' | Note: ' + note : '');
+
+      const basePayload = {
+        id: reportId,
+        reason: readableReason,
+        details: detailsPayload,
+        version: queryContext.version,
+        days_used: 'bug_report',
+        lang: currentLang,
+        timestamp: timestamp
+      };
+
+      // Send init immediately and follow-up update after 250ms with identical reportId
+      sendToBackend(Object.assign({ action: 'init' }, basePayload));
+
+      setTimeout(() => {
+        sendToBackend(Object.assign({ action: 'update' }, basePayload));
+        if (form) form.style.display = 'none';
+        if (successBox) successBox.classList.add('show');
+      }, 250);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const initialLang = parseContextParams();
+      setLanguage(initialLang);
+
+      const langButtons = document.querySelectorAll('.lang-opt');
+      langButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lang = btn.getAttribute('data-lang');
+          if (lang) setLanguage(lang);
+        });
+      });
+
+      const issueCards = document.querySelectorAll('.issue-card');
+      issueCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const issueId = card.getAttribute('data-issue');
+          if (issueId) selectIssue(issueId);
+        });
+      });
+
+      const form = document.getElementById('report-form');
+      if (form) {
+        form.addEventListener('submit', handleSubmit);
+      }
+
+      const closeBtn = document.getElementById('close-tab-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          try {
+            window.close();
+          } catch (e) {}
+          const fallback = document.getElementById('i18n-close-fallback');
+          if (fallback) fallback.style.display = 'block';
+        });
+      }
+    });
+  </script>
+</body>
+</html>

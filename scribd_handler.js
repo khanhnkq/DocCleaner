@@ -424,7 +424,7 @@
     function initScribdAdBlocker() {
         removeScribdAds();
 
-        const SCRIBD_IGNORE_SELECTOR = '#clean-viewer-container, #studocu-fab-btn, #scribd-preload-overlay, #studocu-preload-overlay, #clean-reader-bar, #doccleaner-reader-bar, #clean-viewer-styles';
+        const SCRIBD_IGNORE_SELECTOR = '#clean-viewer-container, #studocu-fab-btn, #dc-report-fab-btn, #scribd-preload-overlay, #studocu-preload-overlay, #clean-reader-bar, #doccleaner-reader-bar, #clean-viewer-styles';
 
         const observer = new MutationObserver((mutations) => {
             let shouldClean = false;
@@ -811,11 +811,15 @@
             if (typeof statusCallback === 'function') statusCallback(msg);
         };
 
+        let activeLang = 'en';
         let isVi = false;
         try {
             if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
                 const { lang } = await chrome.storage.local.get({ lang: 'en' });
-                isVi = lang === 'vi';
+                activeLang = (typeof window !== 'undefined' && typeof window.normalizeLang === 'function')
+                    ? window.normalizeLang(lang)
+                    : (lang || 'en');
+                isVi = activeLang === 'vi';
             }
         } catch (e) {}
 
@@ -1160,6 +1164,33 @@
                     box-shadow: none !important;
                 }
 
+                #doccleaner-reader-bar .dc-btn-report {
+                    background: #293856 !important;
+                    color: #f6f7ef !important;
+                    border: 1.5px solid #091b42 !important;
+                    font-size: 13px !important;
+                    font-weight: 700 !important;
+                    padding: 7px 12px !important;
+                    border-radius: 10px !important;
+                    cursor: pointer !important;
+                    display: flex !important;
+                    align-items: center !important;
+                    gap: 6px !important;
+                    box-shadow: none !important;
+                    filter: none !important;
+                    backdrop-filter: none !important;
+                    transition: background 0.15s ease !important;
+                    outline: none !important;
+                }
+                #doccleaner-reader-bar .dc-btn-report:hover {
+                    background: #36496e !important;
+                    box-shadow: none !important;
+                }
+                #doccleaner-reader-bar .dc-btn-report:focus-visible {
+                    outline: 2px solid #c6eb34 !important;
+                    outline-offset: 2px !important;
+                }
+
                 /* Clean Viewer Container & Centered A4 Pages */
                 #clean-viewer-container {
                     position: absolute !important; 
@@ -1319,6 +1350,13 @@
             const oldBar = document.getElementById('doccleaner-reader-bar');
             if (oldBar) oldBar.remove();
 
+            const scribdReportLabel = (typeof window !== 'undefined' && typeof window.t === 'function')
+                ? window.t(activeLang, 'reportBugLabel')
+                : (isVi ? 'Báo lỗi' : 'Report Bug');
+            const scribdReportTooltip = (typeof window !== 'undefined' && typeof window.t === 'function')
+                ? window.t(activeLang, 'reportBugTooltip')
+                : (isVi ? 'Báo lỗi trang tài liệu này' : 'Report an issue on this page');
+
             const readerBar = document.createElement('div');
             readerBar.id = 'doccleaner-reader-bar';
             readerBar.innerHTML = `
@@ -1338,6 +1376,22 @@
                         </svg>
                         <span>${isVi ? 'In / Lưu PDF (A4)' : 'Print / Save PDF (A4)'}</span>
                     </button>
+                    <button id="dc-report-bar-btn" class="dc-btn-report" type="button" title="${scribdReportTooltip}" aria-label="${scribdReportTooltip}">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff8a65" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m8 2 1.88 1.88"></path>
+                            <path d="M14.12 3.88 16 2"></path>
+                            <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"></path>
+                            <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"></path>
+                            <path d="M12 20v-9"></path>
+                            <path d="M6.53 9C4.6 8.8 3 7.1 3 5"></path>
+                            <path d="M6 13H2"></path>
+                            <path d="M3 21c0-2.1 1.7-3.9 3.8-4"></path>
+                            <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"></path>
+                            <path d="M22 13h-4"></path>
+                            <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"></path>
+                        </svg>
+                        <span>${scribdReportLabel}</span>
+                    </button>
                     <button id="dc-close-btn" class="dc-btn-secondary" title="${isVi ? 'Thoát chế độ đọc (Esc)' : 'Exit reader mode and return to original page (Esc)'}">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -1355,6 +1409,33 @@
                     window.__dcShowPrintToast();
                 }
                 window.print();
+            });
+            document.getElementById('dc-report-bar-btn').addEventListener('click', async () => {
+                if (typeof window.openReportBugPage === 'function') {
+                    window.openReportBugPage('reader_bar', { site: 'scribd', lang: activeLang });
+                    return;
+                }
+                let shield = 'on';
+                let version = '2.0.0';
+                try {
+                    if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getManifest === 'function') {
+                        version = chrome.runtime.getManifest().version || '2.0.0';
+                    }
+                    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+                        const stored = await chrome.storage.local.get(['dc_cookie_shield']);
+                        if (stored && stored.dc_cookie_shield === false) shield = 'off';
+                    }
+                } catch (e) {}
+                const params = new URLSearchParams();
+                params.set('v', version);
+                params.set('site', 'scribd');
+                const href = (window.location && window.location.href) ? window.location.href : '';
+                if (/^https?:\/\//i.test(href)) params.set('url', href.slice(0, 500));
+                params.set('lang', activeLang);
+                params.set('shield', shield);
+                params.set('blurred', document.querySelector('.blurred_page, .page_missing_explanation') ? 'yes' : 'no');
+                params.set('source', 'reader_bar');
+                window.open(`https://khanhnkq.github.io/DocCleaner/report.html?${params.toString()}`, '_blank', 'noopener,noreferrer');
             });
             document.getElementById('dc-close-btn').addEventListener('click', () => {
                 cleanupScribdReaderMode();

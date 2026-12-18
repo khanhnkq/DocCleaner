@@ -98,7 +98,10 @@
       alertScribdInit: "Initializing Scribd reader, please try again in 1 second!",
       alertStudocuInit: "Initializing Studocu reader, please try again in 1 second!",
       alertOpenDoc: "Please open a document page on Studocu or Scribd to proceed!",
-      authorLabel: "Author:"
+      authorLabel: "Author:",
+      reportBugLabel: "Report Bug",
+      reportBugShort: "Report",
+      reportBugTooltip: "Report an issue on this page"
     },
 
     vi: {
@@ -166,7 +169,10 @@
       alertScribdInit: "Đang khởi tạo bộ đọc Scribd, vui lòng thử lại sau 1 giây!",
       alertStudocuInit: "Đang khởi tạo bộ đọc Studocu, vui lòng thử lại sau 1 giây!",
       alertOpenDoc: "Vui lòng mở một trang tài liệu trên Studocu hoặc Scribd để sử dụng!",
-      authorLabel: "Tác giả:"
+      authorLabel: "Tác giả:",
+      reportBugLabel: "Báo lỗi",
+      reportBugShort: "Báo lỗi",
+      reportBugTooltip: "Báo lỗi trang tài liệu này"
     },
 
     es: {
@@ -234,7 +240,10 @@
       alertScribdInit: "¡Inicializando lector de Scribd, reintenta en 1 segundo!",
       alertStudocuInit: "¡Inicializando lector de Studocu, reintenta en 1 segundo!",
       alertOpenDoc: "¡Por favor abre una página de documento en Studocu o Scribd para continuar!",
-      authorLabel: "Autor:"
+      authorLabel: "Autor:",
+      reportBugLabel: "Reportar",
+      reportBugShort: "Reportar",
+      reportBugTooltip: "Reportar un problema en esta página"
     },
 
     fr: {
@@ -302,7 +311,10 @@
       alertScribdInit: "Initialisation du lecteur Scribd, réessayez dans 1 seconde !",
       alertStudocuInit: "Initialisation du lecteur Studocu, réessayez dans 1 seconde !",
       alertOpenDoc: "Veuillez ouvrir un document sur Studocu ou Scribd pour continuer !",
-      authorLabel: "Auteur :"
+      authorLabel: "Auteur :",
+      reportBugLabel: "Signaler",
+      reportBugShort: "Signaler",
+      reportBugTooltip: "Signaler un problème sur cette page"
     }
   };
 

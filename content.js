@@ -5,6 +5,149 @@
 // DocCleaner Phase 2 - Metadata Extraction & In-Page Engine
 // =========================================================================
 
+const REPORT_BUG_BASE_URL = 'https://khanhnkq.github.io/DocCleaner/report.html';
+
+function detectReportSite(urlOrHost) {
+    const raw = (urlOrHost || (typeof window !== 'undefined' && window.location ? window.location.hostname : '') || '').toLowerCase();
+    if (raw.includes('studocu.com') || raw.includes('studocu.vn')) return 'studocu';
+    if (raw.includes('scribd.com')) return 'scribd';
+    return 'other';
+}
+
+function normalizeReportLang(lang) {
+    if (typeof window !== 'undefined' && typeof window.normalizeLang === 'function') {
+        return window.normalizeLang(lang);
+    }
+    if (typeof normalizeLang === 'function') {
+        return normalizeLang(lang);
+    }
+    if (!lang || typeof lang !== 'string') return 'en';
+    const clean = lang.toLowerCase().trim().replace(/_/g, '-');
+    if (clean === 'vn' || clean.startsWith('vn-')) return 'vi';
+    if (['en', 'vi', 'es', 'fr'].includes(clean)) return clean;
+    const primary = clean.split('-')[0];
+    return ['en', 'vi', 'es', 'fr'].includes(primary) ? primary : 'en';
+}
+
+function detectPageBlurred(site, doc) {
+    const targetDoc = doc || (typeof document !== 'undefined' ? document : null);
+    const resolvedSite = site || detectReportSite();
+    if (!targetDoc) return 'no';
+
+    try {
+        if (resolvedSite === 'studocu') {
+            const nextDataEl = targetDoc.getElementById
+                ? targetDoc.getElementById('__NEXT_DATA__')
+                : (targetDoc.querySelector ? targetDoc.querySelector('#__NEXT_DATA__') : null);
+            if (nextDataEl && nextDataEl.textContent) {
+                try {
+                    const parsed = JSON.parse(nextDataEl.textContent);
+                    if (
+                        parsed?.props?.pageProps?.documentAccess?.hasBlurredPages === true ||
+                        parsed?.props?.pageProps?.document?.hasBlurredPages === true
+                    ) {
+                        return 'yes';
+                    }
+                } catch (e) {}
+            }
+            if (targetDoc.querySelector && targetDoc.querySelector('[class*="blurredImageWrapper"]')) {
+                return 'yes';
+            }
+            const bodyText = targetDoc.body ? (targetDoc.body.innerText || targetDoc.body.textContent || '') : '';
+            if (/out of focus|Become Premium/i.test(bodyText)) {
+                return 'yes';
+            }
+        } else if (resolvedSite === 'scribd') {
+            if (targetDoc.querySelector && targetDoc.querySelector('.blurred_page, .page_missing_explanation')) {
+                return 'yes';
+            }
+        }
+    } catch (e) {}
+
+    return 'no';
+}
+
+function buildReportBugUrl(opts = {}) {
+    const params = new URLSearchParams();
+
+    let version = opts.v || '';
+    if (!version) {
+        try {
+            if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getManifest === 'function') {
+                version = chrome.runtime.getManifest().version || '';
+            }
+        } catch (e) {}
+    }
+    params.set('v', version || '2.0.0');
+
+    const rawUrlInput = opts.url !== undefined
+        ? opts.url
+        : (typeof window !== 'undefined' && window.location ? window.location.href : '');
+    let safeUrl = '';
+    if (typeof rawUrlInput === 'string' && rawUrlInput.trim()) {
+        const trimmed = rawUrlInput.trim();
+        try {
+            const parsed = new URL(trimmed);
+            if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                safeUrl = trimmed.slice(0, 500);
+            }
+        } catch (e) {}
+    }
+
+    const site = opts.site || detectReportSite(safeUrl || (typeof window !== 'undefined' && window.location ? window.location.hostname : ''));
+    params.set('site', ['studocu', 'scribd', 'other'].includes(site) ? site : 'other');
+
+    if (safeUrl) {
+        params.set('url', safeUrl);
+    }
+
+    params.set('lang', normalizeReportLang(opts.lang || 'en'));
+    params.set('shield', (opts.shield === 'off' || opts.shield === false) ? 'off' : 'on');
+
+    const blurred = opts.blurred !== undefined
+        ? ((opts.blurred === 'yes' || opts.blurred === true) ? 'yes' : 'no')
+        : detectPageBlurred(site);
+    params.set('blurred', blurred);
+
+    const source = ['fab', 'reader_bar', 'popup'].includes(opts.source) ? opts.source : 'fab';
+    params.set('source', source);
+
+    return `${REPORT_BUG_BASE_URL}?${params.toString()}`;
+}
+
+async function openReportBugPage(source = 'fab', extraOpts = {}) {
+    let lang = extraOpts.lang || 'en';
+    let shield = extraOpts.shield;
+
+    try {
+        if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+            const stored = await chrome.storage.local.get(['lang', 'dc_cookie_shield']);
+            if (!extraOpts.lang && stored && stored.lang) {
+                lang = stored.lang;
+            }
+            if (shield === undefined) {
+                shield = stored && stored.dc_cookie_shield === false ? 'off' : 'on';
+            }
+        }
+    } catch (e) {}
+
+    const site = extraOpts.site || detectReportSite();
+    const reportUrl = buildReportBugUrl({
+        v: extraOpts.v,
+        site,
+        url: extraOpts.url !== undefined ? extraOpts.url : (typeof window !== 'undefined' && window.location ? window.location.href : ''),
+        lang,
+        shield: shield === undefined ? 'on' : shield,
+        blurred: extraOpts.blurred !== undefined ? extraOpts.blurred : detectPageBlurred(site),
+        source
+    });
+
+    if (typeof window !== 'undefined' && typeof window.open === 'function') {
+        window.open(reportUrl, '_blank', 'noopener,noreferrer');
+    }
+    return reportUrl;
+}
+
 /**
  * Deterministic 32-bit hash function (DJB2 variant)
  */
@@ -666,6 +809,10 @@ if (typeof window !== 'undefined') {
     window.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
     window.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
     window.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
+    window.REPORT_BUG_BASE_URL = REPORT_BUG_BASE_URL;
+    window.detectPageBlurred = detectPageBlurred;
+    window.buildReportBugUrl = buildReportBugUrl;
+    window.openReportBugPage = openReportBugPage;
     window.DocCleaner = window.DocCleaner || {};
     window.DocCleaner.extractPageMetadata = extractPageMetadata;
     window.DocCleaner.observeSpaNavigation = observeSpaNavigation;
@@ -678,6 +825,9 @@ if (typeof window !== 'undefined') {
     window.DocCleaner.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
     window.DocCleaner.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
     window.DocCleaner.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
+    window.DocCleaner.detectPageBlurred = detectPageBlurred;
+    window.DocCleaner.buildReportBugUrl = buildReportBugUrl;
+    window.DocCleaner.openReportBugPage = openReportBugPage;
 }
 if (typeof globalThis !== 'undefined') {
     globalThis.extractPageMetadata = extractPageMetadata;
@@ -689,6 +839,10 @@ if (typeof globalThis !== 'undefined') {
     globalThis.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
     globalThis.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
     globalThis.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
+    globalThis.REPORT_BUG_BASE_URL = REPORT_BUG_BASE_URL;
+    globalThis.detectPageBlurred = detectPageBlurred;
+    globalThis.buildReportBugUrl = buildReportBugUrl;
+    globalThis.openReportBugPage = openReportBugPage;
 }
 if (typeof this !== 'undefined') {
     this.extractPageMetadata = extractPageMetadata;
@@ -700,6 +854,10 @@ if (typeof this !== 'undefined') {
     this.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
     this.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
     this.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
+    this.REPORT_BUG_BASE_URL = REPORT_BUG_BASE_URL;
+    this.detectPageBlurred = detectPageBlurred;
+    this.buildReportBugUrl = buildReportBugUrl;
+    this.openReportBugPage = openReportBugPage;
 }
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
@@ -713,7 +871,11 @@ if (typeof module !== 'undefined' && module.exports) {
         resolveStudocuPageNumber,
         resolveStudocuPageImageUrl,
         getStudocuFallbackImageUrls,
-        stripStudocuPaywallBanners
+        stripStudocuPaywallBanners,
+        REPORT_BUG_BASE_URL,
+        detectPageBlurred,
+        buildReportBugUrl,
+        openReportBugPage
     };
 }
 
@@ -818,7 +980,8 @@ observeSpaNavigation(() => {
         }
 
         @media (prefers-reduced-motion: reduce) {
-            #studocu-fab-btn {
+            #studocu-fab-btn,
+            #dc-report-fab-btn {
                 transition-duration: 0.01ms !important;
                 transform: none !important;
             }
@@ -827,8 +990,60 @@ observeSpaNavigation(() => {
             }
         }
 
+        #dc-report-fab-btn {
+            position: fixed !important;
+            bottom: 24px !important;
+            right: 76px !important;
+            z-index: 2147483647 !important;
+            height: 44px !important;
+            padding: 0 12px !important;
+            background-color: #f6f7ef !important;
+            color: #091b42 !important;
+            border-radius: 12px !important;
+            border: 1.5px solid #091b42 !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            filter: none !important;
+            backdrop-filter: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+            font-size: 12.5px !important;
+            font-weight: 800 !important;
+            line-height: 1 !important;
+            white-space: nowrap !important;
+            transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.18s ease !important;
+            user-select: none !important;
+            outline: none !important;
+            box-sizing: border-box !important;
+        }
+
+        #dc-report-fab-btn:hover {
+            transform: translateY(-2px) !important;
+            background-color: #ffffff !important;
+            box-shadow: none !important;
+        }
+
+        #dc-report-fab-btn:active {
+            transform: scale(0.96) !important;
+        }
+
+        #dc-report-fab-btn:focus-visible {
+            outline: 2px solid #c6eb34 !important;
+            outline-offset: 2px !important;
+        }
+
+        #dc-report-fab-btn svg {
+            color: #d94826 !important;
+            flex-shrink: 0 !important;
+        }
+
         @media print {
-            #studocu-fab-btn { display: none !important; }
+            #studocu-fab-btn,
+            #dc-report-fab-btn { display: none !important; }
             #dc-fab-tooltip, #dc-print-toast { display: none !important; }
         }
 
@@ -962,22 +1177,70 @@ observeSpaNavigation(() => {
     `;
     document.head.appendChild(fabStyle);
 
-    // 3. Create floating action button (Compact Icon-Only FAB)
+    // 3. Create floating action button (Compact Icon-Only FAB) + High-Visibility Report Bug Pill
     const fabBtn = document.createElement('button');
     fabBtn.id = 'studocu-fab-btn';
     fabBtn.setAttribute('aria-label', 'Format for Print');
     fabBtn.title = 'Format for Print A4 (DocCleaner)';
 
+    const reportFabBtn = document.createElement('button');
+    reportFabBtn.id = 'dc-report-fab-btn';
+    reportFabBtn.type = 'button';
+    reportFabBtn.setAttribute('aria-label', 'Report an issue on this page');
+    reportFabBtn.title = 'Report an issue on this page';
+    reportFabBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m8 2 1.88 1.88"></path>
+            <path d="M14.12 3.88 16 2"></path>
+            <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"></path>
+            <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"></path>
+            <path d="M12 20v-9"></path>
+            <path d="M6.53 9C4.6 8.8 3 7.1 3 5"></path>
+            <path d="M6 13H2"></path>
+            <path d="M3 21c0-2.1 1.7-3.9 3.8-4"></path>
+            <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"></path>
+            <path d="M22 13h-4"></path>
+            <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"></path>
+        </svg>
+        <span class="dc-report-fab-label">Report</span>
+    `;
+
+    function getLocalizedReportText(lang, key, fallback) {
+        const norm = normalizeReportLang(lang);
+        if (typeof window !== 'undefined' && typeof window.t === 'function') {
+            const val = window.t(norm, key);
+            if (val && val !== key) return val;
+        }
+        if (typeof t === 'function') {
+            const val = t(norm, key);
+            if (val && val !== key) return val;
+        }
+        return fallback;
+    }
+
     async function updateFabLabel() {
         try {
+            let lang = 'en';
             if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-                const { lang } = await chrome.storage.local.get({ lang: 'en' });
-                const titleText = lang === 'vi' ? 'Định dạng in A4 (DocCleaner)' : 'Format for Print A4 (DocCleaner)';
-                fabBtn.title = titleText;
-                fabBtn.setAttribute('aria-label', titleText);
+                const stored = await chrome.storage.local.get({ lang: 'en' });
+                lang = normalizeReportLang(stored.lang);
             }
+            const titleText = lang === 'vi' ? 'Định dạng in A4 (DocCleaner)' : 'Format for Print A4 (DocCleaner)';
+            fabBtn.title = titleText;
+            fabBtn.setAttribute('aria-label', titleText);
+
+            const reportShort = getLocalizedReportText(lang, 'reportBugShort', lang === 'vi' ? 'Báo lỗi' : 'Report');
+            const reportTip = getLocalizedReportText(lang, 'reportBugTooltip', lang === 'vi' ? 'Báo lỗi trang tài liệu này' : 'Report an issue on this page');
+            const labelSpan = reportFabBtn.querySelector ? reportFabBtn.querySelector('.dc-report-fab-label') : null;
+            if (labelSpan) labelSpan.textContent = reportShort;
+            reportFabBtn.title = reportTip;
+            reportFabBtn.setAttribute('aria-label', reportTip);
         } catch (e) {}
     }
+
+    reportFabBtn.addEventListener('click', () => {
+        openReportBugPage('fab');
+    });
 
     fabBtn.innerHTML = `
         <svg class="fab-icon-download" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1087,9 +1350,13 @@ observeSpaNavigation(() => {
     });
 
     const attachFab = () => {
-        if (!document.getElementById('studocu-fab-btn') && document.body) {
+        if (!document.body) return;
+        if (!document.getElementById('studocu-fab-btn')) {
             document.body.appendChild(fabBtn);
             checkFirstRunTooltip();
+        }
+        if (!document.getElementById('dc-report-fab-btn')) {
+            document.body.appendChild(reportFabBtn);
         }
     };
 
@@ -1280,7 +1547,7 @@ function initStudocuAdBlocker() {
 
     removeStudocuAds();
 
-    const DOCCLEANER_IGNORE_SELECTOR = '#clean-viewer-container, #studocu-fab-btn, #studocu-preload-overlay, #scribd-preload-overlay, #clean-reader-bar, #doccleaner-reader-bar, #clean-viewer-styles';
+    const DOCCLEANER_IGNORE_SELECTOR = '#clean-viewer-container, #studocu-fab-btn, #dc-report-fab-btn, #studocu-preload-overlay, #scribd-preload-overlay, #clean-reader-bar, #doccleaner-reader-bar, #clean-viewer-styles';
 
     const observer = new MutationObserver((mutations) => {
         let shouldClean = false;
@@ -1416,11 +1683,13 @@ async function runStudocuCleanViewer() {
         }
 
         // Detect language
+        let activeLang = 'en';
         let isVi = false;
         try {
             if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
                 const { lang } = await chrome.storage.local.get({ lang: 'en' });
-                isVi = lang === 'vi';
+                activeLang = normalizeReportLang(lang);
+                isVi = activeLang === 'vi';
             }
         } catch (e) {}
 
@@ -1866,6 +2135,33 @@ async function runStudocuCleanViewer() {
                 box-shadow: none !important;
             }
 
+            #doccleaner-reader-bar .dc-btn-report {
+                background: #293856 !important;
+                color: #f6f7ef !important;
+                border: 1.5px solid #091b42 !important;
+                font-size: 13px !important;
+                font-weight: 700 !important;
+                padding: 7px 12px !important;
+                border-radius: 10px !important;
+                cursor: pointer !important;
+                display: flex !important;
+                align-items: center !important;
+                gap: 6px !important;
+                box-shadow: none !important;
+                filter: none !important;
+                backdrop-filter: none !important;
+                transition: background 0.15s ease !important;
+                outline: none !important;
+            }
+            #doccleaner-reader-bar .dc-btn-report:hover {
+                background: #36496e !important;
+                box-shadow: none !important;
+            }
+            #doccleaner-reader-bar .dc-btn-report:focus-visible {
+                outline: 2px solid #c6eb34 !important;
+                outline-offset: 2px !important;
+            }
+
             /* Clean Viewer Container & Centered A4 Pages */
             #clean-viewer-container {
                 position: absolute !important; 
@@ -2028,6 +2324,13 @@ async function runStudocuCleanViewer() {
         const oldBar = document.getElementById('doccleaner-reader-bar');
         if (oldBar) oldBar.remove();
 
+        const readerReportLabel = (typeof window !== 'undefined' && typeof window.t === 'function')
+            ? window.t(activeLang, 'reportBugLabel')
+            : (isVi ? 'Báo lỗi' : 'Report Bug');
+        const readerReportTooltip = (typeof window !== 'undefined' && typeof window.t === 'function')
+            ? window.t(activeLang, 'reportBugTooltip')
+            : (isVi ? 'Báo lỗi trang tài liệu này' : 'Report an issue on this page');
+
         const readerBar = document.createElement('div');
         readerBar.id = 'doccleaner-reader-bar';
         readerBar.innerHTML = `
@@ -2047,6 +2350,22 @@ async function runStudocuCleanViewer() {
                     </svg>
                     <span>${isVi ? 'In / Lưu PDF (A4)' : 'Print / Save PDF (A4)'}</span>
                 </button>
+                <button id="dc-report-bar-btn" class="dc-btn-report" type="button" title="${readerReportTooltip}" aria-label="${readerReportTooltip}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff8a65" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m8 2 1.88 1.88"></path>
+                        <path d="M14.12 3.88 16 2"></path>
+                        <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"></path>
+                        <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"></path>
+                        <path d="M12 20v-9"></path>
+                        <path d="M6.53 9C4.6 8.8 3 7.1 3 5"></path>
+                        <path d="M6 13H2"></path>
+                        <path d="M3 21c0-2.1 1.7-3.9 3.8-4"></path>
+                        <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"></path>
+                        <path d="M22 13h-4"></path>
+                        <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"></path>
+                    </svg>
+                    <span>${readerReportLabel}</span>
+                </button>
                 <button id="dc-close-btn" class="dc-btn-secondary" title="${isVi ? 'Thoát chế độ đọc (Esc)' : 'Exit reader mode and return to original page (Esc)'}">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -2064,6 +2383,9 @@ async function runStudocuCleanViewer() {
                 window.__dcShowPrintToast();
             }
             window.print();
+        });
+        document.getElementById('dc-report-bar-btn').addEventListener('click', () => {
+            openReportBugPage('reader_bar', { site: 'studocu', lang: activeLang });
         });
         document.getElementById('dc-close-btn').addEventListener('click', () => {
             cleanupStudocuReaderMode();

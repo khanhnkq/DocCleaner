@@ -156,6 +156,35 @@ body > *:not(#clean-viewer-container):not(#doccleaner-reader-bar):not(#dc-study-
     box-shadow: none !important;
 }
 
+#doccleaner-reader-bar .dc-btn-report {
+    background: #293856 !important;
+    color: #f6f7ef !important;
+    border: 1.5px solid #091b42 !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    padding: 7px 12px !important;
+    border-radius: 10px !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    box-shadow: none !important;
+    filter: none !important;
+    backdrop-filter: none !important;
+    transition: background 0.15s ease !important;
+    outline: none !important;
+}
+
+#doccleaner-reader-bar .dc-btn-report:hover {
+    background: #36496e !important;
+    box-shadow: none !important;
+}
+
+#doccleaner-reader-bar .dc-btn-report:focus-visible {
+    outline: 2px solid #c6eb34 !important;
+    outline-offset: 2px !important;
+}
+
 /* ==========================================================================
    Clean Viewer Container & Pages
    ========================================================================== */
@@ -312,7 +341,8 @@ body > *:not(#clean-viewer-container):not(#doccleaner-reader-bar):not(#dc-study-
     .absolute_blur,
     .page_missing_explanation,
     .between_page_portal_root,
-    #studocu-fab-btn {
+    #studocu-fab-btn,
+    #dc-report-fab-btn {
         display: none !important;
     }
     

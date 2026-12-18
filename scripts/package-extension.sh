@@ -55,6 +55,7 @@ zip -r -q "$OUTPUT_ZIP" . \
   -x "sitemap.xml" \
   -x "robots.txt" \
   -x "uninstall.html" \
+  -x "report.html" \
   -x "vi/*" \
   -x "store-assets/*" \
   -x "assets/*" \

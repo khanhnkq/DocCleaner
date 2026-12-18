@@ -45,6 +45,14 @@ const SUITES = [
     milestone: 'M6'
   },
   {
+    name: '1-Click Report Bug & report.html',
+    file: 'unit/test-report-bug.js',
+    type: 'unit',
+    tier: 'Tier 1 & 2',
+    scenarios: ['Option 1 Report Bug URL', 'FAB & Reader Bar & Popup', 'Hosted report.html -> Sheet'],
+    milestone: 'M7'
+  },
+  {
     name: 'Study Shelf E2E Flow',
     file: 'e2e/test-study-shelf-flow.js',
     type: 'e2e',
