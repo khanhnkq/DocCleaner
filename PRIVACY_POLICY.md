@@ -1,4 +1,4 @@
-# Privacy Policy for DocCleaner - Better Studocu & Scribd Reader (Free)
+# Privacy Policy for DocCleaner - Better Studocu & Scribd Reader
 
 **Effective Date:** December 18, 2026  
 **Applicable Versions:** v2.0.0+

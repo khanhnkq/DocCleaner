@@ -12,6 +12,7 @@
 'use strict';
 
 const assert = require('node:assert');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -30,7 +31,7 @@ const LOCALE_RED_NICKEL_PATTERNS = [
   { label: 'free', re: /\bfree\b/i },
   { label: 'miễn phí', re: /miễn\s+phí/i },
   { label: 'gratis', re: /\bgratis\b/i },
-  { label: 'gratuit/gratuito/gratuita', re: /\bgratuit[oa]?\b/i },
+  { label: 'gratuit inflections (FR/ES)', re: /\bgratuit(?:e|s|es|o|a|os|as)?\b/i },
   { label: 'featured', re: /\bfeatured\b/i },
   { label: 'đề xuất', re: /đề\s+xuất/i },
   { label: 'đặc biệt', re: /đặc\s+biệt/i },
@@ -153,6 +154,9 @@ async function runTests() {
     assert.deepStrictEqual(leftoverJpgs, [], `Unexpected JPEG files in store-assets/: ${leftoverJpgs.join(', ')}`);
 
     const docsToCheck = [
+      'README.md',
+      'index.html',
+      'vi/index.html',
       'docs/CHROMEWEBSTORE.md',
       'docs/DESIGN_SYSTEM.md',
       'scripts/marketing-harness/gallery.html'
@@ -189,7 +193,13 @@ async function runTests() {
       { label: 'free (promotional)', re: /(?<!distraction-)\bfree\b/i },
       { label: 'miễn phí', re: /miễn\s+phí/i },
       { label: 'gratis', re: /\bgratis\b/i },
-      { label: 'gratuit/gratuito/gratuita', re: /\bgratuit[oa]?\b/i }
+      { label: 'gratuit inflections (FR/ES)', re: /\bgratuit(?:e|s|es|o|a|os|as)?\b/i },
+      { label: 'verified', re: /\bverified\b/i },
+      { label: 'featured', re: /\bfeatured\b/i },
+      { label: '#1', re: /#1\b/i },
+      { label: 'pro ready', re: /\bpro\s+ready\b/i },
+      { label: 'đề xuất', re: /đề\s+xuất/i },
+      { label: 'đặc biệt', re: /đặc\s+biệt/i }
     ];
     for (const { label, re } of sec1Prohibited) {
       assert.ok(
@@ -197,14 +207,33 @@ async function runTests() {
         `docs/CHROMEWEBSTORE.md Section 1 contains prohibited promotional keyword "${label}"`
       );
     }
+
+    for (const privacyRelPath of ['PRIVACY_POLICY.md', 'docs/PRIVACY_POLICY.md']) {
+      const privacyFullPath = path.join(ROOT_DIR, privacyRelPath);
+      assert.ok(fs.existsSync(privacyFullPath), `Missing ${privacyRelPath}`);
+      const firstLine = fs.readFileSync(privacyFullPath, 'utf8').split(/\r?\n/)[0];
+      assert.ok(!/\(\s*free\s*\)/i.test(firstLine), `${privacyRelPath} title still contains "(Free)": ${firstLine}`);
+      assert.ok(firstLine.includes(EXPECTED_LOCALE_NAMES.en), `${privacyRelPath} title must match cleaned English extension name`);
+    }
   });
 
-  await test('CWS Red Nickel: DocCleaner-v2.1.0.zip & dist/DocCleaner-v2.1.0.zip exist with cleaned _locales at v2.1.0 and exclude non-extension files', () => {
+  await test('CWS Red Nickel: DocCleaner-v2.1.0.zip & dist/DocCleaner-v2.1.0.zip exist with cleaned _locales at v2.1.0, identical SHA256, and exclude non-extension files', () => {
     const rootZip = path.join(ROOT_DIR, 'DocCleaner-v2.1.0.zip');
     const distZip = path.join(ROOT_DIR, 'dist', 'DocCleaner-v2.1.0.zip');
 
+    if (!fs.existsSync(rootZip) || !fs.existsSync(distZip)) {
+      execFileSync('bash', [path.join(ROOT_DIR, 'scripts', 'package-extension.sh'), '--no-bump'], {
+        cwd: ROOT_DIR,
+        stdio: 'pipe'
+      });
+    }
+
     assert.ok(fs.existsSync(rootZip), 'DocCleaner-v2.1.0.zip must exist at project root');
     assert.ok(fs.existsSync(distZip), 'dist/DocCleaner-v2.1.0.zip must exist');
+
+    const rootSha256 = crypto.createHash('sha256').update(fs.readFileSync(rootZip)).digest('hex');
+    const distSha256 = crypto.createHash('sha256').update(fs.readFileSync(distZip)).digest('hex');
+    assert.strictEqual(rootSha256, distSha256, 'DocCleaner-v2.1.0.zip and dist/DocCleaner-v2.1.0.zip must be byte-for-byte identical');
 
     const zipList = execFileSync('unzip', ['-l', rootZip], { encoding: 'utf8' });
 
