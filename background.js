@@ -24,6 +24,7 @@ const LRU_MAX_SESSION = 15;
 const TARGET_DOMAINS = ['studocu.com', 'studocu.vn', 'scribd.com'];
 const COOKIE_SHIELD_STORAGE_KEY = 'dc_cookie_shield';
 const COOKIE_SHIELD_RULE_ID = 1001;
+let cookieShieldSyncQueue = Promise.resolve();
 
 // =========================================================================
 // 2. UNINSTALL URL & LIFECYCLE MANAGEMENT (Phase 1)
@@ -143,49 +144,55 @@ async function isCookieShieldEnabled() {
   }
 }
 
-async function syncCookieShieldRules(enabled) {
-  try {
-    if (
-      typeof chrome === 'undefined' ||
-      !chrome.declarativeNetRequest ||
-      typeof chrome.declarativeNetRequest.updateDynamicRules !== 'function'
-    ) {
+function syncCookieShieldRules(enabled) {
+  const runSync = async () => {
+    try {
+      if (
+        typeof chrome === 'undefined' ||
+        !chrome.declarativeNetRequest ||
+        typeof chrome.declarativeNetRequest.updateDynamicRules !== 'function'
+      ) {
+        return false;
+      }
+
+      const shouldEnable = typeof enabled === 'boolean' ? enabled : await isCookieShieldEnabled();
+
+      if (shouldEnable) {
+        await chrome.declarativeNetRequest.updateDynamicRules({
+          removeRuleIds: [COOKIE_SHIELD_RULE_ID],
+          addRules: [
+            {
+              id: COOKIE_SHIELD_RULE_ID,
+              priority: 1,
+              action: {
+                type: 'modifyHeaders',
+                requestHeaders: [{ header: 'cookie', operation: 'remove' }],
+                responseHeaders: [{ header: 'set-cookie', operation: 'remove' }]
+              },
+              condition: {
+                requestDomains: ['studocu.com', 'studocu.vn', 'scribd.com'],
+                excludedRequestDomains: ['doc-assets.studocu.com'],
+                resourceTypes: ['main_frame', 'sub_frame', 'xmlhttprequest', 'other']
+              }
+            }
+          ]
+        });
+      } else {
+        await chrome.declarativeNetRequest.updateDynamicRules({
+          removeRuleIds: [COOKIE_SHIELD_RULE_ID],
+          addRules: []
+        });
+      }
+      return true;
+    } catch (err) {
+      console.error('[DocCleaner] Error syncing cookie shield rules:', err);
       return false;
     }
+  };
 
-    const shouldEnable = typeof enabled === 'boolean' ? enabled : await isCookieShieldEnabled();
-
-    if (shouldEnable) {
-      await chrome.declarativeNetRequest.updateDynamicRules({
-        removeRuleIds: [COOKIE_SHIELD_RULE_ID],
-        addRules: [
-          {
-            id: COOKIE_SHIELD_RULE_ID,
-            priority: 1,
-            action: {
-              type: 'modifyHeaders',
-              requestHeaders: [{ header: 'cookie', operation: 'remove' }],
-              responseHeaders: [{ header: 'set-cookie', operation: 'remove' }]
-            },
-            condition: {
-              requestDomains: ['studocu.com', 'studocu.vn', 'scribd.com'],
-              excludedRequestDomains: ['doc-assets.studocu.com'],
-              resourceTypes: ['main_frame', 'sub_frame', 'xmlhttprequest', 'other']
-            }
-          }
-        ]
-      });
-    } else {
-      await chrome.declarativeNetRequest.updateDynamicRules({
-        removeRuleIds: [COOKIE_SHIELD_RULE_ID],
-        addRules: []
-      });
-    }
-    return true;
-  } catch (err) {
-    console.error('[DocCleaner] Error syncing cookie shield rules:', err);
-    return false;
-  }
+  const next = cookieShieldSyncQueue.then(runSync, runSync);
+  cookieShieldSyncQueue = next.then(() => {}, () => {});
+  return next;
 }
 
 // Auto-clear Studocu & Scribd cookies on beforeNavigate

@@ -408,14 +408,16 @@ async function resolveFreshStudocuDocumentAccess(options = {}) {
                 const html = await res.text();
                 const freshNd = parseNextDataFromHtml(html);
                 const freshAccess = freshNd?.props?.pageProps?.documentAccess || null;
-                if (freshAccess) {
+                const freshDocId = freshNd?.props?.pageProps?.document?.id;
+                const freshIdMatches = !urlDocId || freshDocId === undefined || freshDocId === null || String(freshDocId) === String(urlDocId);
+                if (freshAccess && freshIdMatches) {
                     return freshAccess;
                 }
             }
         } catch (e) {}
     }
 
-    return localAccess;
+    return idMatches ? localAccess : null;
 }
 
 function buildStudocuImagePattern(documentAccess, doc) {
@@ -588,6 +590,9 @@ function resolveStudocuPageImageUrl({ clone, imgEl, pageNum, hasText, pattern } 
 
 function getStudocuFallbackImageUrls(failedUrl, pageNum, pattern) {
     const fallbacks = [];
+    if (!failedUrl || typeof failedUrl !== 'string' || !failedUrl.includes('doc-assets.studocu.com')) {
+        return fallbacks;
+    }
     if (!pattern) return fallbacks;
     const validPageNum = (typeof pageNum === 'number' && pageNum > 0) ? pageNum : null;
     const hexPage = validPageNum ? validPageNum.toString(16) : null;
@@ -611,10 +616,10 @@ function getStudocuFallbackImageUrls(failedUrl, pageNum, pattern) {
 
 function stripStudocuPaywallBanners(root) {
     if (!root || typeof root.querySelectorAll !== 'function') return;
-    const CORE_CONTENT_SELECTOR = '.pf, .pc, .page-content, .t, img.bi';
+    const CORE_CONTENT_SELECTOR = '.pf, .pc, .page-content, .t, img.bi, img[src*="doc-assets.studocu.com"]';
     const isProtected = (el) => {
         if (!el || el === root) return true;
-        if (typeof el.matches === 'function' && el.matches('.pf, .pc, .page-content, .t, img.bi, img')) {
+        if (typeof el.matches === 'function' && el.matches('.pf, .pc, .page-content, .t, img.bi, img, img[src*="doc-assets.studocu.com"]')) {
             return true;
         }
         if (typeof el.querySelector === 'function' && el.querySelector(CORE_CONTENT_SELECTOR)) {
@@ -1241,8 +1246,8 @@ function initStudocuAdBlocker() {
         ];
         adSelectors.forEach(sel => {
             document.querySelectorAll(sel).forEach(el => {
-                if (el.matches && el.matches('.pf, .pc, .page-content, .t, img.bi')) return;
-                if (el.querySelector && el.querySelector('.pf, .pc, .page-content, .t, img.bi')) return;
+                if (el.matches && el.matches('.pf, .pc, .page-content, .t, img.bi, img[src*="doc-assets.studocu.com"]')) return;
+                if (el.querySelector && el.querySelector('.pf, .pc, .page-content, .t, img.bi, img[src*="doc-assets.studocu.com"]')) return;
                 try {
                     el.remove();
                 } catch (e) {
@@ -1621,10 +1626,12 @@ async function runStudocuCleanViewer() {
                     if (src && src.startsWith('http') && !seenUrls.has(src)) {
                         seenUrls.add(src);
                         const imgPageNum = parseInt(img.getAttribute('data-dc-page-num') || '', 10);
-                        const resolvedNum = !isNaN(imgPageNum) && imgPageNum > 0
+                        const hasDcPageNum = !isNaN(imgPageNum) && imgPageNum > 0;
+                        const resolvedNum = hasDcPageNum
                             ? imgPageNum
                             : (!isNaN(wrapperPageIdx) && wrapperPageIdx > 0 ? wrapperPageIdx : null);
-                        urlEntries.push({ url: src, pageNum: resolvedNum });
+                        const isStudocuAsset = src.includes('doc-assets.studocu.com') || hasDcPageNum;
+                        urlEntries.push({ url: src, pageNum: resolvedNum, isStudocuAsset });
                     }
                 });
             });
@@ -1637,7 +1644,7 @@ async function runStudocuCleanViewer() {
 
             async function worker() {
                 while (nextIdx < urlEntries.length) {
-                    const { url, pageNum } = urlEntries[nextIdx++];
+                    const { url, pageNum, isStudocuAsset } = urlEntries[nextIdx++];
                     try {
                         const res = await fetch(url, { credentials: 'omit' });
                         if (res.ok) {
@@ -1647,7 +1654,7 @@ async function runStudocuCleanViewer() {
                                 urlMap[url] = objectUrl;
                                 studocuObjectUrls.push(objectUrl);
                             }
-                        } else if (res.status === 403 || res.status === 404) {
+                        } else if ((res.status === 403 || res.status === 404) && isStudocuAsset) {
                             const fallbacks = getStudocuFallbackImageUrls(url, pageNum, pattern);
                             for (const fallbackUrl of fallbacks) {
                                 try {

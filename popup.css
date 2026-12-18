@@ -497,6 +497,11 @@ button.card-item:hover .card-body {
   background-color: var(--navy);
 }
 
+.toggle-switch input:focus-visible + .slider {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
 /* Study Shelf Sub-Filter Pills */
 .filter-pills {
   display: flex;

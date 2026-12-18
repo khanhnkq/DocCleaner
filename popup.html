@@ -93,11 +93,11 @@
         <!-- Instant Clean Session Toggle -->
         <div class="shield-toggle-card">
           <div class="shield-toggle-info">
-            <span class="shield-toggle-title" data-i18n="cookieShieldTitle">Instant Clean Session</span>
-            <span class="shield-toggle-desc" data-i18n="cookieShieldDesc">Auto-reset tracking cookies on load</span>
+            <span id="cookieShieldTitleLabel" class="shield-toggle-title" data-i18n="cookieShieldTitle">Instant Clean Session</span>
+            <span id="cookieShieldDescLabel" class="shield-toggle-desc" data-i18n="cookieShieldDesc">Auto-reset tracking cookies on load</span>
           </div>
           <label class="toggle-switch" for="cookieShieldToggle">
-            <input type="checkbox" id="cookieShieldToggle" checked>
+            <input type="checkbox" id="cookieShieldToggle" role="switch" aria-labelledby="cookieShieldTitleLabel" aria-describedby="cookieShieldDescLabel" checked>
             <span class="slider"></span>
           </label>
         </div>

@@ -156,6 +156,68 @@ async function runTests() {
     assert.strictEqual(res, false, 'Should return false cleanly without throwing when DNR is absent');
   });
 
+  await test('background.js serializes syncCookieShieldRules so delayed boot get() cannot overwrite newer dc_cookie_shield: false', async () => {
+    const mockChrome = createMockChrome();
+    const originalGet = mockChrome.storage.local.get.bind(mockChrome.storage.local);
+    let resolveDelayedBootGet = null;
+    let delayedOnce = false;
+
+    mockChrome.storage.local.get = (keys) => {
+      const requestedKeys = Array.isArray(keys) ? keys : (typeof keys === 'string' ? [keys] : []);
+      if (!delayedOnce && requestedKeys.includes('dc_cookie_shield')) {
+        delayedOnce = true;
+        return new Promise((resolve) => {
+          resolveDelayedBootGet = () => resolve({});
+        });
+      }
+      return originalGet(keys);
+    };
+
+    const sandbox = {
+      chrome: mockChrome,
+      console,
+      Date,
+      Math,
+      setTimeout,
+      clearTimeout,
+      URL,
+      URLSearchParams
+    };
+    const ctx = runInSandbox(bgPath, sandbox);
+
+    // Wait a tick so boot syncCookieShieldRules() is suspended inside its delayed storage.local.get()
+    await new Promise((r) => setTimeout(r, 10));
+    assert.strictEqual(typeof resolveDelayedBootGet, 'function', 'Boot should have issued dc_cookie_shield get()');
+
+    // User turns shield OFF while boot get() is still pending
+    await mockChrome.storage.local.set({ dc_cookie_shield: false });
+
+    // Now the stale delayed boot get() resolves with {} (default true)
+    resolveDelayedBootGet();
+    await new Promise((r) => setTimeout(r, 50));
+
+    const rules = await mockChrome.declarativeNetRequest.getDynamicRules();
+    assert.strictEqual(rules.length, 0, 'DNR rule 1001 must be ABSENT after boot get() and dc_cookie_shield: false race settle');
+
+    // Verify queue isolates a transient updateDynamicRules failure so subsequent syncs still succeed
+    const originalUpdate = mockChrome.declarativeNetRequest.updateDynamicRules;
+    let failOnce = true;
+    mockChrome.declarativeNetRequest.updateDynamicRules = async (opts) => {
+      if (failOnce) {
+        failOnce = false;
+        throw new Error('Transient DNR failure');
+      }
+      return originalUpdate(opts);
+    };
+    const [r1, r2] = await Promise.all([
+      ctx.syncCookieShieldRules(true),
+      ctx.syncCookieShieldRules(true)
+    ]);
+    assert.strictEqual(r1, false, 'Failed queued sync should resolve false cleanly');
+    assert.strictEqual(r2, true, 'Subsequent queued sync must still execute and succeed after prior failure');
+    assert.strictEqual((await mockChrome.declarativeNetRequest.getDynamicRules()).length, 1);
+  });
+
   // =========================================================================
   // 3. TOGGLING dc_cookie_shield & LOGGED-IN COOKIE PRESERVATION
   // =========================================================================
@@ -326,6 +388,66 @@ async function runTests() {
     assert.strictEqual(localAccess.objectKey, 'matching-local-key');
   });
 
+  await test('content.js resolveFreshStudocuDocumentAccess returns null (never stale localAccess) on fetch failure or mismatched freshDocId', async () => {
+    const targetUrl = 'https://www.studocu.vn/vn/document/uni/course/doc-b/999888777';
+    const makeStaleDom = () => {
+      const mockDOM = createMockDOM({ url: targetUrl });
+      const staleScript = mockDOM.document.createElement('script');
+      staleScript.id = '__NEXT_DATA__';
+      staleScript.textContent = JSON.stringify({
+        props: {
+          pageProps: {
+            document: { id: 111222333 },
+            documentAccess: {
+              objectKey: 'stale-doc-a-key',
+              signedQueryParams: { png: '?Policy=STALE_DOC_A' }
+            }
+          }
+        }
+      });
+      mockDOM.document.body.appendChild(staleScript);
+      return mockDOM;
+    };
+
+    // (a1) Stale localAccess + rejecting fetch -> MUST return null, NOT stale Doc A access
+    const domReject = makeStaleDom();
+    const { sandbox: sbReject } = initContent(domReject, {
+      fetch: async () => { throw new Error('Network error'); }
+    });
+    const resReject = await (sbReject.resolveFreshStudocuDocumentAccess || sbReject.window.resolveFreshStudocuDocumentAccess)();
+    assert.strictEqual(resReject, null, 'Must return null when SPA refresh fetch rejects and localAccess is stale');
+
+    // (a2) Stale localAccess + non-OK HTTP response -> MUST return null
+    const domNonOk = makeStaleDom();
+    const { sandbox: sbNonOk } = initContent(domNonOk, {
+      fetch: async () => ({ ok: false, status: 500, text: async () => '' })
+    });
+    const resNonOk = await (sbNonOk.resolveFreshStudocuDocumentAccess || sbNonOk.window.resolveFreshStudocuDocumentAccess)();
+    assert.strictEqual(resNonOk, null, 'Must return null when SPA refresh fetch returns non-OK status and localAccess is stale');
+
+    // (b) Fresh HTML returns mismatched document.id -> MUST reject freshAccess and return null
+    const domMismatch = makeStaleDom();
+    const mismatchedJson = JSON.stringify({
+      props: {
+        pageProps: {
+          document: { id: 111222333 },
+          documentAccess: {
+            objectKey: 'wrong-doc-key-from-fetch',
+            signedQueryParams: { global: '?Policy=WRONG_DOC' }
+          }
+        }
+      }
+    });
+    const { sandbox: sbMismatch } = initContent(domMismatch, {
+      fetch: async () => ({
+        ok: true,
+        text: async () => `<html><body><script id="__NEXT_DATA__">${mismatchedJson}</script></body></html>`
+      })
+    });
+    const resMismatch = await (sbMismatch.resolveFreshStudocuDocumentAccess || sbMismatch.window.resolveFreshStudocuDocumentAccess)();
+    assert.strictEqual(resMismatch, null, 'Must reject freshAccess when freshNd document.id does not match URL doc ID');
+  });
+
   await test('content.js resolveStudocuPageNumber reads data-page-content-number, data-page-index, inner .pf[data-page-no], and fallback', async () => {
     const mockDOM = createMockDOM();
     const { sandbox } = initContent(mockDOM);
@@ -466,6 +588,12 @@ async function runTests() {
     assert.strictEqual(pngOnlyPattern.blurSuffix, '', 'blurSuffix must be empty when neither blurredPage nor global exists');
     const fbPngOnly = Array.from(getFallbacks('https://doc-assets.studocu.com/doc-key-only-png/html/bg1.png?Policy=ONLY_PNG', 1, pngOnlyPattern));
     assert.deepStrictEqual(fbPngOnly, [], 'Must NOT fall back to blurred .webp signed with sp.png');
+
+    // Non-doc-assets.studocu.com image URLs must NEVER receive Studocu page-background fallbacks
+    const nonAssetFallbacks = Array.from(getFallbacks('https://cdn.example.com/images/avatar.png', 12, pattern));
+    assert.deepStrictEqual(nonAssetFallbacks, [], 'Non-doc-assets.studocu.com URL must return empty fallback list');
+    const emptyUrlFallbacks = Array.from(getFallbacks('', 12, pattern));
+    assert.deepStrictEqual(emptyUrlFallbacks, [], 'Empty URL must return empty fallback list');
   });
 
   await test('content.js stripStudocuPaywallBanners removes new inline paywall cards while preserving .pf, .pc, .page-content, .t, img.bi', async () => {
@@ -503,12 +631,21 @@ async function runTests() {
     focusCard.innerText = 'Why is this page out of focus? Become Premium to read the whole document.';
     pf.appendChild(focusCard);
 
+    // Non-.bi doc-assets.studocu.com image wrapped in a container with "banner" in its class MUST be preserved
+    const scannedWrapper = mockDOM.document.createElement('div');
+    scannedWrapper.className = 'custom_banner_wrapper';
+    const nonBiAssetImg = mockDOM.document.createElement('img');
+    nonBiAssetImg.setAttribute('src', 'https://doc-assets.studocu.com/doc-key-abc/html/bg2.png?Policy=SIG');
+    scannedWrapper.appendChild(nonBiAssetImg);
+    pf.appendChild(scannedWrapper);
+
     stripFn(pf);
 
     assert.ok(pf.querySelector('.pc'), '.pc must be preserved');
     assert.ok(pf.querySelector('.page-content'), '.page-content must be preserved');
     assert.ok(pf.querySelector('.t'), '.t text span must be preserved');
     assert.ok(pf.querySelector('img.bi'), 'img.bi must be preserved');
+    assert.ok(pf.querySelector('img[src*="doc-assets.studocu.com"]'), 'Non-.bi doc-assets.studocu.com img must be preserved even inside a banner/paywall container');
     assert.strictEqual(pf.querySelector('[class*="inlineBannerWrapper"]'), null, 'inlineBannerWrapper must be stripped');
     assert.strictEqual(pf.querySelector('[class*="previewBanner"]'), null, 'previewBanner must be stripped');
     assert.strictEqual(pf.querySelector('.unknown_module_card'), null, 'Out-of-focus / Become Premium sibling card must be stripped');
@@ -547,11 +684,18 @@ async function runTests() {
     }
   });
 
-  await test('popup.html & popup.js render #cookieShieldToggle (default checked) and persist dc_cookie_shield', async () => {
+  await test('popup.html & popup.js render #cookieShieldToggle (default checked), expose a11y/focus-visible, persist & sync dc_cookie_shield', async () => {
     const html = fs.readFileSync(popupHtmlPath, 'utf8');
+    const css = fs.readFileSync(popupCssPath, 'utf8');
     assert.ok(html.includes('id="cookieShieldToggle"'), 'popup.html must include #cookieShieldToggle');
+    assert.ok(html.includes('id="cookieShieldTitleLabel"'), 'popup.html must include #cookieShieldTitleLabel');
+    assert.ok(html.includes('id="cookieShieldDescLabel"'), 'popup.html must include #cookieShieldDescLabel');
+    assert.ok(html.includes('role="switch"'), 'popup.html toggle must include role="switch"');
+    assert.ok(html.includes('aria-labelledby="cookieShieldTitleLabel"'), 'popup.html toggle must include aria-labelledby="cookieShieldTitleLabel"');
+    assert.ok(html.includes('aria-describedby="cookieShieldDescLabel"'), 'popup.html toggle must include aria-describedby="cookieShieldDescLabel"');
     assert.ok(html.includes('data-i18n="cookieShieldTitle"'), 'popup.html must bind cookieShieldTitle i18n key');
     assert.ok(html.includes('data-i18n="cookieShieldDesc"'), 'popup.html must bind cookieShieldDesc i18n key');
+    assert.ok(css.includes('.toggle-switch input:focus-visible + .slider'), 'popup.css must style keyboard :focus-visible on toggle slider');
 
     const mockChrome = createMockChrome({ local: { lang: 'en' } });
     const mockDOM = createMockDOM({ url: 'chrome-extension://doccleaner-mock-id/popup.html' });
@@ -627,6 +771,15 @@ async function runTests() {
     await new Promise((r) => setTimeout(r, 40));
     stored = await mockChrome.storage.local.get('dc_cookie_shield');
     assert.strictEqual(stored.dc_cookie_shield, true, 'Turning ON toggle must persist dc_cookie_shield: true');
+
+    // Simulate external chrome.storage.local update -> must sync #cookieShieldToggle.checked via storage.onChanged
+    await mockChrome.storage.local.set({ dc_cookie_shield: false });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.strictEqual(toggle.checked, false, 'External dc_cookie_shield: false storage change must uncheck #cookieShieldToggle');
+
+    await mockChrome.storage.local.set({ dc_cookie_shield: true });
+    await new Promise((r) => setTimeout(r, 30));
+    assert.strictEqual(toggle.checked, true, 'External dc_cookie_shield: true storage change must check #cookieShieldToggle');
   });
 
   console.log(`\nAll ${testCount} assertions in test-cookie-shield-and-studocu-fixes.js passed successfully!`);

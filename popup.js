@@ -665,6 +665,22 @@
         false
       );
     });
+
+    if (
+      typeof chrome !== 'undefined' &&
+      chrome.storage &&
+      chrome.storage.onChanged &&
+      typeof chrome.storage.onChanged.addListener === 'function'
+    ) {
+      chrome.storage.onChanged.addListener((changes, areaName) => {
+        if (areaName === 'local' && changes && changes.dc_cookie_shield) {
+          const currentToggle = document.getElementById('cookieShieldToggle');
+          if (currentToggle) {
+            currentToggle.checked = changes.dc_cookie_shield.newValue !== false;
+          }
+        }
+      });
+    }
   }
 
   function setupCleanAndBurn() {
