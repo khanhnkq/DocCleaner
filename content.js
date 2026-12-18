@@ -78,7 +78,7 @@ function buildReportBugUrl(opts = {}) {
             }
         } catch (e) {}
     }
-    params.set('v', version || '2.0.0');
+    params.set('v', version || '2.1.0');
 
     const rawUrlInput = opts.url !== undefined
         ? opts.url

@@ -1,9 +1,9 @@
-# Chrome Web Store Listing — DocCleaner v2.0.0
+# Chrome Web Store Listing — DocCleaner v2.1.0
 
 > **Last Updated:** December 2026  
-> **Release Version:** `2.0.0`  
+> **Release Version:** `2.1.0`  
 > **Target Platform:** Chrome Web Store (Manifest V3, Native `_locales`: `en`, `vi`, `es`, `es_419`, `fr`)  
-> **Package File:** `DocCleaner-v2.0.0.zip` (and `dist/DocCleaner-v2.0.0.zip`)
+> **Package File:** `DocCleaner-v2.1.0.zip` (and `dist/DocCleaner-v2.1.0.zip`)
 
 ---
 
@@ -302,7 +302,18 @@ DocCleaner uses declarativeNetRequestWithHostAccess solely on the extension's ex
 
 ---
 
-## 2.5 What's New in v2.0.0 (Release Notes — EN / VI / ES / FR)
+## 2.5 What's New in v2.1.0 (Release Notes — EN / VI / ES / FR)
+
+- **English (`en`):**  
+  `v2.1.0 — Added 1-Click Report Bug button (floating pill next to Download FAB, Clean Reader Mode toolbar, and 320px Popup footer) opening a fast 2-tap diagnostic report page (EN/VI/ES/FR) with zero new extension permissions, upgraded the offboarding page with 1-tap diagnostic cards + optional platform/URL context, and centralized feedback endpoint configuration in feedback-config.js (excluded from the extension ZIP).`
+- **Tiếng Việt (`vi`):**  
+  `v2.1.0 — Thêm nút Báo lỗi 1 chạm (nút nổi ngay cạnh nút tải PDF, trên thanh Reader Mode và trong Popup 320px) mở trang báo lỗi 2 chạm đa ngôn ngữ (EN/VI/ES/FR) không cần cấp thêm quyền tiện ích, nâng cấp trang góp ý gỡ cài đặt với thẻ chẩn đoán 1 chạm + tùy chọn nền tảng/link lỗi, và gom cấu hình endpoint phản hồi vào feedback-config.js (loại trừ khỏi gói ZIP tiện ích).`
+- **Español (`es` / `es_419`):**  
+  `v2.1.0 — Nuevo botón de Reportar Error en 1 clic (junto al botón flotante de descarga, en la barra del Modo Lectura y en el popup de 320px) hacia una página diagnóstica en 2 toques (EN/VI/ES/FR) sin nuevos permisos, página de desinstalación renovada con tarjetas diagnósticas en 1 toque y configuración centralizada en feedback-config.js (excluida del ZIP).`
+- **Français (`fr`):**  
+  `v2.1.0 — Ajout du bouton Signaler un bug en 1 clic (à côté du bouton flottant de téléchargement, dans la barre du Mode Lecture et dans le popup 320px) vers une page de diagnostic en 2 clics (EN/VI/ES/FR) sans nouvelles autorisations, page de désinstallation améliorée avec cartes de diagnostic en 1 clic et configuration centralisée dans feedback-config.js (exclue du ZIP).`
+
+### Previous Release: v2.0.0
 
 - **English (`en`):**  
   `v2.0.0 — Instant Clean Session Shield (race-free cookie cleanup with 1-click popup toggle to keep personal logins), seamless Studocu Next.js SPA document switching, HD scanned-PDF background preservation & real page numbering, upgraded CSS Module banner cleanup, and native 5-locale Chrome Web Store metadata (EN, VI, ES, ES-419, FR).`
@@ -378,7 +389,7 @@ DocCleaner uses declarativeNetRequestWithHostAccess solely on the extension's ex
 1. Open the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole).
 2. Click on **"DocCleaner"** item in your developer list.
 3. In the left navigation, click **"Package"** -> Click **"Upload new package"**.
-4. Select the generated file: `DocCleaner-v2.0.0.zip` (located in the project root or `dist/DocCleaner-v2.0.0.zip`).
+4. Select the generated file: `DocCleaner-v2.1.0.zip` (located in the project root or `dist/DocCleaner-v2.1.0.zip`).
 5. In the **"Store listing"** tab:
    - Notice **Extension Name** and **Summary (Short Description)** are automatically populated per locale from `_locales/{en,vi,es,es_419,fr}/messages.json`.
    - Use the **Language selector dropdown** (top-right of the Store listing page) to switch between `English`, `Vietnamese (Tiếng Việt)`, `Spanish (Español)`, `Spanish (Latin America)`, and `French (Français)`.

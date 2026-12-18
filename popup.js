@@ -30,7 +30,7 @@
         }
       } catch (e) {}
     }
-    params.set('v', version || '2.0.0');
+    params.set('v', version || '2.1.0');
 
     let safeUrl = '';
     const rawUrl = typeof opts.url === 'string' ? opts.url.trim() : '';

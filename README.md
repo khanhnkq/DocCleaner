@@ -4,16 +4,16 @@ An intelligent, lightweight Chrome Extension designed for a **better, distractio
 
 Think of it as **"Reader Mode" for academic study platforms**, tailored specifically for clean document viewing and distraction-free reading.
 
-> **Version:** `v2.0.0` (Studocu & Scribd Clean Reader · Free & Open Source)  
+> **Version:** `v2.1.0` (Studocu & Scribd Clean Reader · Free & Open Source)  
 > 🌐 **Official Website:** [https://khanhnkq.github.io/DocCleaner/](https://khanhnkq.github.io/DocCleaner/)
 
-![DocCleaner v2.0.0 Demo](assets/demo/doccleaner_demo.gif)
+![DocCleaner v2.1.0 Demo](assets/demo/doccleaner_demo.gif)
 
 ---
 
 ## ✨ Key Features
 
-### 1. 📖 Interactive Clean Reader Mode (v2.0)
+### 1. 📖 Interactive Clean Reader Mode (v2.1)
 - **Top Reader Bar:** Fixed status bar with real-time page counter (`Page X of Y`), direct "Print / Save PDF (A4)" button, and "Exit Clean View".
 - **Day-0 Onboarding Tour & First-Mile Guidance:** Automated 3-step welcome guide, first-run FAB pulse, and smart print dialog recommendations (Zero-blank A4 tips).
 - **Clean Studocu Viewing:** Automatically cleans the viewing canvas, removes intrusive promotional banners, and provides a focused study environment.
@@ -45,10 +45,22 @@ Think of it as **"Reader Mode" for academic study platforms**, tailored specific
 
 ---
 
+## 🆕 Release Notes
+
+### v2.1.0
+- **1-Click Report Bug Workflow (Zero New Permissions):** Added a visible Report Bug button right next to the floating Download FAB (`#dc-report-fab-btn`), inside the Clean Reader Mode toolbar (`#dc-report-bar-btn` on Studocu & Scribd), and in the 320px Popup footer (`#reportBugBtn`), opening a 2-tap multilingual diagnostic page (`report.html` in EN/VI/ES/FR) pre-filled with page context.
+- **Upgraded Diagnostic Offboarding (`uninstall.html`):** Redesigned with 4-language 1-tap diagnostic reason cards plus an optional platform & broken-link bar for faster bug triage.
+- **Centralized Feedback Endpoint (`feedback-config.js`):** Single-source endpoint configuration shared by `report.html` and `uninstall.html`, strictly excluded from the Chrome Web Store extension ZIP.
+
+### v2.0.0
+- Instant Clean Session Shield (`declarativeNetRequestWithHostAccess`) with 1-click popup toggle, seamless Studocu Next.js SPA switching, HD scanned-PDF background preservation, and native 5-locale `_locales` Chrome Web Store metadata.
+
+---
+
 ## 🛠 Installation Guide
 
 ### Option 1: Download `.zip` File (Recommended for Users)
-1. Download **`DocCleaner-v2.0.0.zip`** from [Releases](https://github.com/khanhnkq/DocCleaner/releases).
+1. Download **`DocCleaner-v2.1.0.zip`** from [Releases](https://github.com/khanhnkq/DocCleaner/releases).
 2. Extract the ZIP file to a local folder.
 3. Open `chrome://extensions/` ➔ Enable **Developer mode** in the top-right corner.
 4. Click **Load unpacked** and select the extracted folder.

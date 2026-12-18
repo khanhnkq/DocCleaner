@@ -21,6 +21,7 @@ const POPUP_PATH = path.join(ROOT_DIR, 'popup.html');
 const WELCOME_PATH = path.join(ROOT_DIR, 'welcome.html');
 const BACKGROUND_PATH = path.join(ROOT_DIR, 'background.js');
 const UNINSTALL_PATH = path.join(ROOT_DIR, 'uninstall.html');
+const REPORT_PATH = path.join(ROOT_DIR, 'report.html');
 const INDEX_PATH = path.join(ROOT_DIR, 'index.html');
 const VI_INDEX_PATH = path.join(ROOT_DIR, 'vi', 'index.html');
 const VI_BLOG_DIR = path.join(ROOT_DIR, 'vi', 'blog');
@@ -184,8 +185,35 @@ function main() {
             /searchParams\.get\('v'\) \|\| '[0-9.]+'/,
             `searchParams.get('v') || '${nextVersion}'`
         );
+        uninstallContent = uninstallContent.replace(
+            /slice\(0, 20\) \|\| '[0-9.]+'/,
+            `slice(0, 20) || '${nextVersion}'`
+        );
         fs.writeFileSync(UNINSTALL_PATH, uninstallContent, 'utf8');
         console.log(`  ✓ Updated uninstall.html -> v${nextVersion}`);
+    }
+
+    // 5b. Update report.html
+    if (fs.existsSync(REPORT_PATH)) {
+        let reportContent = fs.readFileSync(REPORT_PATH, 'utf8');
+        reportContent = reportContent.replace(
+            /<span class="version-tag" id="version-badge">v[0-9.]+<\/span>/,
+            `<span class="version-tag" id="version-badge">v${nextVersion}</span>`
+        );
+        reportContent = reportContent.replace(
+            /searchParams\.get\('v'\) \|\| '[0-9.]+'/,
+            `searchParams.get('v') || '${nextVersion}'`
+        );
+        reportContent = reportContent.replace(
+            /version:\s*'[0-9.]+',/,
+            `version: '${nextVersion}',`
+        );
+        reportContent = reportContent.replace(
+            /replace\(\/\[\^0-9a-zA-Z\._-\]\/g, ''\) \|\| '[0-9.]+'/,
+            `replace(/[^0-9a-zA-Z._-]/g, '') || '${nextVersion}'`
+        );
+        fs.writeFileSync(REPORT_PATH, reportContent, 'utf8');
+        console.log(`  ✓ Updated report.html -> v${nextVersion}`);
     }
 
     // 6. Update index.html (EN landing)
