@@ -164,6 +164,7 @@ async function runTests() {
     assert.ok(!zipList.includes('.github/'), 'ZIP must NOT contain .github/');
     assert.ok(!zipList.includes('uninstall.html'), 'ZIP must NOT contain uninstall.html');
     assert.ok(!zipList.includes('report.html'), 'ZIP must NOT contain report.html');
+    assert.ok(!zipList.includes('feedback-config.js'), 'ZIP must NOT contain feedback-config.js');
   });
 
   // =========================================================================
@@ -183,6 +184,9 @@ async function runTests() {
 
     if (fs.existsSync(path.resolve(projectDir, 'i18n.js'))) {
       jsFiles.push('i18n.js');
+    }
+    if (fs.existsSync(path.resolve(projectDir, 'feedback-config.js'))) {
+      jsFiles.push('feedback-config.js');
     }
 
     for (const file of jsFiles) {

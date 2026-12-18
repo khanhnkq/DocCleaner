@@ -184,6 +184,7 @@ aside button,
    ========================================================================== */
 @media print {
     #studocu-fab-btn,
+    #dc-report-fab-btn,
     #doccleaner-reader-bar,
     .global_header,
     #header_search_input,

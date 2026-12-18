@@ -56,6 +56,7 @@ zip -r -q "$OUTPUT_ZIP" . \
   -x "robots.txt" \
   -x "uninstall.html" \
   -x "report.html" \
+  -x "feedback-config.js" \
   -x "vi/*" \
   -x "store-assets/*" \
   -x "assets/*" \

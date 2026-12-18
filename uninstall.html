@@ -700,10 +700,10 @@
       </div>
 
       <!-- 1-Tap Diagnostic Survey Form -->
-      <form class="survey-form" id="survey-form">
+      <form class="survey-form" id="survey-form" novalidate>
         <h2 class="survey-title" id="i18n-survey-title">1. Why did you uninstall DocCleaner?</h2>
 
-        <div class="reason-grid" role="radiogroup" aria-labelledby="i18n-survey-title">
+        <div class="reason-grid" role="group" aria-labelledby="i18n-survey-title">
           <!-- Card 1: Blurred / Locked -->
           <button type="button" class="reason-card" id="reason-card-blurred_pages" data-reason="blurred_pages" aria-pressed="false">
             <span class="reason-icon" aria-hidden="true">
@@ -813,7 +813,7 @@
 
           <div class="diag-group">
             <label for="broken-url" class="diag-label" id="i18n-url-label">Broken document link (Optional)</label>
-            <input type="url" id="broken-url" class="text-input" maxlength="500" placeholder="Paste broken document link if available (optional)...">
+            <input type="text" inputmode="url" id="broken-url" class="text-input" maxlength="500" placeholder="Paste broken document link if available (optional)..." disabled>
           </div>
         </div>
 
@@ -864,6 +864,7 @@
 
   </div>
 
+  <script src="feedback-config.js"></script>
   <script>
     /* 4-Language Diagnostic Dictionary — Strictly No Emojis */
     const translations = {
@@ -1214,13 +1215,19 @@
         }
       });
 
+      const isBugReason = BUG_REASONS.includes(reasonId);
       const diagBar = document.getElementById('diagnostic-bar');
       if (diagBar) {
-        if (BUG_REASONS.includes(reasonId)) {
+        if (isBugReason) {
           diagBar.classList.add('show');
         } else {
           diagBar.classList.remove('show');
         }
+      }
+
+      const brokenUrlEl = document.getElementById('broken-url');
+      if (brokenUrlEl) {
+        brokenUrlEl.disabled = !isBugReason;
       }
 
       const submitBtn = document.getElementById('i18n-submit-btn');
@@ -1251,17 +1258,12 @@
       });
     }
 
-    // Obfuscated endpoint loader — Prevents raw URL exposure in public repositories
-    const _k = [
-      'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYW',
-      'Nyb3Mvcy9BS2Z5Y2J5cE9jTkkyaF9sNDJUVzc1',
-      'QW1NeHlJNlgtakMtbExNQ0Z3Z1VIQkdqajh1MF',
-      'V1anVxRGNROFVJN2FmazBHelBnbGwvZXhlYw=='
-    ];
-
     function getEndpoint() {
       try {
-        return atob(_k.join(''));
+        if (typeof window.getDocCleanerFeedbackEndpoint === 'function') {
+          return window.getDocCleanerFeedbackEndpoint();
+        }
+        return window.DOCCLEANER_FEEDBACK_ENDPOINT || '';
       } catch (e) {
         return '';
       }

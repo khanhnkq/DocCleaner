@@ -44,6 +44,9 @@ async function runTests() {
   const i18nPath = path.join(rootDir, 'i18n.js');
   const uninstallPath = path.join(rootDir, 'uninstall.html');
   const reportHtmlPath = path.join(rootDir, 'report.html');
+  const feedbackConfigPath = path.join(rootDir, 'feedback-config.js');
+  const customStylePath = path.join(rootDir, 'custom_style.css');
+  const EXPECTED_FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxof_X_89aD5F9sYzrPzecgfb5XSDph8XTm6jNQgwnBd52O5vkVKjKn8x_1iSodQ6nfTw/exec';
 
   function initContent(mockDOM, initialStorage = {}, extraSandbox = {}) {
     const mockChrome = createMockChrome({ local: initialStorage });
@@ -228,10 +231,16 @@ async function runTests() {
     assert.ok(contentSrc.includes('id="dc-report-bar-btn"'), 'content.js Reader Bar must include #dc-report-bar-btn');
     assert.ok(contentSrc.includes('dc-btn-report'), 'content.js Reader Bar must style .dc-btn-report');
 
-    // Verify viewer_styles.css hides #dc-report-fab-btn in @media print and styles .dc-btn-report cleanly
+    // Verify viewer_styles.css and custom_style.css hide #dc-report-fab-btn in @media print
     const viewerCss = fs.readFileSync(viewerCssPath, 'utf8');
     assert.ok(viewerCss.includes('#dc-report-fab-btn'), 'viewer_styles.css must hide #dc-report-fab-btn in @media print');
     assert.ok(viewerCss.includes('.dc-btn-report'), 'viewer_styles.css must include .dc-btn-report styles');
+
+    const customCss = fs.readFileSync(customStylePath, 'utf8');
+    assert.ok(
+      /@media\s+print[\s\S]*?#studocu-fab-btn[\s\S]*?#dc-report-fab-btn[\s\S]*?display:\s*none/i.test(customCss),
+      'custom_style.css @media print must hide #dc-report-fab-btn alongside #studocu-fab-btn'
+    );
   });
 
   await test('scribd_handler.js includes #dc-report-fab-btn in SCRIBD_IGNORE_SELECTOR and adds #dc-report-bar-btn inside Reader Bar', async () => {
@@ -386,21 +395,42 @@ async function runTests() {
   });
 
   // =========================================================================
-  // 5. HOSTED REPORT PAGE (report.html) — XSS SAFETY, UX, GOOGLE SHEET POST
+  // 5. SHARED feedback-config.js & HOSTED REPORT PAGE (report.html)
   // =========================================================================
 
-  await test('report.html exists, uses exact endpoint from uninstall.html, supports 4 languages + 4 issue cards, and avoids innerHTML with query params', async () => {
+  await test('feedback-config.js centralizes the verified Apps Script endpoint and report.html uses it cleanly (novalidate, role="group", no duplicated _k, no innerHTML)', async () => {
+    assert.ok(fs.existsSync(feedbackConfigPath), 'feedback-config.js must exist at repo root');
+    const configCode = fs.readFileSync(feedbackConfigPath, 'utf8');
+    const configSandbox = { window: {}, globalThis: {} };
+    vm.runInContext(configCode, vm.createContext(configSandbox));
+    const endpoint =
+      (typeof configSandbox.window.getDocCleanerFeedbackEndpoint === 'function' && configSandbox.window.getDocCleanerFeedbackEndpoint()) ||
+      configSandbox.window.DOCCLEANER_FEEDBACK_ENDPOINT;
+    assert.strictEqual(endpoint, EXPECTED_FEEDBACK_ENDPOINT, 'feedback-config.js must expose the verified Apps Script endpoint');
+
     assert.ok(fs.existsSync(reportHtmlPath), 'report.html must exist at repo root');
     const reportHtml = fs.readFileSync(reportHtmlPath, 'utf8');
-    const uninstallHtml = fs.readFileSync(uninstallPath, 'utf8');
 
-    // Extract _k array from uninstall.html and verify exact match in report.html
-    const uninstallKeyMatch = uninstallHtml.match(/const _k = \[([\s\S]*?)\];/);
-    assert.ok(uninstallKeyMatch, 'uninstall.html must contain _k endpoint array');
+    // Loads shared feedback-config.js and removes duplicated hardcoded _k array
     assert.ok(
-      reportHtml.includes(uninstallKeyMatch[1].trim()),
-      'report.html must reuse exact obfuscated _k endpoint from uninstall.html'
+      /<script\s+src="feedback-config\.js"><\/script>/i.test(reportHtml),
+      'report.html must load <script src="feedback-config.js"></script>'
     );
+    assert.ok(!/const\s+_k\s*=/.test(reportHtml), 'report.html must NOT hardcode duplicated _k endpoint array');
+
+    // P1-2: novalidate on form + type="text" inputmode="url" on manual-url-input
+    assert.ok(/<form[^>]*id="report-form"[^>]*\bnovalidate\b/i.test(reportHtml), 'report.html form must include novalidate');
+    assert.ok(
+      /<input[^>]*type="text"[^>]*inputmode="url"[^>]*id="manual-url-input"|<input[^>]*id="manual-url-input"[^>]*type="text"[^>]*inputmode="url"/i.test(reportHtml),
+      'report.html #manual-url-input must use type="text" inputmode="url"'
+    );
+
+    // P2-1: WAI-ARIA role="group" (not role="radiogroup") for button aria-pressed cards
+    assert.ok(
+      /<div[^>]*class="issue-grid"[^>]*role="group"/i.test(reportHtml),
+      'report.html .issue-grid must use role="group"'
+    );
+    assert.ok(!/role="radiogroup"/i.test(reportHtml), 'report.html must NOT use role="radiogroup" on button cards');
 
     // Must contain all 4 issue card values
     for (const issueId of ['blurred_pages', 'missing_pages', 'pdf_export_fail', 'layout_or_ads']) {
@@ -421,8 +451,9 @@ async function runTests() {
     );
   });
 
-  await test('report.html runtime: rejects javascript: URL, sends ZERO fetch on load, and submits init + update with double-submit guard', async () => {
+  await test('report.html runtime: rejects javascript: URL, sends ZERO fetch on load, sends SINGLE update POST on submit, infers site from pasted URL, and prevents double-submit', async () => {
     const reportHtml = fs.readFileSync(reportHtmlPath, 'utf8');
+    const configCode = fs.readFileSync(feedbackConfigPath, 'utf8');
     const scriptMatch = reportHtml.match(/<script>([\s\S]*?)<\/script>/i);
     assert.ok(scriptMatch && scriptMatch[1], 'report.html must have an inline <script>');
     const scriptCode = scriptMatch[1];
@@ -470,6 +501,7 @@ async function runTests() {
 
       // Headings & labels
       for (const id of [
+        'i18n-badge-pill',
         'i18n-heading',
         'i18n-subtext',
         'i18n-context-label',
@@ -521,7 +553,6 @@ async function runTests() {
         location: mockDOM.window.location,
         URL,
         URLSearchParams,
-        atob: (b64) => Buffer.from(b64, 'base64').toString('utf8'),
         fetch: (url, opts) => {
           fetchCalls.push({ url, opts, body: JSON.parse(opts.body) });
           return Promise.resolve({ ok: true });
@@ -534,6 +565,7 @@ async function runTests() {
       };
 
       const ctx = vm.createContext(sandbox);
+      vm.runInContext(configCode, ctx);
       vm.runInContext(scriptCode, ctx);
       doc.dispatchEvent({ type: 'DOMContentLoaded' });
 
@@ -549,7 +581,7 @@ async function runTests() {
     assert.strictEqual(badCase.doc.documentElement.lang, 'vi');
     assert.strictEqual(badCase.doc.getElementById('submit-btn').disabled, true, 'Submit must be disabled until an issue card is selected');
 
-    // Case B: Valid pre-filled report -> select issue -> submit -> init + update + double-submit guard
+    // Case B: Valid pre-filled report -> select issue -> submit -> SINGLE action:'update' POST + double-submit guard
     const validCase = buildReportSandbox(
       '?v=2.0.0&site=studocu&url=' + encodeURIComponent('https://www.studocu.vn/vn/document/uni/course/doc/152923271') +
       '&lang=vi&shield=on&blurred=yes&source=fab'
@@ -569,49 +601,59 @@ async function runTests() {
     // Optional note
     validCase.doc.getElementById('note-input').value = 'Trang 5 bi mo';
 
-    // Tap 2: submit form (and immediately attempt a duplicate submit to verify double-submit guard)
+    // Tap 2: submit form twice -> double-submit guard + SINGLE update POST (zero init POST)
     const submitEvent = { type: 'submit', preventDefault: () => {} };
     validCase.doc.getElementById('report-form').dispatchEvent(submitEvent);
     validCase.doc.getElementById('report-form').dispatchEvent(submitEvent);
 
-    // Immediately after submit: 1 'init' POST
-    assert.strictEqual(validCase.fetchCalls.length, 1, 'Submit must send initial init POST immediately (and ignore duplicate submit)');
-    const initCall = validCase.fetchCalls[0];
-    assert.strictEqual(initCall.opts.method, 'POST');
-    assert.strictEqual(initCall.opts.mode, 'no-cors');
-    assert.strictEqual(initCall.opts.keepalive, true);
-    assert.ok(initCall.url.startsWith('https://script.google.com/macros/s/'), 'Endpoint must decode to Apps Script URL');
-    assert.strictEqual(initCall.body.action, 'init');
-    assert.ok(initCall.body.id.startsWith('bug_'), 'Report ID must start with bug_');
-    assert.ok(initCall.body.reason.startsWith('[BUG][studocu] '), `Reason must have [BUG][studocu] prefix (got: ${initCall.body.reason})`);
-    assert.strictEqual(initCall.body.days_used, 'bug_report');
-    assert.strictEqual(initCall.body.version, '2.0.0');
-    assert.strictEqual(initCall.body.lang, 'vi');
-    assert.ok(initCall.body.details.includes('URL: https://www.studocu.vn/vn/document/uni/course/doc/152923271'));
-    assert.ok(initCall.body.details.includes('Shield: on'));
-    assert.ok(initCall.body.details.includes('Blurred: yes'));
-    assert.ok(initCall.body.details.includes('Source: fab'));
-    assert.ok(initCall.body.details.includes('Note: Trang 5 bi mo'));
+    await new Promise((r) => setTimeout(r, 320));
 
-    // Wait 320ms for delayed 'update' POST and confirmation screen
-    await new Promise((r) => setTimeout(r, 380));
-
-    assert.strictEqual(validCase.fetchCalls.length, 2, 'Submit must send follow-up update POST after 250ms (total 2 calls, no duplicate)');
-    const updateCall = validCase.fetchCalls[1];
-    assert.strictEqual(updateCall.body.action, 'update');
-    assert.strictEqual(updateCall.body.id, initCall.body.id, 'update POST must reuse exact same bug_ report ID');
-    assert.strictEqual(updateCall.body.reason, initCall.body.reason);
-    assert.strictEqual(updateCall.body.details, initCall.body.details);
+    assert.strictEqual(validCase.fetchCalls.length, 1, 'Submit must send EXACTLY 1 POST (no init+update duplicate, duplicate submit blocked)');
+    const updateCall = validCase.fetchCalls[0];
+    assert.strictEqual(updateCall.url, EXPECTED_FEEDBACK_ENDPOINT, 'POST must target shared feedback-config.js endpoint');
+    assert.strictEqual(updateCall.opts.method, 'POST');
+    assert.strictEqual(updateCall.opts.mode, 'no-cors');
+    assert.strictEqual(updateCall.opts.keepalive, true);
+    assert.strictEqual(updateCall.body.action, 'update', 'Single POST must use action: update');
+    assert.ok(updateCall.body.id.startsWith('bug_'), 'Report ID must start with bug_');
+    assert.ok(updateCall.body.reason.startsWith('[BUG][studocu] '), `Reason must have [BUG][studocu] prefix (got: ${updateCall.body.reason})`);
     assert.strictEqual(updateCall.body.days_used, 'bug_report');
+    assert.strictEqual(updateCall.body.version, '2.0.0');
+    assert.strictEqual(updateCall.body.lang, 'vi');
+    assert.ok(updateCall.body.details.includes('URL: https://www.studocu.vn/vn/document/uni/course/doc/152923271'));
+    assert.ok(updateCall.body.details.includes('Shield: on'));
+    assert.ok(updateCall.body.details.includes('Blurred: yes'));
+    assert.ok(updateCall.body.details.includes('Source: fab'));
+    assert.ok(updateCall.body.details.includes('Note: Trang 5 bi mo'));
     assert.ok(validCase.doc.getElementById('success-box').classList.contains('show'), 'Confirmation screen must be shown after submit');
+
+    // Case C (P2-3): Direct visit (?lang=vi, site=other) with manually pasted studocu.vn URL -> infers [BUG][studocu]
+    const manualCase = buildReportSandbox('?lang=vi');
+    assert.strictEqual(manualCase.fetchCalls.length, 0);
+    manualCase.doc.getElementById('manual-url-input').value = 'https://www.studocu.vn/vn/document/foo/123';
+    manualCase.doc.getElementById('issue-card-missing_pages').click();
+    manualCase.doc.getElementById('report-form').dispatchEvent(submitEvent);
+    assert.strictEqual(manualCase.fetchCalls.length, 1);
+    assert.ok(
+      manualCase.fetchCalls[0].body.reason.startsWith('[BUG][studocu] '),
+      `Manually pasted studocu.vn URL must infer [BUG][studocu] (got: ${manualCase.fetchCalls[0].body.reason})`
+    );
+    assert.ok(manualCase.fetchCalls[0].body.details.includes('URL: https://www.studocu.vn/vn/document/foo/123'));
   });
 
   // =========================================================================
   // 6. UPGRADED OFFBOARDING PAGE (uninstall.html) — 4 LOCALES, 6 DIAGNOSTIC CARDS
   // =========================================================================
 
-  await test('uninstall.html preserves bump-version.js markers, 4 locales, 6 diagnostic cards, optional platform/URL inputs, Reinstall + report.html links, and avoids innerHTML', async () => {
+  await test('uninstall.html uses feedback-config.js, preserves bump-version.js markers, novalidate, role="group", 4 locales, 6 diagnostic cards, and avoids innerHTML', async () => {
     const uninstallHtml = fs.readFileSync(uninstallPath, 'utf8');
+
+    // Loads shared feedback-config.js and removes duplicated hardcoded _k array
+    assert.ok(
+      /<script\s+src="feedback-config\.js"><\/script>/i.test(uninstallHtml),
+      'uninstall.html must load <script src="feedback-config.js"></script>'
+    );
+    assert.ok(!/const\s+_k\s*=/.test(uninstallHtml), 'uninstall.html must NOT hardcode duplicated _k endpoint array');
 
     // Critical bump-version.js regex markers
     assert.ok(
@@ -622,6 +664,20 @@ async function runTests() {
       /searchParams\.get\('v'\) \|\| '2\.0\.0'/.test(uninstallHtml),
       "uninstall.html must preserve exact searchParams.get('v') || '2.0.0' marker"
     );
+
+    // P1-2: novalidate on form + type="text" inputmode="url" on #broken-url
+    assert.ok(/<form[^>]*id="survey-form"[^>]*\bnovalidate\b/i.test(uninstallHtml), 'uninstall.html form must include novalidate');
+    assert.ok(
+      /<input[^>]*type="text"[^>]*inputmode="url"[^>]*id="broken-url"|<input[^>]*id="broken-url"[^>]*type="text"[^>]*inputmode="url"/i.test(uninstallHtml),
+      'uninstall.html #broken-url must use type="text" inputmode="url"'
+    );
+
+    // P2-1: WAI-ARIA role="group" (not role="radiogroup")
+    assert.ok(
+      /<div[^>]*class="reason-grid"[^>]*role="group"/i.test(uninstallHtml),
+      'uninstall.html .reason-grid must use role="group"'
+    );
+    assert.ok(!/role="radiogroup"/i.test(uninstallHtml), 'uninstall.html must NOT use role="radiogroup" on button cards');
 
     // Preserve Reinstall CTA and point secondary issue CTA to hosted report.html
     assert.ok(
@@ -664,8 +720,9 @@ async function runTests() {
     );
   });
 
-  await test('uninstall.html runtime: sends init on load, toggles diagnostic bar for bug cards 1-4, sanitizes broken-url, sends [UNINSTALL] update payload, and prevents double-submit', async () => {
+  await test('uninstall.html runtime: sends init on load to shared endpoint, toggles diagnostic bar + disabled broken-url for bug cards 1-4, sanitizes broken-url, sends [UNINSTALL] update payload, and prevents double-submit', async () => {
     const uninstallHtml = fs.readFileSync(uninstallPath, 'utf8');
+    const configCode = fs.readFileSync(feedbackConfigPath, 'utf8');
     const scriptMatch = uninstallHtml.match(/<script>([\s\S]*?)<\/script>/i);
     assert.ok(scriptMatch && scriptMatch[1], 'uninstall.html must have an inline <script>');
     const scriptCode = scriptMatch[1];
@@ -746,7 +803,7 @@ async function runTests() {
           'aria-pressed': 'false'
         }));
       }
-      const brokenUrlInput = makeEl('input', 'broken-url', { value: '' });
+      const brokenUrlInput = makeEl('input', 'broken-url', { value: '', disabled: true });
       diagBar.appendChild(brokenUrlInput);
       form.appendChild(diagBar);
 
@@ -766,7 +823,6 @@ async function runTests() {
         location: mockDOM.window.location,
         URL,
         URLSearchParams,
-        atob: (b64) => Buffer.from(b64, 'base64').toString('utf8'),
         fetch: (url, opts) => {
           fetchCalls.push({ url, opts, body: JSON.parse(opts.body) });
           return Promise.resolve({ ok: true });
@@ -779,6 +835,7 @@ async function runTests() {
       };
 
       const ctx = vm.createContext(sandbox);
+      vm.runInContext(configCode, ctx);
       vm.runInContext(scriptCode, ctx);
       doc.dispatchEvent({ type: 'DOMContentLoaded' });
 
@@ -788,6 +845,7 @@ async function runTests() {
     // Case A: Bug reason card (1-4) + platform chip + valid URL + note + double-submit guard
     const caseA = buildUninstallSandbox('?v=2.0.0&lang=vi&days=7&ref=ext_uninstall');
     assert.strictEqual(caseA.fetchCalls.length, 1, 'uninstall.html must send 1 init POST on load');
+    assert.strictEqual(caseA.fetchCalls[0].url, EXPECTED_FEEDBACK_ENDPOINT, 'init POST must target shared feedback-config.js endpoint');
     assert.strictEqual(caseA.fetchCalls[0].body.action, 'init');
     assert.ok(caseA.fetchCalls[0].body.id.startsWith('dc_'), 'init id must keep dc_ session prefix');
     assert.strictEqual(caseA.fetchCalls[0].body.version, '2.0.0');
@@ -797,14 +855,16 @@ async function runTests() {
     assert.strictEqual(caseA.doc.getElementById('i18n-submit-btn').disabled, true);
     assert.ok(!caseA.doc.getElementById('diagnostic-bar').classList.contains('show'), 'Diagnostic bar hidden before selecting a bug card');
 
-    // Selecting non-bug card keeps diagnostic bar hidden
+    // Selecting non-bug card keeps diagnostic bar hidden and #broken-url disabled
     caseA.doc.getElementById('reason-card-one_time_use').click();
     assert.strictEqual(caseA.doc.getElementById('i18n-submit-btn').disabled, false);
     assert.ok(!caseA.doc.getElementById('diagnostic-bar').classList.contains('show'), 'Diagnostic bar stays hidden for one_time_use');
+    assert.strictEqual(caseA.doc.getElementById('broken-url').disabled, true, '#broken-url must be disabled for non-bug cards');
 
-    // Selecting bug card 1 (blurred_pages) reveals diagnostic bar
+    // Selecting bug card 1 (blurred_pages) reveals diagnostic bar and enables #broken-url
     caseA.doc.getElementById('reason-card-blurred_pages').click();
     assert.ok(caseA.doc.getElementById('diagnostic-bar').classList.contains('show'), 'Diagnostic bar must appear for bug cards 1-4');
+    assert.strictEqual(caseA.doc.getElementById('broken-url').disabled, false, '#broken-url must be enabled for bug cards 1-4');
 
     // Select platform chip 'studocu', enter valid URL & note
     caseA.doc.getElementById('site-chip-studocu').click();
@@ -817,6 +877,7 @@ async function runTests() {
     caseA.doc.getElementById('survey-form').dispatchEvent(ev);
 
     assert.strictEqual(caseA.fetchCalls.length, 2, 'Total fetch calls must be 2 (1 init + 1 update, duplicate blocked)');
+    assert.strictEqual(caseA.fetchCalls[1].url, EXPECTED_FEEDBACK_ENDPOINT);
     const updA = caseA.fetchCalls[1].body;
     assert.strictEqual(updA.action, 'update');
     assert.strictEqual(updA.id, caseA.fetchCalls[0].body.id, 'update must reuse exact sessionId from init');
@@ -827,12 +888,14 @@ async function runTests() {
       'Site: studocu | URL: https://www.studocu.vn/vn/document/uni/doc/12345 | Note: Trang 3 van bi mo'
     );
 
-    // Case B: Non-bug card without platform & javascript: URL rejected
+    // Case B: Switch from bug card (with invalid text in #broken-url) to non-bug card -> #broken-url disabled & submit succeeds cleanly
     const caseB = buildUninstallSandbox('?v=2.0.0&lang=es&days=2');
     assert.strictEqual(caseB.doc.documentElement.lang, 'es');
     caseB.doc.getElementById('reason-card-logged_out_cookie').click();
+    assert.strictEqual(caseB.doc.getElementById('broken-url').disabled, false);
     caseB.doc.getElementById('broken-url').value = 'javascript:alert(1)';
     caseB.doc.getElementById('reason-card-one_time_use').click();
+    assert.strictEqual(caseB.doc.getElementById('broken-url').disabled, true, '#broken-url must be disabled again when switching to non-bug card');
     caseB.doc.getElementById('survey-form').dispatchEvent(ev);
     assert.strictEqual(caseB.fetchCalls.length, 2);
     const updB = caseB.fetchCalls[1].body;

@@ -649,15 +649,15 @@
 
         <div class="manual-url-wrap" id="manual-url-wrap">
           <label for="manual-url-input" class="manual-url-label" id="i18n-manual-url-label">Document link (Optional):</label>
-          <input type="url" id="manual-url-input" class="text-input" placeholder="https://www.studocu.com/..." maxlength="500">
+          <input type="text" inputmode="url" id="manual-url-input" class="text-input" placeholder="https://www.studocu.com/..." maxlength="500">
         </div>
       </section>
 
       <!-- Ultra-Simple 1-Tap Report Form -->
-      <form class="report-form" id="report-form">
+      <form class="report-form" id="report-form" novalidate>
         <h2 class="step-title" id="i18n-step-title">1. What went wrong?</h2>
 
-        <div class="issue-grid" role="radiogroup" aria-labelledby="i18n-step-title">
+        <div class="issue-grid" role="group" aria-labelledby="i18n-step-title">
           <button type="button" class="issue-card" id="issue-card-blurred_pages" data-issue="blurred_pages" aria-pressed="false">
             <span class="issue-icon" aria-hidden="true">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -739,6 +739,7 @@
     </footer>
   </div>
 
+  <script src="feedback-config.js"></script>
   <script>
     const translations = {
       vi: {
@@ -833,20 +834,34 @@
 
     const ISSUE_IDS = ['blurred_pages', 'missing_pages', 'pdf_export_fail', 'layout_or_ads'];
 
-    // Obfuscated endpoint loader — Reuses exact Apps Script Web App endpoint from uninstall.html
-    const _k = [
-      'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYW',
-      'Nyb3Mvcy9BS2Z5Y2J5cE9jTkkyaF9sNDJUVzc1',
-      'QW1NeHlJNlgtakMtbExNQ0Z3Z1VIQkdqajh1MF',
-      'V1anVxRGNROFVJN2FmazBHelBnbGwvZXhlYw=='
-    ];
-
     function getEndpoint() {
       try {
-        return atob(_k.join(''));
+        if (typeof window.getDocCleanerFeedbackEndpoint === 'function') {
+          return window.getDocCleanerFeedbackEndpoint();
+        }
+        return window.DOCCLEANER_FEEDBACK_ENDPOINT || '';
       } catch (e) {
         return '';
       }
+    }
+
+    function inferSiteFromUrl(urlStr) {
+      if (!urlStr || typeof urlStr !== 'string') return 'other';
+      try {
+        const host = new URL(urlStr).hostname.toLowerCase();
+        if (
+          host === 'studocu.com' ||
+          host.endsWith('.studocu.com') ||
+          host === 'studocu.vn' ||
+          host.endsWith('.studocu.vn')
+        ) {
+          return 'studocu';
+        }
+        if (host === 'scribd.com' || host.endsWith('.scribd.com')) {
+          return 'scribd';
+        }
+      } catch (e) {}
+      return 'other';
     }
 
     function normalizeLangCode(raw) {
@@ -936,8 +951,11 @@
       const rawVersion = (params.get('v') || '2.0.0').trim().slice(0, 20);
       const safeVersion = rawVersion.replace(/[^0-9a-zA-Z._-]/g, '') || '2.0.0';
       const rawSite = (params.get('site') || '').toLowerCase().trim();
-      const safeSite = ['studocu', 'scribd', 'other'].includes(rawSite) ? rawSite : 'other';
       const safeUrl = sanitizeHttpUrl(params.get('url') || '');
+      let safeSite = ['studocu', 'scribd', 'other'].includes(rawSite) ? rawSite : 'other';
+      if (safeSite === 'other' && safeUrl) {
+        safeSite = inferSiteFromUrl(safeUrl);
+      }
       const safeShield = (params.get('shield') || '').toLowerCase() === 'off' ? 'off' : 'on';
       const safeBlurred = (params.get('blurred') || '').toLowerCase() === 'yes' ? 'yes' : 'no';
       const rawSource = (params.get('source') || 'direct').toLowerCase().trim();
@@ -1056,12 +1074,15 @@
       }
 
       const finalUrl = queryContext.url || sanitizeHttpUrl(manualUrlInput ? manualUrlInput.value : '');
+      const resolvedSite = (queryContext.site === 'other' && finalUrl)
+        ? inferSiteFromUrl(finalUrl)
+        : queryContext.site;
       const note = noteInput && typeof noteInput.value === 'string' ? noteInput.value.trim().slice(0, 300) : '';
       const issueLabel = translations[currentLang][selectedIssue] || selectedIssue;
 
       const reportId = 'bug_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
       const timestamp = new Date().toISOString();
-      const readableReason = '[BUG][' + queryContext.site + '] ' + issueLabel;
+      const readableReason = '[BUG][' + resolvedSite + '] ' + issueLabel;
       const detailsPayload =
         'URL: ' + (finalUrl || 'N/A') +
         ' | Shield: ' + queryContext.shield +
@@ -1079,14 +1100,11 @@
         timestamp: timestamp
       };
 
-      // Send init immediately and follow-up update after 250ms with identical reportId
-      sendToBackend(Object.assign({ action: 'init' }, basePayload));
+      // Send a single action: 'update' POST (appends row on miss and triggers 1 email notification)
+      sendToBackend(Object.assign({ action: 'update' }, basePayload));
 
-      setTimeout(() => {
-        sendToBackend(Object.assign({ action: 'update' }, basePayload));
-        if (form) form.style.display = 'none';
-        if (successBox) successBox.classList.add('show');
-      }, 250);
+      if (form) form.style.display = 'none';
+      if (successBox) successBox.classList.add('show');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
