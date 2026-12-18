@@ -606,6 +606,241 @@ async function runTests() {
     assert.ok(validCase.doc.getElementById('success-box').classList.contains('show'), 'Confirmation screen must be shown after submit');
   });
 
+  // =========================================================================
+  // 6. UPGRADED OFFBOARDING PAGE (uninstall.html) — 4 LOCALES, 6 DIAGNOSTIC CARDS
+  // =========================================================================
+
+  await test('uninstall.html preserves bump-version.js markers, 4 locales, 6 diagnostic cards, optional platform/URL inputs, Reinstall + report.html links, and avoids innerHTML', async () => {
+    const uninstallHtml = fs.readFileSync(uninstallPath, 'utf8');
+
+    // Critical bump-version.js regex markers
+    assert.ok(
+      /<span class="version-tag" id="version-badge">v2\.0\.0<\/span>/.test(uninstallHtml),
+      'uninstall.html must preserve exact <span class="version-tag" id="version-badge">v2.0.0</span> marker'
+    );
+    assert.ok(
+      /searchParams\.get\('v'\) \|\| '2\.0\.0'/.test(uninstallHtml),
+      "uninstall.html must preserve exact searchParams.get('v') || '2.0.0' marker"
+    );
+
+    // Preserve Reinstall CTA and point secondary issue CTA to hosted report.html
+    assert.ok(
+      uninstallHtml.includes('https://chromewebstore.google.com/detail/fnhdoegoihnkgggnaiemommemdejhbkb'),
+      'uninstall.html must preserve Chrome Web Store Reinstall CTA link'
+    );
+    assert.ok(
+      uninstallHtml.includes('https://khanhnkq.github.io/DocCleaner/report.html'),
+      'uninstall.html secondary issue CTA must link to https://khanhnkq.github.io/DocCleaner/report.html'
+    );
+
+    // 4 languages
+    for (const lang of ['vi:', 'en:', 'es:', 'fr:']) {
+      assert.ok(uninstallHtml.includes(lang), `uninstall.html must include translations for ${lang}`);
+    }
+
+    // 6 actionable 1-tap diagnostic reason cards
+    for (const reasonId of [
+      'blurred_pages',
+      'missing_pages',
+      'pdf_export_fail',
+      'logged_out_cookie',
+      'one_time_use',
+      'other'
+    ]) {
+      assert.ok(uninstallHtml.includes(reasonId), `uninstall.html must define reason card "${reasonId}"`);
+    }
+
+    // Optional diagnostic bar inputs (platform chips + broken-url + feedback-text)
+    assert.ok(uninstallHtml.includes('id="diagnostic-bar"'), 'uninstall.html must include #diagnostic-bar');
+    assert.ok(uninstallHtml.includes('id="broken-url"'), 'uninstall.html must include #broken-url input');
+    assert.ok(uninstallHtml.includes('id="feedback-text"'), 'uninstall.html must include #feedback-text input');
+
+    // Zero innerHTML in inline script
+    const scriptMatch = uninstallHtml.match(/<script>([\s\S]*?)<\/script>/i);
+    assert.ok(scriptMatch && scriptMatch[1], 'uninstall.html must have an inline <script>');
+    assert.ok(
+      !scriptMatch[1].includes('innerHTML'),
+      'uninstall.html script must use .textContent only (zero innerHTML)'
+    );
+  });
+
+  await test('uninstall.html runtime: sends init on load, toggles diagnostic bar for bug cards 1-4, sanitizes broken-url, sends [UNINSTALL] update payload, and prevents double-submit', async () => {
+    const uninstallHtml = fs.readFileSync(uninstallPath, 'utf8');
+    const scriptMatch = uninstallHtml.match(/<script>([\s\S]*?)<\/script>/i);
+    assert.ok(scriptMatch && scriptMatch[1], 'uninstall.html must have an inline <script>');
+    const scriptCode = scriptMatch[1];
+
+    function buildUninstallSandbox(searchQuery) {
+      const mockDOM = createMockDOM({
+        url: 'https://khanhnkq.github.io/DocCleaner/uninstall.html' + searchQuery
+      });
+      const doc = mockDOM.document;
+
+      const makeEl = (tag, id, attrs = {}) => {
+        const el = doc.createElement(tag);
+        if (id) el.id = id;
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'className') el.className = v;
+          else if (k === 'value') el.value = v;
+          else if (k === 'disabled') el.disabled = v;
+          else el.setAttribute(k, v);
+        }
+        return el;
+      };
+
+      doc.body.appendChild(makeEl('span', 'version-badge'));
+      for (const l of ['vi', 'en', 'es', 'fr']) {
+        doc.body.appendChild(makeEl('button', `lang-btn-${l}`, { className: 'lang-opt', 'data-lang': l }));
+      }
+
+      for (const id of [
+        'i18n-badge-pill',
+        'i18n-heading',
+        'i18n-subtext',
+        'i18n-privacy',
+        'i18n-survey-title',
+        'i18n-diag-site-label',
+        'i18n-site-other',
+        'i18n-url-label',
+        'i18n-textarea-label',
+        'i18n-submit-hint',
+        'i18n-success-title',
+        'i18n-success-text',
+        'i18n-support-title',
+        'i18n-support-text',
+        'i18n-btn-reinstall',
+        'i18n-btn-issue',
+        'i18n-link-home',
+        'i18n-link-coffee',
+        'i18n-footer-copy'
+      ]) {
+        doc.body.appendChild(makeEl('span', id));
+      }
+
+      const form = makeEl('form', 'survey-form');
+      for (const reasonId of [
+        'blurred_pages',
+        'missing_pages',
+        'pdf_export_fail',
+        'logged_out_cookie',
+        'one_time_use',
+        'other'
+      ]) {
+        const card = makeEl('button', `reason-card-${reasonId}`, {
+          type: 'button',
+          className: 'reason-card',
+          'data-reason': reasonId,
+          'aria-pressed': 'false'
+        });
+        card.appendChild(makeEl('span', `i18n-reason-${reasonId}-title`));
+        card.appendChild(makeEl('span', `i18n-reason-${reasonId}-sub`));
+        form.appendChild(card);
+      }
+
+      const diagBar = makeEl('div', 'diagnostic-bar', { className: 'diagnostic-bar' });
+      for (const siteId of ['studocu', 'scribd', 'other']) {
+        diagBar.appendChild(makeEl('button', `site-chip-${siteId}`, {
+          type: 'button',
+          className: 'site-chip',
+          'data-site': siteId,
+          'aria-pressed': 'false'
+        }));
+      }
+      const brokenUrlInput = makeEl('input', 'broken-url', { value: '' });
+      diagBar.appendChild(brokenUrlInput);
+      form.appendChild(diagBar);
+
+      const feedbackText = makeEl('textarea', 'feedback-text', { value: '' });
+      form.appendChild(feedbackText);
+
+      const submitBtn = makeEl('button', 'i18n-submit-btn', { type: 'submit', disabled: true });
+      form.appendChild(submitBtn);
+      doc.body.appendChild(form);
+
+      doc.body.appendChild(makeEl('div', 'success-box'));
+
+      const fetchCalls = [];
+      const sandbox = {
+        window: mockDOM.window,
+        document: doc,
+        location: mockDOM.window.location,
+        URL,
+        URLSearchParams,
+        atob: (b64) => Buffer.from(b64, 'base64').toString('utf8'),
+        fetch: (url, opts) => {
+          fetchCalls.push({ url, opts, body: JSON.parse(opts.body) });
+          return Promise.resolve({ ok: true });
+        },
+        console,
+        Date,
+        Math,
+        setTimeout,
+        clearTimeout
+      };
+
+      const ctx = vm.createContext(sandbox);
+      vm.runInContext(scriptCode, ctx);
+      doc.dispatchEvent({ type: 'DOMContentLoaded' });
+
+      return { doc, fetchCalls, sandbox: ctx };
+    }
+
+    // Case A: Bug reason card (1-4) + platform chip + valid URL + note + double-submit guard
+    const caseA = buildUninstallSandbox('?v=2.0.0&lang=vi&days=7&ref=ext_uninstall');
+    assert.strictEqual(caseA.fetchCalls.length, 1, 'uninstall.html must send 1 init POST on load');
+    assert.strictEqual(caseA.fetchCalls[0].body.action, 'init');
+    assert.ok(caseA.fetchCalls[0].body.id.startsWith('dc_'), 'init id must keep dc_ session prefix');
+    assert.strictEqual(caseA.fetchCalls[0].body.version, '2.0.0');
+    assert.strictEqual(caseA.fetchCalls[0].body.days_used, '7');
+    assert.strictEqual(caseA.fetchCalls[0].body.lang, 'vi');
+    assert.strictEqual(caseA.doc.documentElement.lang, 'vi');
+    assert.strictEqual(caseA.doc.getElementById('i18n-submit-btn').disabled, true);
+    assert.ok(!caseA.doc.getElementById('diagnostic-bar').classList.contains('show'), 'Diagnostic bar hidden before selecting a bug card');
+
+    // Selecting non-bug card keeps diagnostic bar hidden
+    caseA.doc.getElementById('reason-card-one_time_use').click();
+    assert.strictEqual(caseA.doc.getElementById('i18n-submit-btn').disabled, false);
+    assert.ok(!caseA.doc.getElementById('diagnostic-bar').classList.contains('show'), 'Diagnostic bar stays hidden for one_time_use');
+
+    // Selecting bug card 1 (blurred_pages) reveals diagnostic bar
+    caseA.doc.getElementById('reason-card-blurred_pages').click();
+    assert.ok(caseA.doc.getElementById('diagnostic-bar').classList.contains('show'), 'Diagnostic bar must appear for bug cards 1-4');
+
+    // Select platform chip 'studocu', enter valid URL & note
+    caseA.doc.getElementById('site-chip-studocu').click();
+    caseA.doc.getElementById('broken-url').value = 'https://www.studocu.vn/vn/document/uni/doc/12345';
+    caseA.doc.getElementById('feedback-text').value = 'Trang 3 van bi mo';
+
+    // Submit twice immediately -> double-submit guard must allow only 1 update POST
+    const ev = { type: 'submit', preventDefault: () => {} };
+    caseA.doc.getElementById('survey-form').dispatchEvent(ev);
+    caseA.doc.getElementById('survey-form').dispatchEvent(ev);
+
+    assert.strictEqual(caseA.fetchCalls.length, 2, 'Total fetch calls must be 2 (1 init + 1 update, duplicate blocked)');
+    const updA = caseA.fetchCalls[1].body;
+    assert.strictEqual(updA.action, 'update');
+    assert.strictEqual(updA.id, caseA.fetchCalls[0].body.id, 'update must reuse exact sessionId from init');
+    assert.ok(updA.reason.startsWith('[UNINSTALL][studocu] '), `Expected [UNINSTALL][studocu] prefix (got: ${updA.reason})`);
+    assert.ok(updA.reason.includes('Trang vẫn bị mờ / khóa'), 'Reason must contain localized card title');
+    assert.strictEqual(
+      updA.details,
+      'Site: studocu | URL: https://www.studocu.vn/vn/document/uni/doc/12345 | Note: Trang 3 van bi mo'
+    );
+
+    // Case B: Non-bug card without platform & javascript: URL rejected
+    const caseB = buildUninstallSandbox('?v=2.0.0&lang=es&days=2');
+    assert.strictEqual(caseB.doc.documentElement.lang, 'es');
+    caseB.doc.getElementById('reason-card-logged_out_cookie').click();
+    caseB.doc.getElementById('broken-url').value = 'javascript:alert(1)';
+    caseB.doc.getElementById('reason-card-one_time_use').click();
+    caseB.doc.getElementById('survey-form').dispatchEvent(ev);
+    assert.strictEqual(caseB.fetchCalls.length, 2);
+    const updB = caseB.fetchCalls[1].body;
+    assert.ok(updB.reason.startsWith('[UNINSTALL] '), `Expected [UNINSTALL] prefix without platform (got: ${updB.reason})`);
+    assert.ok(!updB.details.includes('javascript:'), 'javascript: URL must never be sent in details');
+    assert.strictEqual(updB.details, '', 'Empty details when no platform, valid URL, or note provided');
+  });
+
   console.log(`\nAll ${testCount} assertions in test-report-bug.js passed successfully!`);
   return { passed: testCount, failed: 0 };
 }

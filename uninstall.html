@@ -3,31 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DocCleaner — Offboarding & Feedback</title>
+  <title>DocCleaner — Offboarding &amp; Feedback</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="icons/icon16.png">
 
   <style>
     /* ==========================================================================
-       DocCleaner Offboarding Page — Strict Pure Flat Architecture
-       Rules:
-       1. NO SHADOW (box-shadow: none !important)
-       2. NO BORDER (border: none !important)
-       3. NO GRADIENT (background-image: none !important)
-       4. NO EMOJI (Strictly banned across text and UI)
-       5. NO EXTRA COLORS (Only #193582, #091b42, #5e6d8a, #c6eb34, #d4f73e, #f6f7ef, #ffffff)
-       6. NO EFFECTS (filter: none !important, backdrop-filter: none !important)
+       DocCleaner Offboarding & Diagnostic Feedback — Graphic Poster Pure Flat
+       Palette: #091b42 navy, #193582 blue, #f6f7ef cream, #c6eb34 lime,
+                #58c474 green, #d94826 / #fff1ed coral
+       Rules: ZERO box-shadow, ZERO filter, ZERO backdrop-filter, ZERO emoji
        ========================================================================== */
 
     :root {
-      --bg-navy: #193582;
-      --text-navy: #091b42;
-      --text-muted: #5e6d8a;
-      --card-cream: #f6f7ef;
-      --card-white: #ffffff;
-      --accent-lime: #c6eb34;
-      --accent-lime-hover: #d4f73e;
+      --navy: #091b42;
+      --primary-blue: #193582;
+      --slate: #5e6d8a;
+      --cream: #f6f7ef;
+      --white: #ffffff;
+      --lime: #c6eb34;
+      --lime-hover: #d4f73e;
+      --green: #58c474;
+      --coral: #d94826;
+      --coral-soft: #fff1ed;
+      --border-crisp: 1.5px solid #091b42;
       --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
@@ -35,24 +35,22 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      border: none !important;
       box-shadow: none !important;
       text-shadow: none !important;
       filter: none !important;
       backdrop-filter: none !important;
-      background-image: none !important;
     }
 
     body {
       font-family: var(--font-family);
-      background-color: var(--card-cream);
-      color: var(--text-navy);
-      line-height: 1.6;
+      background-color: var(--cream);
+      color: var(--navy);
+      line-height: 1.5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 32px 16px;
+      padding: 28px 16px 36px;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -62,16 +60,20 @@
       max-width: 680px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
 
-    /* Top Navigation Bar */
+    /* Top Header Bar — Matches report.html */
     .top-bar {
+      background-color: var(--navy);
+      color: var(--white);
+      border: var(--border-crisp);
+      border-radius: 16px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      width: 100%;
-      padding: 0 4px;
+      gap: 12px;
     }
 
     .brand-group {
@@ -79,105 +81,140 @@
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: var(--text-navy);
+      color: var(--white);
+      min-width: 0;
     }
 
     .brand-logo {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 6px;
+      border: 1.5px solid var(--cream);
       display: block;
+      flex-shrink: 0;
     }
 
     .brand-name {
-      font-size: 1.15rem;
-      font-weight: 800;
+      font-size: 1.05rem;
+      font-weight: 900;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
 
     .version-tag {
-      background-color: var(--card-white);
-      color: var(--text-muted);
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
+      background-color: var(--lime);
+      color: var(--navy);
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 8px;
       border-radius: 9999px;
+      white-space: nowrap;
     }
 
-    /* Language Switcher — Synchronized with Homepage */
-    .lang-toggle {
-      background-color: var(--card-white);
-      color: var(--text-navy);
-      padding: 7px 12px;
-      border-radius: 9999px;
-      cursor: pointer;
+    /* 4-Pill Language Switcher */
+    .lang-switch {
       display: flex;
       align-items: center;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-      text-decoration: none;
-    }
-
-    .lang-toggle:hover {
-      background-color: var(--accent-lime);
-    }
-
-    .lang-pill {
-      color: var(--text-navy);
-      font-weight: 900;
-    }
-
-    .lang-divider {
-      color: var(--text-muted);
+      gap: 2px;
+      background-color: var(--cream);
+      border: var(--border-crisp);
+      border-radius: 9999px;
+      padding: 2px 4px;
+      flex-shrink: 0;
     }
 
     .lang-opt {
-      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 7px;
+      border-radius: 9999px;
+      cursor: pointer;
+      line-height: 1;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-opt:hover {
+      color: var(--navy);
+    }
+
+    .lang-opt.active {
+      background-color: var(--navy);
+      color: var(--lime);
+    }
+
+    .lang-opt:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 1px;
     }
 
     /* Main Content Card */
     .card {
-      background-color: var(--card-white);
+      background-color: var(--white);
+      border: var(--border-crisp);
       border-radius: 20px;
-      padding: 36px 32px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 18px;
     }
 
     .header-block {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--cream);
+      color: var(--navy);
+      border: var(--border-crisp);
+      border-radius: 9999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     h1 {
-      font-size: 1.6rem;
+      font-size: 1.45rem;
       font-weight: 900;
-      color: var(--text-navy);
+      color: var(--navy);
       letter-spacing: -0.03em;
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     .subtext {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      line-height: 1.5;
+      color: var(--slate);
+      font-size: 0.92rem;
+      font-weight: 500;
     }
 
     .privacy-notice {
-      background-color: var(--card-cream);
-      color: var(--text-muted);
-      padding: 12px 16px;
+      background-color: var(--cream);
+      color: var(--slate);
+      border: 1.5px solid #cbd5e1;
+      padding: 10px 14px;
       border-radius: 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 700;
       line-height: 1.45;
     }
 
-    /* Survey Form */
+    /* Survey Form & 6 Diagnostic 1-Tap Reason Cards */
     .survey-form {
       display: flex;
       flex-direction: column;
@@ -185,122 +222,326 @@
     }
 
     .survey-title {
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 800;
-      color: var(--text-navy);
+      color: var(--navy);
     }
 
-    .options-group {
+    .reason-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .reason-card {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      width: 100%;
+      padding: 13px;
+      background-color: var(--cream);
+      color: var(--navy);
+      border: var(--border-crisp);
+      border-radius: 14px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+      outline: none;
+    }
+
+    .reason-card:hover {
+      transform: translateY(-2px);
+      background-color: var(--white);
+    }
+
+    .reason-card:focus-visible {
+      outline: 2.5px solid var(--primary-blue);
+      outline-offset: 2px;
+    }
+
+    .reason-card.selected {
+      background-color: var(--coral-soft);
+      border: 2px solid var(--coral);
+    }
+
+    .reason-card.neutral-card.selected {
+      background-color: #eef3ff;
+      border: 2px solid var(--primary-blue);
+    }
+
+    .reason-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: var(--border-crisp);
+      background-color: var(--white);
+      color: var(--coral);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .reason-card.neutral-card .reason-icon {
+      color: var(--primary-blue);
+    }
+
+    .reason-card.selected .reason-icon {
+      background-color: var(--coral);
+      color: var(--white);
+      border-color: var(--coral);
+    }
+
+    .reason-card.neutral-card.selected .reason-icon {
+      background-color: var(--primary-blue);
+      color: var(--white);
+      border-color: var(--primary-blue);
+    }
+
+    .reason-copy {
       display: flex;
       flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .reason-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.3;
+    }
+
+    .reason-sub {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--slate);
+      line-height: 1.35;
+    }
+
+    .reason-check {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid var(--navy);
+      background-color: var(--white);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .reason-card.selected .reason-check {
+      background-color: var(--coral);
+      border-color: var(--coral);
+    }
+
+    .reason-card.neutral-card.selected .reason-check {
+      background-color: var(--primary-blue);
+      border-color: var(--primary-blue);
+    }
+
+    .reason-check::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: transparent;
+    }
+
+    .reason-card.selected .reason-check::after {
+      background-color: var(--white);
+    }
+
+    /* Optional Quick Diagnostic Bar (visible for bug cards 1-4) */
+    .diagnostic-bar {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      background-color: var(--cream);
+      border: var(--border-crisp);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .diagnostic-bar.show {
+      display: flex;
+    }
+
+    .diag-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .diag-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .site-chips {
+      display: flex;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
-    .option-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      background-color: var(--card-cream);
-      padding: 14px 16px;
-      border-radius: 12px;
+    .site-chip {
+      padding: 7px 14px;
+      background-color: var(--white);
+      color: var(--navy);
+      border: var(--border-crisp);
+      border-radius: 9999px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
       cursor: pointer;
-      user-select: none;
+      transition: background-color 0.14s ease, transform 0.12s ease;
     }
 
-    .option-item:hover {
-      background-color: #edf0e6;
+    .site-chip:hover {
+      transform: translateY(-1px);
     }
 
-    .option-item input[type="radio"] {
-      margin-top: 3px;
-      accent-color: var(--text-navy);
-      cursor: pointer;
-      width: 16px;
-      height: 16px;
+    .site-chip:focus-visible {
+      outline: 2px solid var(--primary-blue);
+      outline-offset: 2px;
     }
 
-    .option-label {
-      font-size: 0.9rem;
+    .site-chip.selected[data-site="studocu"] {
+      background-color: var(--lime);
+      color: var(--navy);
+    }
+
+    .site-chip.selected[data-site="scribd"] {
+      background-color: var(--green);
+      color: var(--navy);
+    }
+
+    .site-chip.selected[data-site="other"] {
+      background-color: var(--navy);
+      color: var(--cream);
+    }
+
+    .text-input,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background-color: var(--white);
+      color: var(--navy);
+      border: var(--border-crisp);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
       font-weight: 600;
-      color: var(--text-navy);
-      line-height: 1.4;
-      cursor: pointer;
+      outline: none;
+    }
+
+    .text-input:focus,
+    textarea:focus {
+      border-color: var(--primary-blue);
     }
 
     .feedback-textarea-wrap {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin-top: 4px;
     }
 
     .textarea-label {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      color: var(--text-navy);
+      color: var(--slate);
     }
 
     textarea {
-      width: 100%;
-      min-height: 90px;
-      padding: 12px 14px;
-      background-color: var(--card-cream);
-      color: var(--text-navy);
-      font-family: inherit;
-      font-size: 0.9rem;
-      border-radius: 12px;
+      min-height: 62px;
       resize: vertical;
-      line-height: 1.5;
-    }
-
-    textarea:focus {
-      outline: none;
-      background-color: #edf0e6;
+      line-height: 1.45;
     }
 
     /* Buttons */
+    .submit-block {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
     .btn {
       display: inline-flex;
       justify-content: center;
       align-items: center;
-      padding: 14px 24px;
-      font-size: 0.92rem;
-      font-weight: 800;
-      border-radius: 9999px;
+      gap: 8px;
+      padding: 13px 20px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      border: var(--border-crisp);
+      border-radius: 14px;
       text-decoration: none;
       cursor: pointer;
       text-align: center;
+      transition: transform 0.14s ease, background-color 0.14s ease;
     }
 
     .btn-primary {
-      background-color: var(--accent-lime);
-      color: var(--text-navy);
+      background-color: var(--lime);
+      color: var(--navy);
     }
 
-    .btn-primary:hover {
-      background-color: var(--accent-lime-hover);
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--lime-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      background-color: #e2e8f0;
+      color: var(--slate);
+      border-color: #94a3b8;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
-      background-color: var(--bg-navy);
-      color: var(--card-white);
+      background-color: var(--primary-blue);
+      color: var(--white);
     }
 
     .btn-secondary:hover {
-      background-color: var(--text-navy);
+      background-color: var(--navy);
+    }
+
+    .btn:focus-visible {
+      outline: 2.5px solid var(--navy);
+      outline-offset: 2px;
     }
 
     .submit-btn {
       width: 100%;
-      margin-top: 6px;
+    }
+
+    .submit-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate);
+    }
+
+    .submit-hint.hidden {
+      display: none;
     }
 
     /* Success Submission Message */
     .success-box {
       display: none;
-      background-color: var(--card-cream);
+      background-color: var(--cream);
+      border: var(--border-crisp);
       border-radius: 16px;
-      padding: 24px;
+      padding: 24px 18px;
       text-align: center;
     }
 
@@ -308,47 +549,63 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .success-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background-color: var(--green);
+      color: var(--navy);
+      border: var(--border-crisp);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .success-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--text-navy);
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--navy);
     }
 
     .success-text {
       font-size: 0.9rem;
-      color: var(--text-muted);
+      font-weight: 600;
+      color: var(--slate);
+      max-width: 460px;
       line-height: 1.5;
     }
 
     /* Support & Reinstall Card */
     .support-card {
-      background-color: var(--card-white);
+      background-color: var(--white);
+      border: var(--border-crisp);
       border-radius: 20px;
-      padding: 28px 32px;
+      padding: 22px 24px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
 
     .support-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--text-navy);
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--navy);
     }
 
     .support-text {
-      font-size: 0.88rem;
-      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--slate);
       line-height: 1.5;
     }
 
     .support-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
 
     /* Footer */
@@ -358,9 +615,10 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      padding: 16px 0;
-      color: var(--text-muted);
+      padding: 8px 0;
+      color: var(--slate);
       font-size: 0.8rem;
+      font-weight: 600;
       text-align: center;
     }
 
@@ -372,8 +630,8 @@
     }
 
     .footer-links a {
-      color: var(--text-navy);
-      font-weight: 700;
+      color: var(--navy);
+      font-weight: 800;
       text-decoration: none;
     }
 
@@ -382,11 +640,18 @@
     }
 
     @media (max-width: 600px) {
-      .card {
-        padding: 24px 20px;
+      body {
+        padding: 16px 12px 28px;
       }
+      .top-bar {
+        flex-wrap: wrap;
+      }
+      .card,
       .support-card {
-        padding: 24px 20px;
+        padding: 18px 16px;
+      }
+      .reason-grid {
+        grid-template-columns: 1fr;
       }
       .support-actions {
         flex-direction: column;
@@ -395,7 +660,7 @@
         width: 100%;
       }
       h1 {
-        font-size: 1.35rem;
+        font-size: 1.25rem;
       }
     }
   </style>
@@ -404,92 +669,186 @@
 
   <div class="page-container">
 
-    <!-- Top Navigation -->
+    <!-- Top Header -->
     <header class="top-bar">
       <a href="https://khanhnkq.github.io/DocCleaner/" class="brand-group" aria-label="DocCleaner Home">
-        <img src="icons/icon32.png" alt="DocCleaner Logo" width="28" height="28" class="brand-logo">
+        <img src="icons/icon32.png" alt="DocCleaner Logo" width="26" height="26" class="brand-logo">
         <span class="brand-name">DocCleaner</span>
         <span class="version-tag" id="version-badge">v2.0.0</span>
       </a>
 
-      <!-- Language Switcher: Synchronized with Homepage -->
-      <button type="button" id="langToggle" class="lang-toggle" onclick="toggleLanguage()" aria-label="Đổi sang tiếng Việt" title="Đổi sang tiếng Việt">
-        <span class="lang-pill" id="langEn">EN</span>
-        <span class="lang-divider">/</span>
-        <span class="lang-opt" id="langVn">VN</span>
-      </button>
+      <div class="lang-switch" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-opt" data-lang="vi">VN</button>
+        <button type="button" class="lang-opt active" data-lang="en">EN</button>
+        <button type="button" class="lang-opt" data-lang="es">ES</button>
+        <button type="button" class="lang-opt" data-lang="fr">FR</button>
+      </div>
     </header>
 
     <!-- Main Feedback Card -->
     <main class="card">
       <div class="header-block">
+        <div class="eyebrow-row">
+          <span class="eyebrow-pill" id="i18n-badge-pill">Quick Feedback</span>
+        </div>
         <h1 id="i18n-heading">Thank you for using DocCleaner</h1>
-        <p class="subtext" id="i18n-subtext">We are sorry to see you go. Your feedback helps us improve the extension for everyone.</p>
+        <p class="subtext" id="i18n-subtext">Tap 1 reason below so we know exactly what to fix next.</p>
       </div>
 
       <div class="privacy-notice" id="i18n-privacy">
         Privacy notice: All local settings and data have been completely deleted by your browser.
       </div>
 
-      <!-- Survey Form -->
-      <form class="survey-form" id="survey-form" onsubmit="handleFormSubmit(event)">
-        <h2 class="survey-title" id="i18n-survey-title">Please let us know why you uninstalled:</h2>
+      <!-- 1-Tap Diagnostic Survey Form -->
+      <form class="survey-form" id="survey-form">
+        <h2 class="survey-title" id="i18n-survey-title">1. Why did you uninstall DocCleaner?</h2>
 
-        <div class="options-group" role="radiogroup" aria-labelledby="i18n-survey-title">
-          <label class="option-item">
-            <input type="radio" name="reason" value="formatting_issue" required>
-            <span class="option-label" id="i18n-opt-1">Document formatting or printing issue on Studocu / Scribd</span>
-          </label>
+        <div class="reason-grid" role="radiogroup" aria-labelledby="i18n-survey-title">
+          <!-- Card 1: Blurred / Locked -->
+          <button type="button" class="reason-card" id="reason-card-blurred_pages" data-reason="blurred_pages" aria-pressed="false">
+            <span class="reason-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <span class="reason-copy">
+              <span class="reason-title" id="i18n-reason-blurred_pages-title">Pages still blurred or locked</span>
+              <span class="reason-sub" id="i18n-reason-blurred_pages-sub">Filter didn't clear blur on Studocu/Scribd</span>
+            </span>
+            <span class="reason-check" aria-hidden="true"></span>
+          </button>
 
-          <label class="option-item">
-            <input type="radio" name="reason" value="site_updated">
-            <span class="option-label" id="i18n-opt-2">The study website updated its layout and features stopped working</span>
-          </label>
+          <!-- Card 2: Missing / Blank Pages -->
+          <button type="button" class="reason-card" id="reason-card-missing_pages" data-reason="missing_pages" aria-pressed="false">
+            <span class="reason-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
+                <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
+                <path d="m9.5 12.5 5 5"></path>
+                <path d="m14.5 12.5-5 5"></path>
+              </svg>
+            </span>
+            <span class="reason-copy">
+              <span class="reason-title" id="i18n-reason-missing_pages-title">Missing or blank pages in PDF</span>
+              <span class="reason-sub" id="i18n-reason-missing_pages-sub">Exported A4 layout skipped pages or was blank</span>
+            </span>
+            <span class="reason-check" aria-hidden="true"></span>
+          </button>
 
-          <label class="option-item">
-            <input type="radio" name="reason" value="hard_to_use">
-            <span class="option-label" id="i18n-opt-3">The interface is confusing or hard to use</span>
-          </label>
+          <!-- Card 3: Cannot Export / Print PDF -->
+          <button type="button" class="reason-card" id="reason-card-pdf_export_fail" data-reason="pdf_export_fail" aria-pressed="false">
+            <span class="reason-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect width="12" height="8" x="6" y="14"></rect>
+              </svg>
+            </span>
+            <span class="reason-copy">
+              <span class="reason-title" id="i18n-reason-pdf_export_fail-title">Cannot export or print PDF</span>
+              <span class="reason-sub" id="i18n-reason-pdf_export_fail-sub">Print / download button didn't work or froze</span>
+            </span>
+            <span class="reason-check" aria-hidden="true"></span>
+          </button>
 
-          <label class="option-item">
-            <input type="radio" name="reason" value="one_time_use">
-            <span class="option-label" id="i18n-opt-4">I only needed it once for a specific document</span>
-          </label>
+          <!-- Card 4: Logged Out / Cookie Shield -->
+          <button type="button" class="reason-card" id="reason-card-logged_out_cookie" data-reason="logged_out_cookie" aria-pressed="false">
+            <span class="reason-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" x2="9" y1="12" y2="12"></line>
+              </svg>
+            </span>
+            <span class="reason-copy">
+              <span class="reason-title" id="i18n-reason-logged_out_cookie-title">Logged me out of Studocu / Scribd</span>
+              <span class="reason-sub" id="i18n-reason-logged_out_cookie-sub">Auto cookie reset cleared my signed-in account</span>
+            </span>
+            <span class="reason-check" aria-hidden="true"></span>
+          </button>
 
-          <label class="option-item">
-            <input type="radio" name="reason" value="found_alternative">
-            <span class="option-label" id="i18n-opt-5">Found an alternative tool or method</span>
-          </label>
+          <!-- Card 5: One-Time Use -->
+          <button type="button" class="reason-card neutral-card" id="reason-card-one_time_use" data-reason="one_time_use" aria-pressed="false">
+            <span class="reason-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </span>
+            <span class="reason-copy">
+              <span class="reason-title" id="i18n-reason-one_time_use-title">Only needed it once</span>
+              <span class="reason-sub" id="i18n-reason-one_time_use-sub">Finished downloading the document I needed</span>
+            </span>
+            <span class="reason-check" aria-hidden="true"></span>
+          </button>
 
-          <label class="option-item">
-            <input type="radio" name="reason" value="other">
-            <span class="option-label" id="i18n-opt-6">Other reason</span>
-          </label>
+          <!-- Card 6: Hard to Use / Other -->
+          <button type="button" class="reason-card neutral-card" id="reason-card-other" data-reason="other" aria-pressed="false">
+            <span class="reason-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" x2="12.01" y1="17" y2="17"></line>
+              </svg>
+            </span>
+            <span class="reason-copy">
+              <span class="reason-title" id="i18n-reason-other-title">Hard to use / Other reason</span>
+              <span class="reason-sub" id="i18n-reason-other-sub">Confusing interface or another reason</span>
+            </span>
+            <span class="reason-check" aria-hidden="true"></span>
+          </button>
         </div>
 
+        <!-- Optional Quick Diagnostic Bar (reveals on bug cards 1-4, never required) -->
+        <div class="diagnostic-bar" id="diagnostic-bar">
+          <div class="diag-group">
+            <span class="diag-label" id="i18n-diag-site-label">Which site had the issue? (Optional)</span>
+            <div class="site-chips" role="group" aria-labelledby="i18n-diag-site-label">
+              <button type="button" class="site-chip" id="site-chip-studocu" data-site="studocu" aria-pressed="false">Studocu</button>
+              <button type="button" class="site-chip" id="site-chip-scribd" data-site="scribd" aria-pressed="false">Scribd</button>
+              <button type="button" class="site-chip" id="site-chip-other" data-site="other" aria-pressed="false"><span id="i18n-site-other">Other</span></button>
+            </div>
+          </div>
+
+          <div class="diag-group">
+            <label for="broken-url" class="diag-label" id="i18n-url-label">Broken document link (Optional)</label>
+            <input type="url" id="broken-url" class="text-input" maxlength="500" placeholder="Paste broken document link if available (optional)...">
+          </div>
+        </div>
+
+        <!-- Compact Optional Note -->
         <div class="feedback-textarea-wrap">
-          <label for="feedback-text" class="textarea-label" id="i18n-textarea-label">Additional feedback (Optional):</label>
-          <textarea id="feedback-text" name="details" placeholder="Share more details about your experience..."></textarea>
+          <label for="feedback-text" class="textarea-label" id="i18n-textarea-label">Additional note (Optional)</label>
+          <textarea id="feedback-text" name="details" rows="2" maxlength="300" placeholder="Share any extra detail (not required)..."></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary submit-btn" id="i18n-submit-btn">Submit Feedback</button>
+        <div class="submit-block">
+          <button type="submit" class="btn btn-primary submit-btn" id="i18n-submit-btn" disabled>Submit Feedback</button>
+          <p class="submit-hint" id="i18n-submit-hint">Tap 1 reason card above to enable sending.</p>
+        </div>
       </form>
 
       <!-- Success State -->
-      <div class="success-box" id="success-box">
+      <div class="success-box" id="success-box" role="status" aria-live="polite">
+        <div class="success-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
         <h3 class="success-title" id="i18n-success-title">Feedback Received</h3>
-        <p class="success-text" id="i18n-success-text">Thank you very much for your feedback. We wish you all the best in your studies and work.</p>
+        <p class="success-text" id="i18n-success-text">Thank you very much for your feedback. We will use it to fix issues faster.</p>
       </div>
     </main>
 
     <!-- Support & Reinstall Card -->
     <section class="support-card">
-      <h2 class="support-title" id="i18n-support-title">Want to try again or need assistance?</h2>
-      <p class="support-text" id="i18n-support-text">If you accidentally uninstalled or want to check out the latest version on the Chrome Web Store:</p>
+      <h2 class="support-title" id="i18n-support-title">Want to try again or report a specific link?</h2>
+      <p class="support-text" id="i18n-support-text">If you accidentally uninstalled or want to send us a broken document link directly:</p>
 
       <div class="support-actions">
         <a href="https://chromewebstore.google.com/detail/fnhdoegoihnkgggnaiemommemdejhbkb" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="i18n-btn-reinstall">Reinstall DocCleaner</a>
-        <a href="https://github.com/khanhnkq/DocCleaner/issues/new" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="i18n-btn-issue">Report Issue on GitHub</a>
+        <a href="https://khanhnkq.github.io/DocCleaner/report.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" id="i18n-btn-issue">Quick Bug Report</a>
       </div>
     </section>
 
@@ -506,69 +865,274 @@
   </div>
 
   <script>
-    /* Multilingual Dictionary — Strictly No Emojis */
+    /* 4-Language Diagnostic Dictionary — Strictly No Emojis */
     const translations = {
+      vi: {
+        badgePill: "Phản hồi 1 chạm",
+        heading: "Cảm ơn bạn đã dùng thử DocCleaner",
+        subtext: "Chạm chọn 1 lý do bên dưới để tụi mình biết chính xác lỗi cần sửa ngay.",
+        privacy: "Thông tin an toàn: Toàn bộ cài đặt và dữ liệu cục bộ đã được trình duyệt xóa sạch.",
+        surveyTitle: "1. Lý do chính khiến bạn gỡ DocCleaner là gì?",
+        reasons: {
+          blurred_pages: {
+            title: "Trang vẫn bị mờ / khóa",
+            sub: "Bộ lọc chưa gỡ được lớp mờ trên Studocu/Scribd"
+          },
+          missing_pages: {
+            title: "Thiếu trang hoặc ra trang trắng khi in PDF",
+            sub: "Bản xuất A4 bị sót trang hoặc trắng tinh"
+          },
+          pdf_export_fail: {
+            title: "Không tải / in PDF được (bị treo hoặc lỗi)",
+            sub: "Bấm nút xuất PDF không phản hồi"
+          },
+          logged_out_cookie: {
+            title: "Bị đăng xuất tài khoản Studocu / Scribd",
+            sub: "Tự xoá cookie làm mất phiên đăng nhập"
+          },
+          one_time_use: {
+            title: "Chỉ cần dùng 1 lần cho tài liệu vừa rồi",
+            sub: "Đã tải xong tài liệu mình cần"
+          },
+          other: {
+            title: "Khó dùng / Lý do khác",
+            sub: "Chưa rõ cách dùng hoặc lý do khác"
+          }
+        },
+        diagSiteLabel: "Bạn gặp lỗi trên trang nào? (Không bắt buộc)",
+        siteOther: "Khác",
+        urlLabel: "Link tài liệu bị lỗi (Không bắt buộc)",
+        urlPlaceholder: "Dán link tài liệu bị lỗi nếu có (không bắt buộc)...",
+        textareaLabel: "Ghi chú thêm (Không bắt buộc)",
+        textareaPlaceholder: "Ghi chú ngắn thêm nếu muốn (không bắt buộc)...",
+        submitBtn: "Gửi phản hồi ngay",
+        submitting: "Đang gửi phản hồi...",
+        submitHint: "Chạm chọn 1 ô lý do ở trên để bật nút gửi.",
+        successTitle: "Đã ghi nhận phản hồi!",
+        successText: "Cảm ơn bạn rất nhiều — tụi mình sẽ dựa vào thông tin này để sửa lỗi nhanh nhất.",
+        supportTitle: "Muốn cài lại hoặc gửi nhanh link lỗi?",
+        supportText: "Nếu bạn lỡ tay gỡ tiện ích hoặc muốn gửi trực tiếp link tài liệu gặp lỗi:",
+        reinstallBtn: "Cài đặt lại DocCleaner",
+        issueBtn: "Mở trang Báo lỗi nhanh",
+        homeLink: "Trang chủ DocCleaner",
+        coffeeLink: "Ủng hộ qua Buy Me A Coffee",
+        footerCopy: "DocCleaner là tiện ích mã nguồn mở miễn phí 100%."
+      },
       en: {
+        badgePill: "1-Tap Feedback",
         heading: "Thank you for using DocCleaner",
-        subtext: "We are sorry to see you go. Your feedback helps us improve the extension for everyone.",
+        subtext: "Tap 1 reason below so we know exactly what to fix next.",
         privacy: "Privacy notice: All local settings and data have been completely deleted by your browser.",
-        surveyTitle: "Please let us know why you uninstalled:",
-        opt1: "Document formatting or printing issue on Studocu / Scribd",
-        opt2: "The study website updated its layout and features stopped working",
-        opt3: "The interface is confusing or hard to use",
-        opt4: "I only needed it once for a specific document",
-        opt5: "Found an alternative tool or method",
-        opt6: "Other reason",
-        textareaLabel: "Additional feedback (Optional):",
-        textareaPlaceholder: "Share more details about your experience...",
+        surveyTitle: "1. Why did you uninstall DocCleaner?",
+        reasons: {
+          blurred_pages: {
+            title: "Pages still blurred or locked",
+            sub: "Filter didn't clear blur on Studocu/Scribd"
+          },
+          missing_pages: {
+            title: "Missing or blank pages in PDF",
+            sub: "Exported A4 layout skipped pages or was blank"
+          },
+          pdf_export_fail: {
+            title: "Cannot export or print PDF",
+            sub: "Print / download button didn't work or froze"
+          },
+          logged_out_cookie: {
+            title: "Logged me out of Studocu / Scribd",
+            sub: "Auto cookie reset cleared my signed-in account"
+          },
+          one_time_use: {
+            title: "Only needed it once",
+            sub: "Finished downloading the document I needed"
+          },
+          other: {
+            title: "Hard to use / Other reason",
+            sub: "Confusing interface or another reason"
+          }
+        },
+        diagSiteLabel: "Which site had the issue? (Optional)",
+        siteOther: "Other",
+        urlLabel: "Broken document link (Optional)",
+        urlPlaceholder: "Paste broken document link if available (optional)...",
+        textareaLabel: "Additional note (Optional)",
+        textareaPlaceholder: "Share any extra detail (not required)...",
         submitBtn: "Submit Feedback",
         submitting: "Submitting...",
-        successTitle: "Feedback Received",
-        successText: "Thank you very much for your feedback. We wish you all the best in your studies and work.",
-        supportTitle: "Want to try again or need assistance?",
-        supportText: "If you accidentally uninstalled or want to check out the latest version on the Chrome Web Store:",
+        submitHint: "Tap 1 reason card above to enable sending.",
+        successTitle: "Feedback Received!",
+        successText: "Thank you very much — we will use your feedback to fix issues faster.",
+        supportTitle: "Want to try again or report a specific link?",
+        supportText: "If you accidentally uninstalled or want to send us a broken document link directly:",
         reinstallBtn: "Reinstall DocCleaner",
-        issueBtn: "Report Issue on GitHub",
+        issueBtn: "Open Quick Bug Report",
         homeLink: "DocCleaner Home",
         coffeeLink: "Support on Buy Me A Coffee",
         footerCopy: "DocCleaner is a free and open-source project."
       },
-      vi: {
-        heading: "Cảm ơn bạn đã sử dụng DocCleaner",
-        subtext: "Chúng tôi rất tiếc khi bạn gỡ tiện ích. Ý kiến của bạn giúp chúng tôi hoàn thiện sản phẩm tốt hơn.",
-        privacy: "Thông tin an toàn: Toàn bộ cài đặt và dữ liệu cục bộ của bạn đã được trình duyệt xóa sạch hoàn toàn.",
-        surveyTitle: "Vui lòng cho biết lý do bạn gỡ tiện ích:",
-        opt1: "Lỗi hiển thị hoặc không định dạng được trang in trên Studocu / Scribd",
-        opt2: "Trang web tài liệu vừa cập nhật giao diện mới khiến tiện ích không hoạt động",
-        opt3: "Giao diện khó hiểu hoặc không rõ cách kích hoạt tính năng",
-        opt4: "Tôi chỉ cần sử dụng một lần duy nhất cho tài liệu này",
-        opt5: "Đã tìm thấy công cụ hoặc phương pháp khác thay thế",
-        opt6: "Lý do khác",
-        textareaLabel: "Góp ý thêm (Không bắt buộc):",
-        textareaPlaceholder: "Chia sẻ cụ thể vấn đề bạn gặp phải...",
-        submitBtn: "Gửi ý kiến đóng góp",
-        submitting: "Đang gửi phản hồi...",
-        successTitle: "Đã ghi nhận phản hồi",
-        successText: "Cảm ơn bạn rất nhiều vì đã dành thời gian đóng góp. Chúc bạn học tập và làm việc hiệu quả.",
-        supportTitle: "Bạn muốn thử lại hoặc cần hỗ trợ kỹ thuật?",
-        supportText: "Nếu bạn vô tình gỡ tiện ích hoặc muốn cài đặt phiên bản mới nhất từ Cửa hàng Chrome:",
-        reinstallBtn: "Cài đặt lại DocCleaner",
-        issueBtn: "Báo lỗi trên GitHub",
-        homeLink: "Trang chủ DocCleaner",
-        coffeeLink: "Ủng hộ qua Buy Me A Coffee",
-        footerCopy: "DocCleaner là tiện ích mã nguồn mở phi lợi nhuận."
+      es: {
+        badgePill: "Opinión en 1 toque",
+        heading: "Gracias por usar DocCleaner",
+        subtext: "Elige 1 motivo abajo para saber exactamente qué corregir primero.",
+        privacy: "Aviso de privacidad: Tu navegador eliminó por completo todos los ajustes y datos locales.",
+        surveyTitle: "1. ¿Por qué desinstalaste DocCleaner?",
+        reasons: {
+          blurred_pages: {
+            title: "Páginas siguen borrosas o bloqueadas",
+            sub: "El filtro no quitó el desenfoque en Studocu/Scribd"
+          },
+          missing_pages: {
+            title: "Faltan páginas o salen en blanco en PDF",
+            sub: "El PDF A4 omitió páginas o salió vacío"
+          },
+          pdf_export_fail: {
+            title: "No puedo exportar o imprimir PDF",
+            sub: "El botón de descarga o impresión se congeló o falló"
+          },
+          logged_out_cookie: {
+            title: "Cerró mi sesión de Studocu / Scribd",
+            sub: "El borrado automático de cookies cerró mi cuenta"
+          },
+          one_time_use: {
+            title: "Solo lo necesité una vez",
+            sub: "Ya descargué el documento que necesitaba"
+          },
+          other: {
+            title: "Difícil de usar / Otro motivo",
+            sub: "Interfaz confusa u otro motivo"
+          }
+        },
+        diagSiteLabel: "¿En qué sitio ocurrió el problema? (Opcional)",
+        siteOther: "Otro",
+        urlLabel: "Enlace del documento con error (Opcional)",
+        urlPlaceholder: "Pega el enlace del documento si lo tienes (opcional)...",
+        textareaLabel: "Nota adicional (Opcional)",
+        textareaPlaceholder: "Comparte algún detalle adicional (opcional)...",
+        submitBtn: "Enviar opinión",
+        submitting: "Enviando...",
+        submitHint: "Elige 1 tarjeta arriba para activar el envío.",
+        successTitle: "¡Opinión recibida!",
+        successText: "Muchas gracias — usaremos tu reporte para resolver errores más rápido.",
+        supportTitle: "¿Quieres volver a probar o reportar un enlace?",
+        supportText: "Si desinstalaste por error o deseas enviarnos un enlace con problemas:",
+        reinstallBtn: "Reinstalar DocCleaner",
+        issueBtn: "Reporte rápido de error",
+        homeLink: "Inicio de DocCleaner",
+        coffeeLink: "Apoyar en Buy Me A Coffee",
+        footerCopy: "DocCleaner es un proyecto gratuito y de código abierto."
+      },
+      fr: {
+        badgePill: "Avis en 1 clic",
+        heading: "Merci d'avoir utilisé DocCleaner",
+        subtext: "Sélectionnez 1 raison ci-dessous pour nous aider à corriger le problème.",
+        privacy: "Confidentialité : Tous vos paramètres et données locales ont été supprimés par votre navigateur.",
+        surveyTitle: "1. Pourquoi avez-vous désinstallé DocCleaner ?",
+        reasons: {
+          blurred_pages: {
+            title: "Pages toujours floutées ou verrouillées",
+            sub: "Le filtre n'a pas retiré le flou sur Studocu/Scribd"
+          },
+          missing_pages: {
+            title: "Pages manquantes ou blanches dans le PDF",
+            sub: "L'export A4 a sauté des pages ou est vide"
+          },
+          pdf_export_fail: {
+            title: "Impossible d'exporter ou imprimer en PDF",
+            sub: "Le bouton d'impression / téléchargement n'a pas répondu"
+          },
+          logged_out_cookie: {
+            title: "Déconnecté de mon compte Studocu / Scribd",
+            sub: "La purge automatique des cookies a fermé ma session"
+          },
+          one_time_use: {
+            title: "Besoin ponctuel uniquement",
+            sub: "J'ai fini de télécharger le document voulu"
+          },
+          other: {
+            title: "Difficile à utiliser / Autre raison",
+            sub: "Interface confuse ou autre raison"
+          }
+        },
+        diagSiteLabel: "Sur quel site le problème est-il survenu ? (Facultatif)",
+        siteOther: "Autre",
+        urlLabel: "Lien du document défectueux (Facultatif)",
+        urlPlaceholder: "Collez le lien du document si disponible (facultatif)...",
+        textareaLabel: "Note supplémentaire (Facultatif)",
+        textareaPlaceholder: "Ajoutez un détail si vous le souhaitez (facultatif)...",
+        submitBtn: "Envoyer mon avis",
+        submitting: "Envoi en cours...",
+        submitHint: "Sélectionnez 1 raison ci-dessus pour envoyer.",
+        successTitle: "Avis bien reçu !",
+        successText: "Merci beaucoup — votre retour nous aide à corriger les bugs plus rapidement.",
+        supportTitle: "Envie de réessayer ou signaler un lien précis ?",
+        supportText: "Si vous avez désinstallé par erreur ou souhaitez signaler une page cassée :",
+        reinstallBtn: "Réinstaller DocCleaner",
+        issueBtn: "Signalement rapide de bug",
+        homeLink: "Accueil DocCleaner",
+        coffeeLink: "Soutenir sur Buy Me A Coffee",
+        footerCopy: "DocCleaner est un projet gratuit et open-source."
       }
     };
 
+    const REASON_IDS = [
+      'blurred_pages',
+      'missing_pages',
+      'pdf_export_fail',
+      'logged_out_cookie',
+      'one_time_use',
+      'other'
+    ];
+    const BUG_REASONS = [
+      'blurred_pages',
+      'missing_pages',
+      'pdf_export_fail',
+      'logged_out_cookie'
+    ];
+    const SITE_IDS = ['studocu', 'scribd', 'other'];
+
     let currentLang = 'en';
+    let selectedReason = '';
+    let selectedSite = '';
+    let isSubmitting = false;
     let queryParams = {};
+
+    function normalizeLangCode(raw) {
+      if (!raw || typeof raw !== 'string') return 'en';
+      const clean = raw.toLowerCase().trim().replace(/_/g, '-');
+      if (clean === 'vn' || clean.startsWith('vn-')) return 'vi';
+      if (translations[clean]) return clean;
+      const primary = clean.split('-')[0];
+      return translations[primary] ? primary : 'en';
+    }
+
+    function sanitizeHttpUrl(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return trimmed.slice(0, 500);
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
 
     function parseQueryParams() {
       const searchParams = new URLSearchParams(window.location.search);
-      queryParams.version = searchParams.get('v') || '2.0.0';
+      const rawVersion = searchParams.get('v') || '2.0.0';
+      const safeVersion = rawVersion.trim().replace(/[^0-9a-zA-Z._-]/g, '').slice(0, 20) || '2.0.0';
+      const rawDays = (searchParams.get('days') || '0').trim().replace(/[^0-9a-zA-Z_-]/g, '').slice(0, 20) || '0';
+      const rawRef = (searchParams.get('ref') || 'ext_uninstall').trim().replace(/[^0-9a-zA-Z._-]/g, '').slice(0, 40) || 'ext_uninstall';
+
+      queryParams.version = safeVersion;
       queryParams.lang = searchParams.get('lang');
-      queryParams.days = searchParams.get('days') || '0';
-      queryParams.ref = searchParams.get('ref') || 'ext_uninstall';
+      queryParams.days = rawDays;
+      queryParams.ref = rawRef;
 
       const versionBadge = document.getElementById('version-badge');
       if (versionBadge && queryParams.version) {
@@ -576,55 +1140,115 @@
       }
     }
 
-    function toggleLanguage() {
-      const nextLang = currentLang === 'en' ? 'vi' : 'en';
-      setLanguage(nextLang);
+    function setLanguage(lang) {
+      const norm = normalizeLangCode(lang);
+      currentLang = norm;
+      document.documentElement.lang = norm;
+
+      const t = translations[norm];
+      setText('i18n-badge-pill', t.badgePill);
+      setText('i18n-heading', t.heading);
+      setText('i18n-subtext', t.subtext);
+      setText('i18n-privacy', t.privacy);
+      setText('i18n-survey-title', t.surveyTitle);
+      setText('i18n-diag-site-label', t.diagSiteLabel);
+      setText('i18n-site-other', t.siteOther);
+      setText('i18n-url-label', t.urlLabel);
+      setText('i18n-textarea-label', t.textareaLabel);
+      setText('i18n-submit-hint', t.submitHint);
+      setText('i18n-success-title', t.successTitle);
+      setText('i18n-success-text', t.successText);
+      setText('i18n-support-title', t.supportTitle);
+      setText('i18n-support-text', t.supportText);
+      setText('i18n-btn-reinstall', t.reinstallBtn);
+      setText('i18n-btn-issue', t.issueBtn);
+      setText('i18n-link-home', t.homeLink);
+      setText('i18n-link-coffee', t.coffeeLink);
+      setText('i18n-footer-copy', t.footerCopy);
+
+      for (const reasonId of REASON_IDS) {
+        setText('i18n-reason-' + reasonId + '-title', t.reasons[reasonId].title);
+        setText('i18n-reason-' + reasonId + '-sub', t.reasons[reasonId].sub);
+      }
+
+      const brokenUrlInput = document.getElementById('broken-url');
+      if (brokenUrlInput) brokenUrlInput.placeholder = t.urlPlaceholder;
+
+      const feedbackInput = document.getElementById('feedback-text');
+      if (feedbackInput) feedbackInput.placeholder = t.textareaPlaceholder;
+
+      const submitBtn = document.getElementById('i18n-submit-btn');
+      if (submitBtn && !isSubmitting) {
+        submitBtn.textContent = t.submitBtn;
+      }
+
+      const issueBtn = document.getElementById('i18n-btn-issue');
+      if (issueBtn && typeof issueBtn.setAttribute === 'function') {
+        issueBtn.setAttribute('href', 'https://khanhnkq.github.io/DocCleaner/report.html?lang=' + norm);
+      }
+
+      const langButtons = document.querySelectorAll('.lang-opt');
+      langButtons.forEach((btn) => {
+        const btnLang = btn.getAttribute('data-lang');
+        if (normalizeLangCode(btnLang) === norm) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
     }
 
-    function setLanguage(lang) {
-      if (!translations[lang]) return;
-      currentLang = lang;
-      document.documentElement.lang = lang;
+    function selectReason(reasonId) {
+      if (!REASON_IDS.includes(reasonId)) return;
+      selectedReason = reasonId;
 
-      const t = translations[lang];
-      document.getElementById('i18n-heading').textContent = t.heading;
-      document.getElementById('i18n-subtext').textContent = t.subtext;
-      document.getElementById('i18n-privacy').textContent = t.privacy;
-      document.getElementById('i18n-survey-title').textContent = t.surveyTitle;
-      document.getElementById('i18n-opt-1').textContent = t.opt1;
-      document.getElementById('i18n-opt-2').textContent = t.opt2;
-      document.getElementById('i18n-opt-3').textContent = t.opt3;
-      document.getElementById('i18n-opt-4').textContent = t.opt4;
-      document.getElementById('i18n-opt-5').textContent = t.opt5;
-      document.getElementById('i18n-opt-6').textContent = t.opt6;
-      document.getElementById('i18n-textarea-label').textContent = t.textareaLabel;
-      document.getElementById('feedback-text').placeholder = t.textareaPlaceholder;
-      document.getElementById('i18n-submit-btn').textContent = t.submitBtn;
-      document.getElementById('i18n-success-title').textContent = t.successTitle;
-      document.getElementById('i18n-success-text').textContent = t.successText;
-      document.getElementById('i18n-support-title').textContent = t.supportTitle;
-      document.getElementById('i18n-support-text').textContent = t.supportText;
-      document.getElementById('i18n-btn-reinstall').textContent = t.reinstallBtn;
-      document.getElementById('i18n-btn-issue').textContent = t.issueBtn;
-      document.getElementById('i18n-link-home').textContent = t.homeLink;
-      document.getElementById('i18n-link-coffee').textContent = t.coffeeLink;
-      document.getElementById('i18n-footer-copy').textContent = t.footerCopy;
+      const cards = document.querySelectorAll('.reason-card');
+      cards.forEach((card) => {
+        const isTarget = card.getAttribute('data-reason') === reasonId;
+        if (isTarget) {
+          card.classList.add('selected');
+          card.setAttribute('aria-pressed', 'true');
+        } else {
+          card.classList.remove('selected');
+          card.setAttribute('aria-pressed', 'false');
+        }
+      });
 
-      const langEn = document.getElementById('langEn');
-      const langVn = document.getElementById('langVn');
-      const langToggle = document.getElementById('langToggle');
-
-      if (lang === 'vi') {
-        langEn.className = 'lang-opt';
-        langVn.className = 'lang-pill';
-        langToggle.title = 'Switch to English';
-        langToggle.setAttribute('aria-label', 'Switch to English');
-      } else {
-        langEn.className = 'lang-pill';
-        langVn.className = 'lang-opt';
-        langToggle.title = 'Đổi sang tiếng Việt';
-        langToggle.setAttribute('aria-label', 'Đổi sang tiếng Việt');
+      const diagBar = document.getElementById('diagnostic-bar');
+      if (diagBar) {
+        if (BUG_REASONS.includes(reasonId)) {
+          diagBar.classList.add('show');
+        } else {
+          diagBar.classList.remove('show');
+        }
       }
+
+      const submitBtn = document.getElementById('i18n-submit-btn');
+      if (submitBtn && !isSubmitting) {
+        submitBtn.disabled = false;
+      }
+
+      const hint = document.getElementById('i18n-submit-hint');
+      if (hint) {
+        hint.classList.add('hidden');
+      }
+    }
+
+    function selectSite(siteId) {
+      if (!SITE_IDS.includes(siteId)) return;
+      selectedSite = selectedSite === siteId ? '' : siteId;
+
+      const chips = document.querySelectorAll('.site-chip');
+      chips.forEach((chip) => {
+        const isTarget = chip.getAttribute('data-site') === selectedSite;
+        if (isTarget) {
+          chip.classList.add('selected');
+          chip.setAttribute('aria-pressed', 'true');
+        } else {
+          chip.classList.remove('selected');
+          chip.setAttribute('aria-pressed', 'false');
+        }
+      });
     }
 
     // Obfuscated endpoint loader — Prevents raw URL exposure in public repositories
@@ -643,7 +1267,7 @@
       }
     }
 
-    const sessionId = 'dc_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 6);
+    const sessionId = 'dc_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
 
     function sendToBackend(payload) {
       try {
@@ -660,31 +1284,45 @@
     }
 
     function handleFormSubmit(e) {
-      e.preventDefault();
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
+      }
+      if (isSubmitting || !selectedReason) return;
+      isSubmitting = true;
+
       const form = document.getElementById('survey-form');
       const submitBtn = document.getElementById('i18n-submit-btn');
-      const selectedReason = form.elements['reason'] ? form.elements['reason'].value : '';
-      const feedbackDetails = document.getElementById('feedback-text').value;
+      const brokenUrlEl = document.getElementById('broken-url');
+      const feedbackEl = document.getElementById('feedback-text');
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = translations[currentLang].submitting;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = translations[currentLang].submitting;
+      }
 
-      const reasonMapping = {
-        formatting_issue: translations[currentLang].opt1,
-        site_updated: translations[currentLang].opt2,
-        hard_to_use: translations[currentLang].opt3,
-        one_time_use: translations[currentLang].opt4,
-        found_alternative: translations[currentLang].opt5,
-        other: translations[currentLang].opt6
-      };
-      const readableReason = reasonMapping[selectedReason] || selectedReason;
+      const isBugReason = BUG_REASONS.includes(selectedReason);
+      const activeSite = isBugReason ? selectedSite : '';
+      const safeUrl = isBugReason ? sanitizeHttpUrl(brokenUrlEl ? brokenUrlEl.value : '') : '';
+      const note = feedbackEl && typeof feedbackEl.value === 'string' ? feedbackEl.value.trim().slice(0, 300) : '';
+
+      const reasonEntry = translations[currentLang].reasons[selectedReason];
+      const reasonTitle = reasonEntry ? reasonEntry.title : selectedReason;
+      const readableReason = activeSite
+        ? '[UNINSTALL][' + activeSite + '] ' + reasonTitle
+        : '[UNINSTALL] ' + reasonTitle;
+
+      const detailParts = [];
+      if (activeSite) detailParts.push('Site: ' + activeSite);
+      if (safeUrl) detailParts.push('URL: ' + safeUrl);
+      if (note) detailParts.push('Note: ' + note);
+      const detailsPayload = detailParts.join(' | ');
 
       // Update feedback with matching session ID
       sendToBackend({
         action: 'update',
         id: sessionId,
         reason: readableReason,
-        details: feedbackDetails,
+        details: detailsPayload,
         version: queryParams.version,
         days_used: queryParams.days,
         lang: currentLang,
@@ -692,19 +1330,45 @@
       });
 
       setTimeout(() => {
-        form.style.display = 'none';
+        if (form) form.style.display = 'none';
         const successBox = document.getElementById('success-box');
-        successBox.classList.add('show');
-      }, 400);
+        if (successBox) successBox.classList.add('show');
+      }, 300);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
       parseQueryParams();
-      let initialLang = 'en'; // Default is English
-      if (queryParams.lang && (queryParams.lang === 'vi' || queryParams.lang === 'en')) {
-        initialLang = queryParams.lang;
-      }
+      const initialLang = normalizeLangCode(queryParams.lang || 'en');
       setLanguage(initialLang);
+
+      const langButtons = document.querySelectorAll('.lang-opt');
+      langButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lang = btn.getAttribute('data-lang');
+          if (lang) setLanguage(lang);
+        });
+      });
+
+      const reasonCards = document.querySelectorAll('.reason-card');
+      reasonCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const reasonId = card.getAttribute('data-reason');
+          if (reasonId) selectReason(reasonId);
+        });
+      });
+
+      const siteChips = document.querySelectorAll('.site-chip');
+      siteChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const siteId = chip.getAttribute('data-site');
+          if (siteId) selectSite(siteId);
+        });
+      });
+
+      const form = document.getElementById('survey-form');
+      if (form) {
+        form.addEventListener('submit', handleFormSubmit);
+      }
 
       // Auto-log initial uninstall event as soon as the page opens
       sendToBackend({
