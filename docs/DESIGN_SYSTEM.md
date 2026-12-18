@@ -6,14 +6,14 @@
 
 ---
 
-## 🖼️ Bộ Ảnh Ý Tưởng Visual Concept (Đã Khởi Tạo)
+## 🖼️ Bộ Ảnh Store Assets (Chuẩn Chrome Web Store)
 
-Hai hình ảnh ý tưởng chuẩn tỷ lệ ngang **16:9** được xây dựng đồng nhất theo ngôn ngữ đồ họa của Store Assets:
+Toàn bộ ảnh store được dựng tự động theo phong cách Graphic Poster bằng `scripts/marketing-harness/generate-all-assets.js` và `scripts/marketing-harness/generate-english-assets.js`, tuân thủ quy định hiển thị Chrome Web Store (không huy hiệu quảng cáo hay nhãn trạng thái):
 
-| Tên ảnh | Mục đích trên Landing Page | File lưu trữ |
+| Bộ ảnh | Kích thước | Thư mục lưu trữ |
 |---|---|---|
-| **Hero Concept Banner** | Visual chính ở Hero Section: Các trang tài liệu A4 bán trong suốt (glassmorphic), các huy hiệu phát sáng (*Better Studocu*, *1-Click Print*, *100% Free*), icon tài liệu và biểu tượng in phát sáng trên nền xanh đêm sâu thẳm. | [`store-assets/hero_concept_banner.jpg`](file:///Users/nguyenkimquockhanh/Desktop/DocCleaner/store-assets/hero_concept_banner.jpg) |
-| **Before / After Feature** | Visual cho mục So sánh: Minh họa trực quan một bên tài liệu bị che phủ bởi banner quảng cáo/overlay gây rối mắt vs. một bên được dọn sạch tinh tươm, chuẩn khổ đọc sách kèm dấu chứng nhận *Distraction-Free*. | [`store-assets/before_after_feature.jpg`](file:///Users/nguyenkimquockhanh/Desktop/DocCleaner/store-assets/before_after_feature.jpg) |
+| **English Store Listing** (`en`, `es`, `fr`) | 5× `1280×800`, `1400×560`, `440×280` | `store-assets/en/` |
+| **Vietnamese Store Listing** (`vi`) | 5× `1280×800`, `1400×560`, `440×280` | `store-assets/vi/` |
 
 ---
 
@@ -80,7 +80,7 @@ Sử dụng hệ phông **Clean Grotesk / Inter / System Fonts** mang hơi hư�
 | **Body Large** | `17px` / `1.6` | 400 (Regular) | `normal` | Đoạn văn mô tả giới thiệu ở Hero |
 | **Body Regular** | `14px` / `1.5` | 500 (Medium) | `normal` | Nội dung thẻ tính năng, câu trả lời FAQ |
 | **Button / CTA** | `15px` / `1.0` | 800 (ExtraBold) | `+0.01em` | Chữ trên nút bấm hành động |
-| **Pill / Badge** | `11px` / `1.0` | 800 (ExtraBold) | `+0.05em` | Huy hiệu (PRO, STUDOCU, FREE) |
+| **Pill / Badge** | `11px` / `1.0` | 800 (ExtraBold) | `+0.05em` | Nhãn tính năng (STUDOCU, SCRIBD, A4) |
 
 ---
 
@@ -98,7 +98,7 @@ Sử dụng hệ phông **Clean Grotesk / Inter / System Fonts** mang hơi hư�
 
 ### 3.3. Dấu Chấm Trạng Thái Phát Sáng (Pulsing Status Indicator)
 * Đường kính `8px`, bo tròn 100%.
-* Màu xanh Lime phát sáng (`#c6eb34`), biểu thị trạng thái "Sẵn sàng hoạt động (Ready - 100% Free)".
+* Màu xanh Lime phát sáng (`#c6eb34`), biểu thị trạng thái "Sẵn sàng hoạt động — Chế độ đọc sạch".
 
 ---
 

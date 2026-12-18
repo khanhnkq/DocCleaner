@@ -1,5 +1,5 @@
 /**
- * DocCleaner v2.0.0 - English Marketing Assets Automated Generator
+ * DocCleaner v2.1.0 - English Marketing Assets Automated Generator
  * Generates:
  * 1. 5 English Chrome Web Store Screenshots (1280x800) in store-assets/en/
  * 2. English Marquee (1400x560) and Small Promo Tile (440x280) in store-assets/en/
@@ -81,8 +81,8 @@ const ENGLISH_SCREENSHOT_CONFIGS = [
   {
     filename: 'screenshot1_1280x800.png',
     pill: '1-CLICK CLEAN VIEW',
-    headline: 'Unblur Content & Remove Paywalls',
-    subline: 'Instantly strip banner ads, upgrade paywalls, and blurred overlays for focused studying.',
+    headline: 'Clean Reading Mode & Clutter Removal',
+    subline: 'Instantly hide floating banners, promotional overlays, and visual clutter for focused studying.',
     platform: 'studocu',
     badge: 'ST',
     badgeColor: '#c6eb34',
@@ -91,24 +91,24 @@ const ENGLISH_SCREENSHOT_CONFIGS = [
       <div style="display: flex; gap: 16px; height: 100%;">
         <!-- Before side -->
         <div style="flex: 1; background: #ffffff; border: 1.5px solid #091b42; border-radius: 8px; padding: 20px; position: relative; overflow: hidden; display: flex; flex-direction: column;">
-          <div style="display: inline-block; background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 4px; border: 1px solid #091b42; margin-bottom: 12px; align-self: flex-start;">BEFORE (BLURRED PAYWALL)</div>
+          <div style="display: inline-block; background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 4px; border: 1px solid #091b42; margin-bottom: 12px; align-self: flex-start;">BEFORE (CLUTTERED OVERLAY)</div>
           <h3 style="font-size: 16px; font-weight: 900; color: #091b42; margin-bottom: 8px;">1. FUNDAMENTALS OF MACROECONOMICS</h3>
           <p style="font-size: 13px; line-height: 1.6; color: #333; margin-bottom: 12px;">Macroeconomics studies the behavior and performance of an economy as a whole, focusing on aggregate changes in economic growth, inflation, and unemployment.</p>
           <div style="flex: 1; filter: blur(5px); opacity: 0.6; line-height: 1.8; font-size: 13px; color: #444;">
             <p>The aggregate demand curve represents the total quantity of all goods and services demanded across all levels of the economy at varying price levels.</p>
             <p>Fiscal policy instruments such as government taxation and expenditure dynamically shift economic equilibrium during cyclical recessions.</p>
           </div>
-          <!-- Paywall Nag Box -->
+          <!-- Clutter Overlay Box -->
           <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #091b42; color: #ffffff; border: 2px solid #c6eb34; border-radius: 8px; padding: 16px 20px; text-align: center; width: 80%; box-sizing: border-box;">
-            <div style="font-size: 13px; font-weight: 900; color: #c6eb34; margin-bottom: 4px;">DOCUMENT RESTRICTED</div>
-            <div style="font-size: 11px; opacity: 0.9; margin-bottom: 10px;">Upgrade to Premium to view all 25 pages of this document</div>
-            <div style="display: inline-block; background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 6px 14px; border-radius: 9999px;">Upgrade Now</div>
+            <div style="font-size: 13px; font-weight: 900; color: #c6eb34; margin-bottom: 4px;">FLOATING BANNER OVERLAY</div>
+            <div style="font-size: 11px; opacity: 0.9; margin-bottom: 10px;">Promotional banners and modal dialogs interrupt continuous reading</div>
+            <div style="display: inline-block; background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 6px 14px; border-radius: 9999px;">Continue Reading</div>
           </div>
         </div>
 
         <!-- After side -->
         <div style="flex: 1; background: #ffffff; border: 1.5px solid #091b42; border-radius: 8px; padding: 20px; position: relative; display: flex; flex-direction: column;">
-          <div style="display: inline-block; background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 4px; border: 1px solid #091b42; margin-bottom: 12px; align-self: flex-start;">AFTER (100% CLEAN & CRISP)</div>
+          <div style="display: inline-block; background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 4px; border: 1px solid #091b42; margin-bottom: 12px; align-self: flex-start;">AFTER (CLEAN READING MODE)</div>
           <h3 style="font-size: 16px; font-weight: 900; color: #091b42; margin-bottom: 8px;">1. FUNDAMENTALS OF MACROECONOMICS</h3>
           <p style="font-size: 13px; line-height: 1.6; color: #091b42; margin-bottom: 12px;">Macroeconomics studies the behavior and performance of an economy as a whole, focusing on aggregate changes in economic growth, inflation, and unemployment.</p>
           <div style="flex: 1; line-height: 1.8; font-size: 13px; color: #091b42;">
@@ -142,7 +142,7 @@ const ENGLISH_SCREENSHOT_CONFIGS = [
             <span style="font-size: 11px; font-weight: 800; color: #5e6d8a;">PAGE 01 / 12</span>
           </div>
           <h2 style="font-size: 18px; font-weight: 900; color: #091b42; text-align: center; margin-bottom: 4px;">MACROECONOMICS EXAM SYLLABUS</h2>
-          <div style="font-size: 11px; text-align: center; color: #5e6d8a; margin-bottom: 16px;">Standardized A4 Format by DocCleaner v2.0.0</div>
+          <div style="font-size: 11px; text-align: center; color: #5e6d8a; margin-bottom: 16px;">Standardized A4 Format by DocCleaner v2.1.0</div>
           <div style="font-size: 12px; line-height: 1.7; color: #091b42; flex: 1;">
             <p style="margin-bottom: 8px;"><strong>Question 1:</strong> Analyze shifts in the IS-LM framework following an expansionary monetary policy shock under fixed exchange rates.</p>
             <p style="margin-bottom: 8px;"><strong>Question 2:</strong> Detail the Solow-Swan neoclassical growth model and calculate steady-state capital accumulation per effective worker.</p>
@@ -193,13 +193,13 @@ const ENGLISH_SCREENSHOT_CONFIGS = [
                 <div style="font-size: 10.5px; color: #5e6d8a;">studocu.com & studocu.vn</div>
               </div>
             </div>
-            <span style="background: #f6f7ef; border: 1px solid #091b42; color: #091b42; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 4px;">100% FREE</span>
+            <span style="background: #f6f7ef; border: 1px solid #091b42; color: #091b42; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 4px;">CLEAN READER</span>
           </div>
           <div style="flex: 1; background: #f6f7ef; border: 1px solid #5e6d8a; border-radius: 6px; padding: 14px; font-size: 12px; line-height: 1.6; color: #091b42;">
             <div style="font-weight: 900; margin-bottom: 6px; color: #193582;">Dedicated Studocu Features:</div>
             <ul style="padding-left: 16px; margin: 0;">
-              <li>Completely strips blurred paywalls and nag dialogs</li>
-              <li>Preloads 100% of document pages in high fidelity</li>
+              <li>Automatically hides floating banners and popups</li>
+              <li>Preloads document pages smoothly in crisp A4 layout</li>
               <li>High-visibility lime action button (#c6eb34)</li>
             </ul>
           </div>
@@ -215,13 +215,13 @@ const ENGLISH_SCREENSHOT_CONFIGS = [
                 <div style="font-size: 10.5px; color: #5e6d8a;">scribd.com/document</div>
               </div>
             </div>
-            <span style="background: #f6f7ef; border: 1px solid #091b42; color: #091b42; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 4px;">100% FREE</span>
+            <span style="background: #f6f7ef; border: 1px solid #091b42; color: #091b42; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 4px;">A4 PRINT READY</span>
           </div>
           <div style="flex: 1; background: #f6f7ef; border: 1px solid #5e6d8a; border-radius: 6px; padding: 14px; font-size: 12px; line-height: 1.6; color: #091b42;">
             <div style="font-weight: 900; margin-bottom: 6px; color: #193582;">Dedicated Scribd Features:</div>
             <ul style="padding-left: 16px; margin: 0;">
-              <li>Removes 30-day trial nag bar and bottom promotional footers</li>
-              <li>High-resolution A4 document layout extractor</li>
+              <li>Hides promotional banners and bottom footers</li>
+              <li>High-resolution A4 document layout formatter</li>
               <li>Distinctive emerald action button (#58c474)</li>
             </ul>
           </div>
@@ -248,7 +248,7 @@ const ENGLISH_SCREENSHOT_CONFIGS = [
             <div style="border: 1px solid #091b42; border-radius: 9999px; padding: 2px 6px; font-size: 10px; font-weight: 800; background: #ffffff;">
               <span style="background: #091b42; color: #c6eb34; padding: 1px 4px; border-radius: 3px;">EN</span> VN ES FR
             </div>
-            <span style="background: #c6eb34; border: 1px solid #091b42; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px;">v2.0.0</span>
+            <span style="background: #c6eb34; border: 1px solid #091b42; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px;">v2.1.0</span>
           </div>
 
           <!-- Segmented Tab -->
@@ -343,7 +343,9 @@ const ENGLISH_SCREENSHOT_CONFIGS = [
         <div style="display: flex; gap: 20px; width: 100%; max-width: 860px;">
           <div style="flex: 1; background: #ffffff; border: 1.5px solid #091b42; border-radius: 12px; padding: 22px;">
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-              <span style="width: 32px; height: 32px; background: #c6eb34; border: 1.5px solid #091b42; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px;">🛡️</span>
+              <span style="width: 32px; height: 32px; background: #c6eb34; border: 1.5px solid #091b42; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#091b42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
               <h3 style="font-size: 15px; font-weight: 900; color: #091b42;">Zero Data Collection</h3>
             </div>
             <p style="font-size: 12px; line-height: 1.6; color: #5e6d8a;">DocCleaner collects zero browsing history, zero cookies, and zero personal credentials. It makes no remote server connections.</p>
@@ -351,7 +353,9 @@ const ENGLISH_SCREENSHOT_CONFIGS = [
 
           <div style="flex: 1; background: #193582; border: 1.5px solid #091b42; border-radius: 12px; padding: 22px; color: #ffffff;">
             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
-              <span style="width: 32px; height: 32px; background: #ffffff; border: 1.5px solid #091b42; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #091b42;">⚡</span>
+              <span style="width: 32px; height: 32px; background: #ffffff; border: 1.5px solid #091b42; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#091b42" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              </span>
               <h3 style="font-size: 15px; font-weight: 900;">Campus Lab PC Mode</h3>
             </div>
             <p style="font-size: 12px; line-height: 1.6; color: #f6f7ef; opacity: 0.95;">Designed for shared school computers. Automatically wipes temporary session caches the moment the browser window closes.</p>
@@ -538,7 +542,7 @@ function generateScreenshotFullHtml(cfg) {
     </div>
     <div class="header-right">
       <span class="brand-title">DocCleaner</span>
-      <span class="brand-version">v2.0.0</span>
+      <span class="brand-version">v2.1.0</span>
     </div>
   </div>
 
@@ -561,9 +565,9 @@ function generateScreenshotFullHtml(cfg) {
   </div>
 
   <div class="footer-bar">
-    <span>DocCleaner · Better Studocu & Scribd Reader (Free)</span>
+    <span>DocCleaner · Better Studocu & Scribd Reader</span>
     <div class="feature-tags">
-      <span class="feature-tag">100% Free Forever</span>
+      <span class="feature-tag">Local-First Privacy</span>
       <span class="feature-tag">Zero Tracking</span>
       <span class="feature-tag">Standardized A4 Print</span>
     </div>
@@ -668,11 +672,11 @@ function generateEnglishMarqueeHtml() {
 </head>
 <body>
   <div class="left-hero">
-    <div class="badge-pill">BETTER STUDOCU & SCRIBD · 100% FREE</div>
-    <h1>DocCleaner — Read & Print Study Papers Without Limits</h1>
-    <p>Eliminate annoying banner clutter, unblur paywalled notes, and export flawless A4 PDFs for Studocu and Scribd.</p>
+    <div class="badge-pill">STUDOCU & SCRIBD · MANIFEST V3</div>
+    <h1>DocCleaner — Clean Study Reader & A4 Print Layout</h1>
+    <p>Hide distracting banner clutter, study in a clean reader view, and format crisp A4 PDFs for Studocu and Scribd.</p>
     <div class="cta-tags">
-      <span class="cta-tag">Bypass Paywalls</span>
+      <span class="cta-tag">Clean Reading Mode</span>
       <span class="cta-tag">Standardized A4 Print</span>
       <span class="cta-tag">Smart Study Shelf</span>
       <span class="cta-tag">4 Languages</span>
@@ -680,21 +684,21 @@ function generateEnglishMarqueeHtml() {
   </div>
   <div class="right-preview">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #091b42; padding-bottom: 10px;">
-      <span style="font-size: 16px; font-weight: 900; color: #091b42;">DocCleaner v2.0.0</span>
-      <span style="background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px; border: 1px solid #091b42;">PRO READY</span>
+      <span style="font-size: 16px; font-weight: 900; color: #091b42;">DocCleaner v2.1.0</span>
+      <span style="background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px; border: 1px solid #091b42;">LOCAL-FIRST</span>
     </div>
     <div style="background: #ffffff; border: 1.5px solid #091b42; border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 10px;">
       <span style="width: 32px; height: 32px; background: #c6eb34; border: 1.5px solid #091b42; border-radius: 6px; font-size: 13px; font-weight: 900; color: #091b42; display: flex; align-items: center; justify-content: center;">ST</span>
       <div>
         <div style="font-size: 12px; font-weight: 900; color: #091b42;">Studocu Lecture Notes</div>
-        <div style="font-size: 10px; color: #5e6d8a;">100% unblurred · Ready for A4 print</div>
+        <div style="font-size: 10px; color: #5e6d8a;">Clean reading layout · Ready for A4 print</div>
       </div>
     </div>
     <div style="background: #ffffff; border: 1.5px solid #091b42; border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 10px;">
       <span style="width: 32px; height: 32px; background: #58c474; border: 1.5px solid #091b42; border-radius: 6px; font-size: 13px; font-weight: 900; color: #091b42; display: flex; align-items: center; justify-content: center;">SC</span>
       <div>
         <div style="font-size: 12px; font-weight: 900; color: #091b42;">Scribd Study Guides</div>
-        <div style="font-size: 10px; color: #5e6d8a;">Cleaned 30-day trials & bottom ads</div>
+        <div style="font-size: 10px; color: #5e6d8a;">Hides promotional banners & bottom footers</div>
       </div>
     </div>
   </div>
@@ -734,7 +738,7 @@ function generateEnglishPromoSmallHtml() {
       font-weight: 900;
       color: #c6eb34;
     }
-    .free-pill {
+    .version-pill {
       background: #193582;
       color: #ffffff;
       border: 1px solid #c6eb34;
@@ -777,18 +781,18 @@ function generateEnglishPromoSmallHtml() {
       <span style="background: #c6eb34; color: #091b42; width: 22px; height: 22px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900;">D</span>
       <span>DocCleaner</span>
     </div>
-    <span class="free-pill">100% FREE</span>
+    <span class="version-pill">MANIFEST V3 · v2.1.0</span>
   </div>
   <div>
     <div class="main-title">Better Studocu & Scribd Reader</div>
     <div class="platform-chips">
-      <span class="chip">Unblur Pages</span>
-      <span class="chip">Standard A4 Print</span>
-      <span class="chip">No Ads</span>
+      <span class="chip">Clean Reader</span>
+      <span class="chip">A4 Print Ready</span>
+      <span class="chip">4 Languages</span>
     </div>
   </div>
   <div class="footer-desc">
-    1-Click Clean Reading & Flawless A4 Study Notes
+    1-Click Clean Reading & Crisp A4 Study Layout
   </div>
 </body>
 </html>`;
@@ -828,8 +832,8 @@ console.log('🎬 Rendering English Motion Graphic Video & GIF Frames...');
 const ENGLISH_SCENE_TEMPLATES = [
   {
     name: 'en_scene1_blurred.html',
-    title: 'Step 1: Cluttered Document & Blurred Paywall',
-    desc: 'Students encounter intrusive upgrade banners, modal popups, and blurred document pages on Studocu & Scribd.',
+    title: 'Step 1: Cluttered Document & Floating Banners',
+    desc: 'Students encounter intrusive banners, modal popups, and visual clutter on Studocu & Scribd.',
     bodyHtml: `
       <div style="display: flex; gap: 30px; height: 100%; align-items: center; justify-content: center;">
         <div style="width: 800px; height: 600px; background: #ffffff; border: 2px solid #091b42; border-radius: 8px; padding: 40px; position: relative;">
@@ -839,9 +843,9 @@ const ENGLISH_SCENE_TEMPLATES = [
             The aggregate market demand function demonstrates consumer willingness to purchase at various price levels. When price escalates, demand contracts predictably. Demand elasticity dictates total firm revenues.
           </div>
           <div style="position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); background: #091b42; color: #ffffff; border: 3px solid #c6eb34; border-radius: 12px; padding: 30px 40px; text-align: center; width: 500px;">
-            <div style="font-size: 20px; font-weight: 900; color: #c6eb34; margin-bottom: 8px;">DOCUMENT RESTRICTED</div>
-            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 16px;">Please upgrade to Premium to unlock the remaining 24 pages</div>
-            <div style="background: #c6eb34; color: #091b42; font-size: 14px; font-weight: 900; padding: 10px 24px; border-radius: 9999px; display: inline-block;">Upgrade Now</div>
+            <div style="font-size: 20px; font-weight: 900; color: #c6eb34; margin-bottom: 8px;">FLOATING BANNER OVERLAY</div>
+            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 16px;">Promotional dialogs and page overlays disrupt study flow</div>
+            <div style="background: #c6eb34; color: #091b42; font-size: 14px; font-weight: 900; padding: 10px 24px; border-radius: 9999px; display: inline-block;">Continue Reading</div>
           </div>
           <!-- FAB on page -->
           <div style="position: absolute; bottom: 30px; right: 30px; width: 64px; height: 64px; background: #c6eb34; border: 2.5px solid #091b42; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
@@ -854,13 +858,13 @@ const ENGLISH_SCENE_TEMPLATES = [
   {
     name: 'en_scene2_unblurred.html',
     title: 'Step 2: Click the DocCleaner Floating Action Button (1 Click)',
-    desc: 'Paywalls vanish immediately, pages preload completely, and the layout centers into clean A4 print format.',
+    desc: 'Visual clutter hides immediately, pages preload cleanly, and the layout centers into crisp A4 print format.',
     bodyHtml: `
       <div style="display: flex; gap: 30px; height: 100%; align-items: center; justify-content: center;">
         <div style="width: 800px; height: 600px; background: #ffffff; border: 2px solid #091b42; border-radius: 8px; padding: 40px; position: relative;">
           <div style="font-size: 24px; font-weight: 900; color: #091b42; margin-bottom: 20px;">MACROECONOMICS - EXAM SYLLABUS 2025</div>
           <div style="background: #f6f7ef; border-left: 4px solid #c6eb34; padding: 12px 18px; margin-bottom: 20px; font-size: 14px; font-weight: 800; color: #091b42;">
-            Status: 100% Cleaned · Standardized A4 Print Layout Ready
+            Status: Clean Reading Mode · Standardized A4 Print Layout Ready
           </div>
           <div style="font-size: 16px; line-height: 1.8; color: #091b42;">
             <p style="margin-bottom: 12px;"><strong>Law of Demand:</strong> Aggregate demand maps the total goods and services purchased at each price level, inversely proportional under ceteris paribus assumptions.</p>
@@ -883,7 +887,7 @@ const ENGLISH_SCENE_TEMPLATES = [
         <div style="width: 420px; background: #193582; border: 2.5px solid #091b42; border-radius: 20px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;">
           <div style="background: #f6f7ef; border: 2px solid #091b42; border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;">
             <span style="font-size: 18px; font-weight: 900; color: #091b42;">DocCleaner</span>
-            <span style="background: #c6eb34; color: #091b42; font-size: 12px; font-weight: 900; padding: 3px 8px; border-radius: 6px; border: 1px solid #091b42;">v2.0.0 PRO</span>
+            <span style="background: #c6eb34; color: #091b42; font-size: 12px; font-weight: 900; padding: 3px 8px; border-radius: 6px; border: 1px solid #091b42;">v2.1.0</span>
           </div>
           <div style="background: #ffffff; border: 1.5px solid #091b42; border-radius: 10px; padding: 12px; display: flex; align-items: center; gap: 12px;">
             <span style="width: 38px; height: 38px; background: #c6eb34; border: 2px solid #091b42; border-radius: 6px; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center;">ST</span>
@@ -907,19 +911,19 @@ const ENGLISH_SCENE_TEMPLATES = [
   },
   {
     name: 'en_scene4_outro.html',
-    title: 'Step 4: 100% Free · Zero Ads · Zero Tracking',
-    desc: 'Install DocCleaner directly from Chrome Web Store and experience distraction-free reading today!',
+    title: 'Step 4: Local-First Privacy · 4 Languages · Open Source',
+    desc: 'Install DocCleaner directly from Chrome Web Store for clean, focused document reading.',
     bodyHtml: `
       <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; gap: 24px;">
         <div style="background: #c6eb34; color: #091b42; font-size: 16px; font-weight: 900; padding: 8px 24px; border-radius: 9999px; border: 2px solid #091b42;">
-          CHROME EXTENSION MANIFEST V3
+          CHROME EXTENSION MANIFEST V3 · V2.1.0
         </div>
         <h2 style="font-size: 48px; font-weight: 900; color: #ffffff; letter-spacing: -1px;">DocCleaner — Better Studocu & Scribd Reader</h2>
         <p style="font-size: 20px; color: #f6f7ef; max-width: 800px; line-height: 1.5;">
-          Free forever · Works on studocu.com, studocu.vn, and scribd.com · 100% client-side privacy.
+          Open Source · Works on studocu.com, studocu.vn, and scribd.com · 100% client-side privacy.
         </p>
         <div style="display: flex; gap: 16px; margin-top: 10px;">
-          <span style="background: #193582; color: #c6eb34; border: 2px solid #c6eb34; padding: 12px 28px; border-radius: 12px; font-size: 18px; font-weight: 900;">Add to Chrome (Free)</span>
+          <span style="background: #193582; color: #c6eb34; border: 2px solid #c6eb34; padding: 12px 28px; border-radius: 12px; font-size: 18px; font-weight: 900;">Local-First Privacy</span>
           <span style="background: #ffffff; color: #091b42; border: 2px solid #091b42; padding: 12px 28px; border-radius: 12px; font-size: 18px; font-weight: 900;">github.com/khanhnkq/DocCleaner</span>
         </div>
       </div>
@@ -995,7 +999,7 @@ function generateSceneFullHtml(s) {
   </div>
   <div class="scene-footer">
     <span>Better Studocu & Scribd Reader</span>
-    <span>100% Free · Flat Graphic Poster Design</span>
+    <span>Manifest V3 · Local-First Extension</span>
   </div>
 </body>
 </html>`;

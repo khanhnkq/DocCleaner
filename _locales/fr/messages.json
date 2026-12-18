@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "DocCleaner - Meilleur Lecteur Studocu & Scribd (Gratuit)",
+    "message": "DocCleaner - Meilleur Lecteur Studocu & Scribd",
     "description": "Extension name in French (max 75 chars)"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Extension short description in French (max 132 chars)"
   },
   "actionTitle": {
-    "message": "DocCleaner - Meilleur Lecteur Studocu & Scribd (Gratuit)",
+    "message": "DocCleaner - Meilleur Lecteur Studocu & Scribd",
     "description": "Toolbar action button tooltip in French"
   }
 }

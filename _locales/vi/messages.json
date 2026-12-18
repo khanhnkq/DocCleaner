@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "DocCleaner - Đọc Studocu & Scribd Tốt Hơn (Miễn Phí)",
+    "message": "DocCleaner - Đọc Studocu & Scribd Tốt Hơn",
     "description": "Extension name in Vietnamese (max 75 chars)"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Extension short description in Vietnamese (max 132 chars)"
   },
   "actionTitle": {
-    "message": "DocCleaner - Đọc Studocu & Scribd Tốt Hơn (Miễn Phí)",
+    "message": "DocCleaner - Đọc Studocu & Scribd Tốt Hơn",
     "description": "Toolbar action button tooltip in Vietnamese"
   }
 }

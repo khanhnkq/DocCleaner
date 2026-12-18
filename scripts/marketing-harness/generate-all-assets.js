@@ -1,5 +1,5 @@
 /**
- * DocCleaner v2.0.0 - Marketing Asset Automated Generator
+ * DocCleaner v2.1.0 - Marketing Asset Automated Generator
  * Generates:
  * 1. 5 Chrome Web Store Screenshots (1280x800)
  * 2. Marquee Banner (1400x560) & Small Promo Tile (440x280)
@@ -36,8 +36,8 @@ const SCREENSHOT_CONFIGS = [
   {
     filename: 'screenshot1_1280x800.png',
     pill: '1-CLICK CLEAN VIEW',
-    headline: 'Xoá Mờ & Bỏ Giới Hạn Đọc',
-    subline: 'Gỡ bỏ toàn bộ thanh quảng cáo, paywall nâng cấp và lớp phủ làm mờ nội dung.',
+    headline: 'Chế Độ Đọc Tập Trung & Dọn Sạch Banner',
+    subline: 'Tự động ẩn banner nổi, hộp thoại gây nhiễu giúp ôn tập mượt mà và tập trung.',
     platform: 'studocu',
     badge: 'ST',
     badgeColor: '#c6eb34',
@@ -46,24 +46,24 @@ const SCREENSHOT_CONFIGS = [
       <div style="display: flex; gap: 16px; height: 100%;">
         <!-- Before side -->
         <div style="flex: 1; background: #ffffff; border: 1.5px solid #091b42; border-radius: 8px; padding: 20px; position: relative; overflow: hidden; display: flex; flex-direction: column;">
-          <div style="display: inline-block; background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 4px; border: 1px solid #091b42; margin-bottom: 12px; align-self: flex-start;">TRƯỚC KHI DỌN (BỊ MỜ)</div>
+          <div style="display: inline-block; background: #ef4444; color: #ffffff; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 4px; border: 1px solid #091b42; margin-bottom: 12px; align-self: flex-start;">TRƯỚC KHI DỌN (NHIỀU BANNER)</div>
           <h3 style="font-size: 16px; font-weight: 900; color: #091b42; margin-bottom: 8px;">1. ĐẶC TRƯNG CƠ BẢN CỦA KINH TẾ VI MÔ</h3>
           <p style="font-size: 13px; line-height: 1.6; color: #333; margin-bottom: 12px;">Kinh tế học vi mô nghiên cứu hành vi của các chủ thể kinh tế đơn lẻ như người tiêu dùng, doanh nghiệp và chính phủ trên từng thị trường cụ thể.</p>
           <div style="flex: 1; filter: blur(5px); opacity: 0.6; line-height: 1.8; font-size: 13px; color: #444;">
             <p>Hàm cầu thể hiện mối quan hệ nghịch biến giữa mức giá của hàng hóa và lượng cầu của hàng hóa đó trong điều kiện các yếu tố khác không đổi. Khi mức giá tăng lên thì lượng cầu giảm đi và ngược lại.</p>
             <p>Độ co giãn của cầu theo giá đo lường mức độ phản ứng của lượng cầu khi giá hàng hóa thay đổi một phần trăm. Nếu trị tuyệt đối của độ co giãn lớn hơn 1, cầu được gọi là co giãn nhiều.</p>
           </div>
-          <!-- Paywall Nag Box -->
+          <!-- Clutter Overlay Box -->
           <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #091b42; color: #ffffff; border: 2px solid #c6eb34; border-radius: 8px; padding: 16px 20px; text-align: center; width: 80%; box-sizing: border-box;">
-            <div style="font-size: 13px; font-weight: 900; color: #c6eb34; margin-bottom: 4px;">NỘI DUNG BỊ GIỚI HẠN</div>
-            <div style="font-size: 11px; opacity: 0.9; margin-bottom: 10px;">Nâng cấp tài khoản Premium để xem toàn bộ 25 trang tài liệu</div>
-            <div style="display: inline-block; background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 6px 14px; border-radius: 9999px;">Nâng Cấp Ngay</div>
+            <div style="font-size: 13px; font-weight: 900; color: #c6eb34; margin-bottom: 4px;">BANNER & HỘP THOẠI NỔI</div>
+            <div style="font-size: 11px; opacity: 0.9; margin-bottom: 10px;">Các khung nổi và quảng cáo che khuất nội dung trong lúc ôn tập</div>
+            <div style="display: inline-block; background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 6px 14px; border-radius: 9999px;">Tiếp Tục Đọc</div>
           </div>
         </div>
 
         <!-- After side -->
         <div style="flex: 1; background: #ffffff; border: 1.5px solid #091b42; border-radius: 8px; padding: 20px; position: relative; display: flex; flex-direction: column;">
-          <div style="display: inline-block; background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 4px; border: 1px solid #091b42; margin-bottom: 12px; align-self: flex-start;">SAU KHI DỌN (SẠCH 100%)</div>
+          <div style="display: inline-block; background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 4px; border: 1px solid #091b42; margin-bottom: 12px; align-self: flex-start;">SAU KHI DỌN (CHẾ ĐỘ ĐỌC SẠCH)</div>
           <h3 style="font-size: 16px; font-weight: 900; color: #091b42; margin-bottom: 8px;">1. ĐẶC TRƯNG CƠ BẢN CỦA KINH TẾ VI MÔ</h3>
           <p style="font-size: 13px; line-height: 1.6; color: #091b42; margin-bottom: 12px;">Kinh tế học vi mô nghiên cứu hành vi của các chủ thể kinh tế đơn lẻ như người tiêu dùng, doanh nghiệp và chính phủ trên từng thị trường cụ thể.</p>
           <div style="flex: 1; line-height: 1.8; font-size: 13px; color: #091b42;">
@@ -97,7 +97,7 @@ const SCREENSHOT_CONFIGS = [
             <span style="font-size: 11px; font-weight: 800; color: #5e6d8a;">TRANG 01 / 12</span>
           </div>
           <h2 style="font-size: 18px; font-weight: 900; color: #091b42; text-align: center; margin-bottom: 4px;">ĐỀ CƯƠNG ÔN TẬP KINH TẾ VI MÔ</h2>
-          <div style="font-size: 11px; text-align: center; color: #5e6d8a; margin-bottom: 16px;">Bản in chuẩn A4 định dạng bởi DocCleaner v2.0.0</div>
+          <div style="font-size: 11px; text-align: center; color: #5e6d8a; margin-bottom: 16px;">Bản in chuẩn A4 định dạng bởi DocCleaner v2.1.0</div>
           <div style="font-size: 12px; line-height: 1.7; color: #091b42; flex: 1;">
             <p style="margin-bottom: 8px;"><strong>Câu 1:</strong> Phân tích sự dịch chuyển của đường cung và đường cầu khi có sự thay đổi về công nghệ sản xuất và thu nhập người tiêu dùng.</p>
             <p style="margin-bottom: 8px;"><strong>Câu 2:</strong> Trình bày quy luật lợi tức giảm dần trong ngắn hạn và ý nghĩa thực tiễn đối với quyết định tối ưu hóa sản lượng của doanh nghiệp cạnh tranh hoàn hảo.</p>
@@ -147,13 +147,13 @@ const SCREENSHOT_CONFIGS = [
                 <div style="font-size: 10.5px; color: #5e6d8a;">studocu.com & studocu.vn</div>
               </div>
             </div>
-            <span style="background: #f6f7ef; border: 1px solid #091b42; color: #091b42; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 4px;">100% FREE</span>
+            <span style="background: #f6f7ef; border: 1px solid #091b42; color: #091b42; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 4px;">ĐỌC TẬP TRUNG</span>
           </div>
           <div style="flex: 1; background: #f6f7ef; border: 1px solid #5e6d8a; border-radius: 6px; padding: 14px; font-size: 12px; line-height: 1.6; color: #091b42;">
-            <div style="font-weight: 900; margin-bottom: 6px; color: #193582;">Tính Năng Độc Quyền Cho Studocu:</div>
+            <div style="font-weight: 900; margin-bottom: 6px; color: #193582;">Tính Năng Tối Ưu Cho Studocu:</div>
             <ul style="padding-left: 16px; margin: 0;">
-              <li>Xoá hoàn toàn banner mờ và hộp thoại nâng cấp</li>
-              <li>Tự động nạp trước 100% các trang tài liệu</li>
+              <li>Tự động ẩn banner nổi và hộp thoại gây nhiễu</li>
+              <li>Tự động nạp trước các trang tài liệu mượt mà</li>
               <li>Nút nổi màu vàng chanh (#c6eb34) tiện lợi</li>
             </ul>
           </div>
@@ -169,13 +169,13 @@ const SCREENSHOT_CONFIGS = [
                 <div style="font-size: 10.5px; color: #5e6d8a;">scribd.com/document</div>
               </div>
             </div>
-            <span style="background: #f6f7ef; border: 1px solid #091b42; color: #091b42; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 4px;">100% FREE</span>
+            <span style="background: #f6f7ef; border: 1px solid #091b42; color: #091b42; font-size: 10px; font-weight: 800; padding: 3px 6px; border-radius: 4px;">ĐỊNH DẠNG A4</span>
           </div>
           <div style="flex: 1; background: #f6f7ef; border: 1px solid #5e6d8a; border-radius: 6px; padding: 14px; font-size: 12px; line-height: 1.6; color: #091b42;">
-            <div style="font-weight: 900; margin-bottom: 6px; color: #193582;">Tính Năng Độc Quyền Cho Scribd:</div>
+            <div style="font-weight: 900; margin-bottom: 6px; color: #193582;">Tính Năng Tối Ưu Cho Scribd:</div>
             <ul style="padding-left: 16px; margin: 0;">
-              <li>Gỡ thanh dùng thử 30 ngày và quảng cáo dưới chân</li>
-              <li>Bộ trích xuất tài liệu độ nét cao chuẩn A4</li>
+              <li>Ẩn banner quảng cáo và chân trang gây nhiễu</li>
+              <li>Bộ định dạng tài liệu độ nét cao chuẩn A4</li>
               <li>Nút nổi màu xanh ngọc (#58c474) nhận diện nhanh</li>
             </ul>
           </div>
@@ -202,7 +202,7 @@ const SCREENSHOT_CONFIGS = [
             <div style="border: 1px solid #091b42; border-radius: 9999px; padding: 2px 6px; font-size: 10px; font-weight: 800; background: #ffffff;">
               <span style="background: #091b42; color: #c6eb34; padding: 1px 4px; border-radius: 3px;">VN</span> EN ES FR
             </div>
-            <span style="background: #c6eb34; border: 1px solid #091b42; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px;">v2.0.0</span>
+            <span style="background: #c6eb34; border: 1px solid #091b42; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px;">v2.1.0</span>
           </div>
 
           <!-- Segmented Tab -->
@@ -326,7 +326,7 @@ function generatePosterHtml(cfg) {
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <title>${cfg.headline} - DocCleaner v2.0.0</title>
+  <title>${cfg.headline} - DocCleaner v2.1.0</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -500,7 +500,7 @@ function generatePosterHtml(cfg) {
     </div>
     <div class="brand-mark">
       <span class="brand-name">DocCleaner</span>
-      <span class="brand-version">v2.0.0</span>
+      <span class="brand-version">v2.1.0</span>
     </div>
   </div>
 
@@ -525,11 +525,11 @@ function generatePosterHtml(cfg) {
   <div class="footer-bar">
     <div class="feature-tags">
       <span class="feature-tag">1 Cú Click Chuột</span>
-      <span class="feature-tag">Không Cần Đăng Nhập</span>
+      <span class="feature-tag">Chế Độ Đọc Tập Trung</span>
       <span class="feature-tag">Khổ Giấy A4 Chuẩn</span>
-      <span class="feature-tag">Lưu Cục Bộ 100%</span>
+      <span class="feature-tag">Xử Lý Cục Bộ</span>
     </div>
-    <div>Chrome Web Store Verified · Manifest V3</div>
+    <div>Manifest V3 · Xử Lý Cục Bộ</div>
   </div>
 </body>
 </html>`;
@@ -634,33 +634,33 @@ function generateMarqueeHtml() {
 </head>
 <body>
   <div class="left-hero">
-    <div class="badge-pill">BETTER STUDOCU & SCRIBD · 100% FREE</div>
-    <h1>DocCleaner — Đọc & In Tài Liệu Học Tập Không Giới Hạn</h1>
-    <p>Dọn sạch mọi banner quảng cáo vướng mắt, mở khóa giao diện đọc mượt mà và lưu bản in A4 sắc nét cho Studocu và Scribd.</p>
+    <div class="badge-pill">STUDOCU & SCRIBD · MANIFEST V3</div>
+    <h1>DocCleaner — Chế Độ Đọc Tập Trung & In Chuẩn A4</h1>
+    <p>Dọn sạch banner gây nhiễu, tối ưu giao diện đọc tập trung và định dạng in A4 sắc nét cho Studocu và Scribd.</p>
     <div class="cta-tags">
-      <span class="cta-tag">Gỡ Bỏ Paywall</span>
-      <span class="cta-tag">Chuẩn Khổ Giấy A4</span>
+      <span class="cta-tag">Chế Độ Đọc Tập Trung</span>
+      <span class="cta-tag">Định Dạng In A4</span>
       <span class="cta-tag">Kệ Học Tập Thông Minh</span>
       <span class="cta-tag">4 Ngôn Ngữ</span>
     </div>
   </div>
   <div class="right-preview">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #091b42; padding-bottom: 10px;">
-      <span style="font-size: 16px; font-weight: 900; color: #091b42;">DocCleaner v2.0.0</span>
-      <span style="background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px; border: 1px solid #091b42;">PRO READY</span>
+      <span style="font-size: 16px; font-weight: 900; color: #091b42;">DocCleaner v2.1.0</span>
+      <span style="background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px; border: 1px solid #091b42;">XỬ LÝ CỤC BỘ</span>
     </div>
     <div style="background: #ffffff; border: 1.5px solid #091b42; border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 10px;">
       <span style="width: 32px; height: 32px; background: #c6eb34; border: 1.5px solid #091b42; border-radius: 6px; font-size: 13px; font-weight: 900; color: #091b42; display: flex; align-items: center; justify-content: center;">ST</span>
       <div>
         <div style="font-size: 12px; font-weight: 900; color: #091b42;">Studocu Lecture Notes</div>
-        <div style="font-size: 10px; color: #5e6d8a;">Đã unblur 100% trang · Sẵn sàng in A4</div>
+        <div style="font-size: 10px; color: #5e6d8a;">Bố cục đọc sạch A4 · Sẵn sàng in ấn</div>
       </div>
     </div>
     <div style="background: #ffffff; border: 1.5px solid #091b42; border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 10px;">
       <span style="width: 32px; height: 32px; background: #58c474; border: 1.5px solid #091b42; border-radius: 6px; font-size: 13px; font-weight: 900; color: #091b42; display: flex; align-items: center; justify-content: center;">SC</span>
       <div>
         <div style="font-size: 12px; font-weight: 900; color: #091b42;">Scribd Study Guides</div>
-        <div style="font-size: 10px; color: #5e6d8a;">Đã dọn sạch thanh dùng thử & banner</div>
+        <div style="font-size: 10px; color: #5e6d8a;">Đã dọn sạch banner & chân trang gây nhiễu</div>
       </div>
     </div>
   </div>
@@ -724,14 +724,14 @@ function generatePromoSmallHtml() {
   </style>
 </head>
 <body>
-  <div class="top-badge">100% FREE · V2.0.0</div>
+  <div class="top-badge">MANIFEST V3 · V2.1.0</div>
   <div>
     <h1>DocCleaner — Đọc Studocu & Scribd Tốt Hơn</h1>
-    <p>Xoá mờ, loại bỏ paywall, định dạng in A4 chuẩn không dính trang trắng.</p>
+    <p>Dọn sạch banner gây nhiễu, chế độ đọc tập trung và định dạng in A4 chuẩn.</p>
   </div>
   <div class="footer">
     <span>STUDOCU & SCRIBD</span>
-    <span>MANIFEST V3 VERIFIED</span>
+    <span>MANIFEST V3 · LOCAL-FIRST</span>
   </div>
 </body>
 </html>`;
@@ -777,8 +777,8 @@ fs.mkdirSync(FRAMES_DIR, { recursive: true });
 const SCENE_TEMPLATES = [
   {
     name: 'scene1_blurred.html',
-    title: 'Bước 1: Trang Tài Liệu Bị Mờ & Khóa Paywall',
-    desc: 'Học sinh gặp trang tài liệu Studocu với các trang nội dung bị làm mờ và banner nâng cấp cản trở.',
+    title: 'Bước 1: Trang Tài Liệu Nhiều Banner Gây Nhiễu',
+    desc: 'Học sinh thường gặp các banner nổi và hộp thoại che khuất nội dung trên Studocu & Scribd.',
     bodyHtml: `
       <div style="display: flex; gap: 30px; height: 100%; align-items: center; justify-content: center;">
         <div style="width: 800px; height: 600px; background: #ffffff; border: 2px solid #091b42; border-radius: 8px; padding: 40px; position: relative;">
@@ -788,9 +788,9 @@ const SCENE_TEMPLATES = [
             Hàm số cầu thị trường biểu diễn số lượng hàng hóa mà người mua sẵn sàng mua tại mỗi mức giá. Khi giá tăng thì lượng cầu giảm theo quy luật nghịch biến. Độ co giãn của cầu quyết định doanh thu tối đa của doanh nghiệp.
           </div>
           <div style="position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); background: #091b42; color: #ffffff; border: 3px solid #c6eb34; border-radius: 12px; padding: 30px 40px; text-align: center; width: 500px;">
-            <div style="font-size: 20px; font-weight: 900; color: #c6eb34; margin-bottom: 8px;">TÀI LIỆU BỊ GIỚI HẠN</div>
-            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 16px;">Vui lòng nâng cấp gói Premium để tiếp tục xem 24 trang còn lại</div>
-            <div style="background: #c6eb34; color: #091b42; font-size: 14px; font-weight: 900; padding: 10px 24px; border-radius: 9999px; display: inline-block;">Nâng Cấp Ngay</div>
+            <div style="font-size: 20px; font-weight: 900; color: #c6eb34; margin-bottom: 8px;">BANNER & HỘP THOẠI NỔI</div>
+            <div style="font-size: 14px; opacity: 0.9; margin-bottom: 16px;">Các khung nổi và quảng cáo che khuất nội dung trong lúc ôn tập</div>
+            <div style="background: #c6eb34; color: #091b42; font-size: 14px; font-weight: 900; padding: 10px 24px; border-radius: 9999px; display: inline-block;">Tiếp Tục Đọc</div>
           </div>
           <!-- FAB on page -->
           <div style="position: absolute; bottom: 30px; right: 30px; width: 64px; height: 64px; background: #c6eb34; border: 2.5px solid #091b42; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
@@ -803,13 +803,13 @@ const SCENE_TEMPLATES = [
   {
     name: 'scene2_unblurred.html',
     title: 'Bước 2: Click Nút Nổi DocCleaner (1 Cú Click)',
-    desc: 'Lớp mờ và toàn bộ banner biến mất tức thì, tài liệu chuyển sang chế độ đọc sạch A4 sắc nét.',
+    desc: 'Toàn bộ banner gây nhiễu được ẩn tức thì, tài liệu chuyển sang chế độ đọc sạch A4 sắc nét.',
     bodyHtml: `
       <div style="display: flex; gap: 30px; height: 100%; align-items: center; justify-content: center;">
         <div style="width: 800px; height: 600px; background: #ffffff; border: 2px solid #091b42; border-radius: 8px; padding: 40px; position: relative;">
           <div style="font-size: 24px; font-weight: 900; color: #091b42; margin-bottom: 20px;">KINH TẾ VI MÔ - ĐỀ CƯƠNG ÔN TẬP 2025</div>
           <div style="background: #f6f7ef; border-left: 4px solid #c6eb34; padding: 12px 18px; margin-bottom: 20px; font-size: 14px; font-weight: 800; color: #091b42;">
-            Trạng thái: Đã dọn sạch 100% · Bố cục trang in chuẩn A4 sẵn sàng
+            Trạng thái: Chế độ đọc sạch · Bố cục trang in chuẩn A4 sẵn sàng
           </div>
           <div style="font-size: 16px; line-height: 1.8; color: #091b42;">
             <p style="margin-bottom: 12px;"><strong>Quy luật cầu:</strong> Hàm số cầu thị trường biểu diễn số lượng hàng hóa mà người mua sẵn sàng mua tại mỗi mức giá. Khi giá tăng thì lượng cầu giảm theo quy luật nghịch biến.</p>
@@ -832,7 +832,7 @@ const SCENE_TEMPLATES = [
         <div style="width: 420px; background: #193582; border: 2.5px solid #091b42; border-radius: 20px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;">
           <div style="background: #f6f7ef; border: 2px solid #091b42; border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;">
             <span style="font-size: 18px; font-weight: 900; color: #091b42;">DocCleaner</span>
-            <span style="background: #c6eb34; color: #091b42; font-size: 12px; font-weight: 900; padding: 3px 8px; border-radius: 6px; border: 1px solid #091b42;">v2.0.0 PRO</span>
+            <span style="background: #c6eb34; color: #091b42; font-size: 12px; font-weight: 900; padding: 3px 8px; border-radius: 6px; border: 1px solid #091b42;">v2.1.0</span>
           </div>
           <div style="background: #ffffff; border: 1.5px solid #091b42; border-radius: 10px; padding: 12px; display: flex; align-items: center; gap: 12px;">
             <span style="width: 38px; height: 38px; background: #c6eb34; border: 2px solid #091b42; border-radius: 6px; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center;">ST</span>
@@ -857,19 +857,19 @@ const SCENE_TEMPLATES = [
   {
     name: 'scene4_outro.html',
     title: 'Học Tập Hiệu Quả Hơn Với DocCleaner',
-    desc: 'Hoàn toàn miễn phí, an toàn, bảo vệ sự tập trung của bạn trong từng buổi học.',
+    desc: 'Mã nguồn mở, xử lý cục bộ trên trình duyệt, bảo vệ sự tập trung của bạn trong từng buổi học.',
     bodyHtml: `
       <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center;">
         <div style="background: #c6eb34; color: #091b42; font-size: 18px; font-weight: 900; padding: 8px 24px; border-radius: 9999px; border: 2.5px solid #091b42; margin-bottom: 24px;">
-          CHROME EXTENSION V2.0.0
+          CHROME EXTENSION MANIFEST V3 · V2.1.0
         </div>
         <h1 style="font-size: 64px; font-weight: 900; color: #ffffff; letter-spacing: -2px; margin-bottom: 16px;">DocCleaner</h1>
         <p style="font-size: 24px; color: #f6f7ef; opacity: 0.95; max-width: 800px; line-height: 1.5; margin-bottom: 36px;">
-          Đọc Studocu & Scribd Tốt Hơn · 1-Click Clean View & A4 Print
+          Đọc Studocu & Scribd Tốt Hơn · Chế Độ Đọc Tập Trung & Định Dạng In A4
         </p>
         <div style="display: flex; gap: 20px;">
-          <div style="background: #193582; border: 2px solid #c6eb34; color: #ffffff; font-size: 18px; font-weight: 900; padding: 12px 30px; border-radius: 8px;">100% MIỄN PHÍ</div>
-          <div style="background: #ffffff; border: 2px solid #091b42; color: #091b42; font-size: 18px; font-weight: 900; padding: 12px 30px; border-radius: 8px;">CÀI ĐẶT TRÊN CHROME WEB STORE</div>
+          <div style="background: #193582; border: 2px solid #c6eb34; color: #ffffff; font-size: 18px; font-weight: 900; padding: 12px 30px; border-radius: 8px;">XỬ LÝ CỤC BỘ</div>
+          <div style="background: #ffffff; border: 2px solid #091b42; color: #091b42; font-size: 18px; font-weight: 900; padding: 12px 30px; border-radius: 8px;">4 NGÔN NGỮ · MÃ NGUỒN MỞ</div>
         </div>
       </div>
     `
@@ -944,7 +944,7 @@ function generateSceneFullHtml(s) {
   </div>
   <div class="scene-footer">
     <span>Better Studocu & Scribd Reader</span>
-    <span>100% Free · Flat Graphic Poster Design</span>
+    <span>Manifest V3 · Xử Lý Cục Bộ</span>
   </div>
 </body>
 </html>`;
@@ -1026,7 +1026,7 @@ const GALLERY_HTML = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DocCleaner v2.0.0 - Marketing Asset Showcase Gallery</title>
+  <title>DocCleaner v2.1.0 - Marketing Asset Showcase Gallery</title>
   <style>
     :root {
       --navy: #091b42;
@@ -1157,7 +1157,7 @@ const GALLERY_HTML = `<!doctype html>
 <body>
   <header>
     <div>
-      <h1>DocCleaner v2.0.0 - Marketing Asset Showcase</h1>
+      <h1>DocCleaner v2.1.0 - Marketing Asset Showcase</h1>
       <p style="font-size: 14px; color: var(--cream); opacity: 0.9; margin-top: 4px;">Tự động hóa sản xuất hình ảnh & video chất lượng cao cho Chrome Web Store</p>
     </div>
     <span class="badge-tag">CHROME WEB STORE ASSETS</span>
@@ -1197,7 +1197,7 @@ const GALLERY_HTML = `<!doctype html>
   <h2 class="section-title">5 Screenshots Chuẩn Chrome Web Store (1280×800)</h2>
   <div class="gallery-grid">
     <div class="asset-card">
-      <h3>Screen 1: Xoá Mờ & Bỏ Giới Hạn Đọc</h3>
+      <h3>Screen 1: Chế Độ Đọc Tập Trung & Dọn Sạch Banner</h3>
       <img src="../../store-assets/screenshot1_1280x800.png" alt="Screenshot 1">
       <p style="font-size: 11px; color: #5e6d8a;">store-assets/screenshot1_1280x800.png</p>
     </div>
@@ -1239,7 +1239,7 @@ const GALLERY_HTML = `<!doctype html>
   </div>
 
   <!-- Search Preview at 50% scale -->
-  <h2 class="section-title">Mô Phỏng Hiển Thị Tìm Kiếm Store (50% Scale Preview)</h2>
+  <h2 class="section-title">Mô Phỏng Hiển Thị Tìm Kiếm Store (50% Scale Preview - Tiếng Việt)</h2>
   <div class="search-preview-box">
     <div class="scale-50-wrapper">
       <img src="../../store-assets/screenshot1_1280x800.png" alt="Scale Preview 1">
@@ -1247,6 +1247,80 @@ const GALLERY_HTML = `<!doctype html>
       <img src="../../store-assets/screenshot3_1280x800.png" alt="Scale Preview 3">
       <img src="../../store-assets/screenshot4_1280x800.png" alt="Scale Preview 4">
       <img src="../../store-assets/screenshot5_1280x800.png" alt="Scale Preview 5">
+    </div>
+  </div>
+
+  <!-- English Asset Showcase Section -->
+  <h2 class="section-title" style="margin-top: 60px; color: var(--navy); border-color: var(--lime);">
+    <span>English Marketing Assets (Bản Tiếng Anh Chuẩn Quốc Tế)</span>
+    <span class="badge-tag">ENGLISH STORE ASSETS</span>
+  </h2>
+
+  <h2 class="section-title">English Video Demo & Animated GIF (Motion Graphic)</h2>
+  <div class="gallery-grid" style="grid-template-columns: 1fr 1fr;">
+    <div class="asset-card">
+      <h3>English 1080p MP4 Demo Video (16.0s, 30fps)</h3>
+      <video controls src="../../assets/demo/en/doccleaner_demo_1080p.mp4"></video>
+      <p style="font-size: 11px; color: #5e6d8a;">assets/demo/en/doccleaner_demo_1080p.mp4</p>
+    </div>
+    <div class="asset-card">
+      <h3>English Animated GIF for Website/Store (&lt; 8MB, 800px)</h3>
+      <img src="../../assets/demo/en/doccleaner_demo.gif" alt="English Demo GIF">
+      <p style="font-size: 11px; color: #5e6d8a;">assets/demo/en/doccleaner_demo.gif</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">5 English Screenshots for Chrome Web Store (1280×800)</h2>
+  <div class="gallery-grid">
+    <div class="asset-card">
+      <h3>Screen 1: Clean Reading Mode & Clutter Removal</h3>
+      <img src="../../store-assets/en/screenshot1_1280x800.png" alt="EN Screenshot 1">
+      <p style="font-size: 11px; color: #5e6d8a;">store-assets/en/screenshot1_1280x800.png</p>
+    </div>
+    <div class="asset-card">
+      <h3>Screen 2: Standardized A4 Print Layout</h3>
+      <img src="../../store-assets/en/screenshot2_1280x800.png" alt="EN Screenshot 2">
+      <p style="font-size: 11px; color: #5e6d8a;">store-assets/en/screenshot2_1280x800.png</p>
+    </div>
+    <div class="asset-card">
+      <h3>Screen 3: Full Support for Studocu & Scribd</h3>
+      <img src="../../store-assets/en/screenshot3_1280x800.png" alt="EN Screenshot 3">
+      <p style="font-size: 11px; color: #5e6d8a;">store-assets/en/screenshot3_1280x800.png</p>
+    </div>
+    <div class="asset-card">
+      <h3>Screen 4: Auto Study Shelf & Star Favorites</h3>
+      <img src="../../store-assets/en/screenshot4_1280x800.png" alt="EN Screenshot 4">
+      <p style="font-size: 11px; color: #5e6d8a;">store-assets/en/screenshot4_1280x800.png</p>
+    </div>
+    <div class="asset-card">
+      <h3>Screen 5: Multilingual & Campus Lab PC Privacy</h3>
+      <img src="../../store-assets/en/screenshot5_1280x800.png" alt="EN Screenshot 5">
+      <p style="font-size: 11px; color: #5e6d8a;">store-assets/en/screenshot5_1280x800.png</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">English Promotional Banners</h2>
+  <div class="gallery-grid" style="grid-template-columns: 2fr 1fr;">
+    <div class="asset-card">
+      <h3>English Marquee Banner (1400×560)</h3>
+      <img src="../../store-assets/en/marquee_1400x560.png" alt="EN Marquee Banner">
+      <p style="font-size: 11px; color: #5e6d8a;">store-assets/en/marquee_1400x560.png</p>
+    </div>
+    <div class="asset-card">
+      <h3>English Small Promo Tile (440×280)</h3>
+      <img src="../../store-assets/en/promo_small_440x280.png" alt="EN Small Promo Tile">
+      <p style="font-size: 11px; color: #5e6d8a;">store-assets/en/promo_small_440x280.png</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">Chrome Web Store Search Preview (50% Scale - English)</h2>
+  <div class="search-preview-box">
+    <div class="scale-50-wrapper">
+      <img src="../../store-assets/en/screenshot1_1280x800.png" alt="EN Scale Preview 1">
+      <img src="../../store-assets/en/screenshot2_1280x800.png" alt="EN Scale Preview 2">
+      <img src="../../store-assets/en/screenshot3_1280x800.png" alt="EN Scale Preview 3">
+      <img src="../../store-assets/en/screenshot4_1280x800.png" alt="EN Scale Preview 4">
+      <img src="../../store-assets/en/screenshot5_1280x800.png" alt="EN Scale Preview 5">
     </div>
   </div>
 </body>

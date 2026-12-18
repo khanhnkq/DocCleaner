@@ -53,6 +53,14 @@ const SUITES = [
     milestone: 'M7'
   },
   {
+    name: 'CWS Red Nickel Policy Compliance',
+    file: 'unit/test-cws-policy-compliance.js',
+    type: 'unit',
+    tier: 'Tier 1 & 2',
+    scenarios: ['Red Nickel Locales', 'Clean Store Media', 'Package Integrity'],
+    milestone: 'M8'
+  },
+  {
     name: 'Study Shelf E2E Flow',
     file: 'e2e/test-study-shelf-flow.js',
     type: 'e2e',

@@ -1,6 +1,6 @@
 {
   "extName": {
-    "message": "DocCleaner - Better Studocu & Scribd Reader (Free)",
+    "message": "DocCleaner - Better Studocu & Scribd Reader",
     "description": "Extension name in Chrome Web Store and browser (max 75 chars)"
   },
   "extDescription": {
@@ -8,7 +8,7 @@
     "description": "Extension short description (max 132 chars)"
   },
   "actionTitle": {
-    "message": "DocCleaner - Better Studocu & Scribd Reader (Free)",
+    "message": "DocCleaner - Better Studocu & Scribd Reader",
     "description": "Toolbar action button tooltip"
   }
 }

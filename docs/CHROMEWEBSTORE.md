@@ -10,12 +10,12 @@
 ## 1. Store Listing Metadata
 
 ### Extension Name [REQUIRED — Max 75 characters · Auto-loaded from `_locales/*/messages.json`]
-* **English (`en`):** `DocCleaner - Better Studocu & Scribd Reader (Free)`
-* **Tiếng Việt (`vi`):** `DocCleaner - Đọc Studocu & Scribd Tốt Hơn (Miễn Phí)`
-* **Español (`es` & `es_419`):** `DocCleaner - Mejor Lector de Studocu y Scribd (Gratis)`
-* **Français (`fr`):** `DocCleaner - Meilleur Lecteur Studocu & Scribd (Gratuit)`
+* **English (`en`):** `DocCleaner - Better Studocu & Scribd Reader`
+* **Tiếng Việt (`vi`):** `DocCleaner - Đọc Studocu & Scribd Tốt Hơn`
+* **Español (`es` & `es_419`):** `DocCleaner - Mejor Lector de Studocu y Scribd`
+* **Français (`fr`):** `DocCleaner - Meilleur Lecteur Studocu & Scribd`
 
-*(Third-party brand names used descriptively: "Better [Platform]" pattern approved by Chrome Web Store policies).*
+*(Third-party brand names used descriptively: "Better [Platform]" pattern approved by Chrome Web Store policies. No promotional pricing or status keywords per Chrome Web Store Red Nickel policy.)*
 
 ---
 
@@ -41,7 +41,7 @@
 
 #### English (`en`)
 ```text
-DocCleaner is a free and open-source reading companion designed to give students a cleaner, distraction-free experience when reading lecture notes, textbooks, and study materials on Studocu and Scribd.
+DocCleaner is an open-source reading companion designed to give students a cleaner, distraction-free experience when reading lecture notes, textbooks, and study materials on Studocu and Scribd.
 
 Why students use DocCleaner
 Promotional banners, floating overlays, and cookie popups can disrupt your focus while reviewing course materials. DocCleaner tidies up the page layout automatically so you can concentrate on studying.
@@ -89,7 +89,7 @@ Support & Links
 
 #### Tiếng Việt (`vi`)
 ```text
-DocCleaner là tiện ích đọc tài liệu miễn phí và mã nguồn mở giúp sinh viên có trải nghiệm học tập gọn gàng, tập trung hơn khi xem giáo trình, đề cương và bài giảng trên Studocu và Scribd.
+DocCleaner là tiện ích đọc tài liệu mã nguồn mở giúp sinh viên có trải nghiệm học tập gọn gàng, tập trung hơn khi xem giáo trình, đề cương và bài giảng trên Studocu và Scribd.
 
 Vì sao sinh viên chọn DocCleaner
 Các banner quảng cáo, khung nổi và hộp thoại bật lên thường làm gián đoạn quá trình ôn tập. DocCleaner tự động dọn gọn bố cục trang để bạn tập trung hoàn toàn vào nội dung bài học.
@@ -137,7 +137,7 @@ Hỗ trợ & Liên kết
 
 #### Español (`es`)
 ```text
-DocCleaner es un lector gratuito y de código abierto diseñado para ofrecer a los estudiantes una lectura más limpia y sin distracciones al consultar apuntes, libros y guías en Studocu y Scribd.
+DocCleaner es un lector de código abierto diseñado para ofrecer a los estudiantes una lectura más limpia y sin distracciones al consultar apuntes, libros y guías en Studocu y Scribd.
 
 Por qué usar DocCleaner
 Los banners promocionales, ventanas emergentes y avisos flotantes interrumpen el estudio. DocCleaner ordena automáticamente el diseño de la página para que puedas concentrarte en aprender.
@@ -182,7 +182,7 @@ Soporte y enlaces
 
 #### Español — Latinoamérica (`es_419`)
 ```text
-DocCleaner es una extensión gratuita y de código abierto creada para ayudar a los estudiantes a leer apuntes, guías y documentos con mayor comodidad en Studocu y Scribd.
+DocCleaner es una extensión de código abierto creada para ayudar a los estudiantes a leer apuntes, guías y documentos con mayor comodidad en Studocu y Scribd.
 
 Estudia sin interrupciones
 Los avisos flotantes, banners promocionales y superposiciones distraen durante la preparación de exámenes. DocCleaner limpia la interfaz del documento al instante para mejorar tu concentración.
@@ -227,7 +227,7 @@ Soporte y enlaces
 
 #### Français (`fr`)
 ```text
-DocCleaner est un lecteur gratuit et open source conçu pour offrir aux étudiants une lecture plus claire et sans distraction lors de la consultation de cours et de documents sur Studocu et Scribd.
+DocCleaner est un lecteur open source conçu pour offrir aux étudiants une lecture plus claire et sans distraction lors de la consultation de cours et de documents sur Studocu et Scribd.
 
 Pourquoi utiliser DocCleaner
 Les bannières promotionnelles et fenêtres superposées perturbent la concentration pendant les révisions. DocCleaner épure automatiquement la mise en page afin de vous laisser vous concentrer sur l'essentiel.
@@ -275,7 +275,7 @@ Support et liens
 `Productivity`
 
 ### Single Purpose Statement [REQUIRED for Developer Dashboard Review]
-`"Provides a free, distraction-free reading mode, local study history shelf, and clean A4 print layout for study documents on Studocu and Scribd."`
+`"Provides a distraction-free reading mode, local study history shelf, and clean A4 print layout for study documents on Studocu and Scribd."`
 
 ---
 
@@ -355,11 +355,19 @@ DocCleaner uses declarativeNetRequestWithHostAccess solely on the extension's ex
 
 ## 4. Graphics & Visual Assets Checklist
 
+> **Chrome Web Store Red Nickel Compliance Upload Note:**
+> - **Replace ALL previously uploaded screenshots and promo tiles** in the Chrome Web Store Developer Dashboard before resubmitting.
+> - **Upload ONLY the clean v2.1.0 PNG files** from `store-assets/en/` (for `en`, `es`, `es_419`, `fr`) and `store-assets/vi/` (for `vi`):
+>   - `screenshot1_1280x800.png` through `screenshot5_1280x800.png`
+>   - `promo_small_440x280.png`
+>   - `marquee_1400x560.png`
+> - All generated assets contain zero promotional/status badges (`100% Free`, `Verified`, `PRO`, etc.) and have been verified by `tests/unit/test-cws-policy-compliance.js` and `tests/e2e-marketing/run-all-tests.js`.
+
 ### English Store Assets (Primary International Listing)
 | Asset | Dimensions | Format | Status | Location |
 |:---|:---|:---|:---|:---|
 | **Store Icon** [REQUIRED] | 128×128 px | PNG | ✅ Ready | `icons/icon128.png` |
-| **Screenshot 1** [REQUIRED] | 1280×800 px | PNG | ✅ Ready | `store-assets/en/screenshot1_1280x800.png` (Unblur Content & Remove Paywalls) |
+| **Screenshot 1** [REQUIRED] | 1280×800 px | PNG | ✅ Ready | `store-assets/en/screenshot1_1280x800.png` (Clean Reading Mode & Clutter Removal) |
 | **Screenshot 2** [RECOMMENDED] | 1280×800 px | PNG | ✅ Ready | `store-assets/en/screenshot2_1280x800.png` (Standardized A4 Print Layout) |
 | **Screenshot 3** [RECOMMENDED] | 1280×800 px | PNG | ✅ Ready | `store-assets/en/screenshot3_1280x800.png` (Full Support for Studocu & Scribd) |
 | **Screenshot 4** [RECOMMENDED] | 1280×800 px | PNG | ✅ Ready | `store-assets/en/screenshot4_1280x800.png` (Auto Study Shelf & Star Favorites) |
