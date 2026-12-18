@@ -37,6 +37,14 @@ const SUITES = [
     milestone: 'M3'
   },
   {
+    name: 'DNR Cookie Shield & Studocu Fixes',
+    file: 'unit/test-cookie-shield-and-studocu-fixes.js',
+    type: 'unit',
+    tier: 'Tier 1 & 2',
+    scenarios: ['Option A DNR Shield', 'SPA __NEXT_DATA__', 'Scanned PDF & Blur Fallback'],
+    milestone: 'M6'
+  },
+  {
     name: 'Study Shelf E2E Flow',
     file: 'e2e/test-study-shelf-flow.js',
     type: 'e2e',

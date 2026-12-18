@@ -648,6 +648,25 @@
     toggle.addEventListener('click', handler);
   }
 
+  function setupCookieShieldToggle() {
+    const toggle = document.getElementById('cookieShieldToggle');
+    if (!toggle || toggle._dc_bound) return;
+    toggle._dc_bound = true;
+
+    toggle.addEventListener('change', async () => {
+      const enabled = Boolean(toggle.checked);
+      try {
+        if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+          await chrome.storage.local.set({ dc_cookie_shield: enabled });
+        }
+      } catch (err) {}
+      updateStatus(
+        getT(currentLang, enabled ? 'cookieShieldOnStatus' : 'cookieShieldOffStatus'),
+        false
+      );
+    });
+  }
+
   function setupCleanAndBurn() {
     const burnBtn = document.getElementById('btn-clean-burn');
     if (!burnBtn || burnBtn._dc_bound) return;
@@ -815,7 +834,7 @@
   async function loadInitialState() {
     try {
       if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-        const stored = await chrome.storage.local.get(['lang', 'dc_lab_mode']);
+        const stored = await chrome.storage.local.get(['lang', 'dc_lab_mode', 'dc_cookie_shield']);
         if (stored.lang) {
           currentLang = normalizeDocLang(stored.lang);
         }
@@ -826,6 +845,10 @@
         }
         if (badge) {
           badge.style.display = stored.dc_lab_mode ? 'inline-block' : 'none';
+        }
+        const shieldToggle = document.getElementById('cookieShieldToggle');
+        if (shieldToggle) {
+          shieldToggle.checked = stored.dc_cookie_shield !== false;
         }
       }
     } catch (e) {}
@@ -840,6 +863,7 @@
     setupSegmentedTabs();
     setupShelfFilters();
     setupLabMode();
+    setupCookieShieldToggle();
     setupCleanAndBurn();
     setupActionButtons();
     loadInitialState();

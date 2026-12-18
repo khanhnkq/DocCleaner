@@ -20,7 +20,10 @@ function createMockChrome(initialState = {}) {
   const windowRemovedListeners = [];
   const historyStateUpdatedListeners = [];
   const beforeNavigateListeners = [];
+  const completedListeners = [];
   const installedListeners = [];
+  const startupListeners = [];
+  let dynamicRules = [...(initialState.dynamicRules || [])];
   let uninstallUrl = '';
 
   const cookiesList = [...(initialState.cookies || [
@@ -134,7 +137,11 @@ function createMockChrome(initialState = {}) {
       getUninstallURL: () => uninstallUrl,
       onInstalled: {
         addListener: (fn) => installedListeners.push(fn),
-        dispatch: (details) => installedListeners.forEach((fn) => fn(details))
+        dispatch: (details) => Promise.all(installedListeners.map((fn) => fn(details)))
+      },
+      onStartup: {
+        addListener: (fn) => startupListeners.push(fn),
+        dispatch: () => Promise.all(startupListeners.map((fn) => fn()))
       },
       onMessage: {
         addListener: (fn) => messageListeners.push(fn),
@@ -219,12 +226,30 @@ function createMockChrome(initialState = {}) {
     webNavigation: {
       onBeforeNavigate: {
         addListener: (fn) => beforeNavigateListeners.push(fn),
-        dispatch: (details) => beforeNavigateListeners.forEach((fn) => fn(details))
+        dispatch: (details) => Promise.all(beforeNavigateListeners.map((fn) => fn(details)))
+      },
+      onCompleted: {
+        addListener: (fn) => completedListeners.push(fn),
+        dispatch: (details) => Promise.all(completedListeners.map((fn) => fn(details)))
       },
       onHistoryStateUpdated: {
         addListener: (fn) => historyStateUpdatedListeners.push(fn),
-        dispatch: (details) => historyStateUpdatedListeners.forEach((fn) => fn(details))
+        dispatch: (details) => Promise.all(historyStateUpdatedListeners.map((fn) => fn(details)))
       }
+    },
+    declarativeNetRequest: {
+      updateDynamicRules: async ({ removeRuleIds = [], addRules = [] } = {}) => {
+        if (Array.isArray(removeRuleIds) && removeRuleIds.length > 0) {
+          dynamicRules = dynamicRules.filter((r) => !removeRuleIds.includes(r.id));
+        }
+        if (Array.isArray(addRules) && addRules.length > 0) {
+          for (const rule of addRules) {
+            dynamicRules = dynamicRules.filter((r) => r.id !== rule.id);
+            dynamicRules.push(structuredClone(rule));
+          }
+        }
+      },
+      getDynamicRules: async () => structuredClone(dynamicRules)
     },
     scripting: {
       executeScript: async ({ target, func, args }) => {
@@ -387,28 +412,82 @@ class MockElement {
   }
 
   matches(selector) {
-    const trimmed = selector.trim();
-    if (trimmed.startsWith('#')) {
-      return this.id === trimmed.substring(1);
+    const selectors = selector.split(',').map((s) => s.trim()).filter(Boolean);
+    if (selectors.length > 1) {
+      return selectors.some((s) => this.matches(s));
     }
-    if (trimmed.startsWith('.')) {
-      return this.classList.contains(trimmed.substring(1));
+    const trimmed = selectors[0] || '';
+    if (!trimmed) return false;
+
+    // Descendant selector e.g. '[class*="blurred"] img'
+    if (/\s+/.test(trimmed)) {
+      const parts = trimmed.split(/\s+/);
+      const last = parts.pop();
+      if (!this.matches(last)) return false;
+      let ancestor = this.parentElement;
+      for (let i = parts.length - 1; i >= 0; i--) {
+        while (ancestor && !ancestor.matches(parts[i])) {
+          ancestor = ancestor.parentElement;
+        }
+        if (!ancestor) return false;
+        ancestor = ancestor.parentElement;
+      }
+      return true;
     }
-    // Attribute selector e.g. [data-lang="vi"], [data-page-index], h1[data-qa="document-title"]
-    const attrMatch = trimmed.match(/^([a-zA-Z0-9_-]*)\[([a-zA-Z0-9_:-]+)(?:([*^$]?=)(["']?)([^"']*)\4)?\]$/);
-    if (attrMatch) {
-      const [, tag, attr, op, , val] = attrMatch;
-      if (tag && this.tagName.toLowerCase() !== tag.toLowerCase()) return false;
-      if (!this.hasAttribute(attr)) return false;
-      if (val === undefined) return true;
-      const attrVal = this.getAttribute(attr);
-      if (!op || op === '=') return attrVal === val;
-      if (op === '*=') return attrVal.includes(val);
-      if (op === '^=') return attrVal.startsWith(val);
-      if (op === '$=') return attrVal.endsWith(val);
+
+    // Compound selector e.g. .pf[data-page-no], img.bi, h1[data-qa="document-title"]
+    let rest = trimmed;
+
+    // Leading tag name
+    const tagMatch = rest.match(/^([a-zA-Z][a-zA-Z0-9_-]*)/);
+    if (tagMatch) {
+      if (this.tagName.toLowerCase() !== tagMatch[1].toLowerCase()) return false;
+      rest = rest.slice(tagMatch[0].length);
     }
-    // Tag selector
-    return this.tagName.toLowerCase() === trimmed.toLowerCase();
+
+    // Parse remaining #id, .class, [attr...] tokens
+    while (rest.length > 0) {
+      if (rest.startsWith('#')) {
+        const m = rest.match(/^#([a-zA-Z0-9_-]+)/);
+        if (!m || this.id !== m[1]) return false;
+        rest = rest.slice(m[0].length);
+      } else if (rest.startsWith('.')) {
+        const m = rest.match(/^\.([a-zA-Z0-9_-]+)/);
+        if (!m || !this.classList.contains(m[1])) return false;
+        rest = rest.slice(m[0].length);
+      } else if (rest.startsWith('[')) {
+        const m = rest.match(/^\[([a-zA-Z0-9_:-]+)(?:([*^$]?=)(["']?)([^"'\]]*)\3)?\]/);
+        if (!m) return false;
+        const [, attr, op, , val] = m;
+        if (!this.hasAttribute(attr)) return false;
+        if (val !== undefined) {
+          const attrVal = this.getAttribute(attr);
+          if (!op || op === '=') {
+            if (attrVal !== val) return false;
+          } else if (op === '*=') {
+            if (!attrVal.includes(val)) return false;
+          } else if (op === '^=') {
+            if (!attrVal.startsWith(val)) return false;
+          } else if (op === '$=') {
+            if (!attrVal.endsWith(val)) return false;
+          }
+        }
+        rest = rest.slice(m[0].length);
+      } else {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  closest(selector) {
+    let curr = this;
+    while (curr) {
+      if (typeof curr.matches === 'function' && curr.matches(selector)) return curr;
+      curr = curr.parentElement;
+    }
+    return null;
   }
 
   querySelector(selector) {

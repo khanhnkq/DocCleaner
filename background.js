@@ -22,6 +22,8 @@ const UNINSTALL_BASE_URL = 'https://khanhnkq.github.io/DocCleaner/uninstall.html
 const LRU_MAX_LOCAL = 25;
 const LRU_MAX_SESSION = 15;
 const TARGET_DOMAINS = ['studocu.com', 'studocu.vn', 'scribd.com'];
+const COOKIE_SHIELD_STORAGE_KEY = 'dc_cookie_shield';
+const COOKIE_SHIELD_RULE_ID = 1001;
 
 // =========================================================================
 // 2. UNINSTALL URL & LIFECYCLE MANAGEMENT (Phase 1)
@@ -96,9 +98,16 @@ if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onInstalle
       }
 
       await setupUninstallURL();
+      await syncCookieShieldRules();
     } catch (e) {
       console.error('[DocCleaner] onInstalled setup error:', e);
     }
+  });
+}
+
+if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onStartup) {
+  chrome.runtime.onStartup.addListener(async () => {
+    await syncCookieShieldRules();
   });
 }
 
@@ -108,20 +117,94 @@ if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged)
     if (areaName === 'local' && changes.lang) {
       setupUninstallURL();
     }
+    if (areaName === 'local' && changes[COOKIE_SHIELD_STORAGE_KEY]) {
+      syncCookieShieldRules(changes[COOKIE_SHIELD_STORAGE_KEY].newValue !== false);
+    }
   });
 }
 
 // Khởi chạy đồng bộ khi Service Worker thức dậy
 setupUninstallURL();
+syncCookieShieldRules();
 
 // =========================================================================
 // 3. COOKIE CLEANING & NAVIGATION OBSERVER (Phase 1)
 // =========================================================================
 
+async function isCookieShieldEnabled() {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.local) {
+      return true;
+    }
+    const data = await chrome.storage.local.get([COOKIE_SHIELD_STORAGE_KEY]);
+    return data[COOKIE_SHIELD_STORAGE_KEY] !== false;
+  } catch (e) {
+    return true;
+  }
+}
+
+async function syncCookieShieldRules(enabled) {
+  try {
+    if (
+      typeof chrome === 'undefined' ||
+      !chrome.declarativeNetRequest ||
+      typeof chrome.declarativeNetRequest.updateDynamicRules !== 'function'
+    ) {
+      return false;
+    }
+
+    const shouldEnable = typeof enabled === 'boolean' ? enabled : await isCookieShieldEnabled();
+
+    if (shouldEnable) {
+      await chrome.declarativeNetRequest.updateDynamicRules({
+        removeRuleIds: [COOKIE_SHIELD_RULE_ID],
+        addRules: [
+          {
+            id: COOKIE_SHIELD_RULE_ID,
+            priority: 1,
+            action: {
+              type: 'modifyHeaders',
+              requestHeaders: [{ header: 'cookie', operation: 'remove' }],
+              responseHeaders: [{ header: 'set-cookie', operation: 'remove' }]
+            },
+            condition: {
+              requestDomains: ['studocu.com', 'studocu.vn', 'scribd.com'],
+              excludedRequestDomains: ['doc-assets.studocu.com'],
+              resourceTypes: ['main_frame', 'sub_frame', 'xmlhttprequest', 'other']
+            }
+          }
+        ]
+      });
+    } else {
+      await chrome.declarativeNetRequest.updateDynamicRules({
+        removeRuleIds: [COOKIE_SHIELD_RULE_ID],
+        addRules: []
+      });
+    }
+    return true;
+  } catch (err) {
+    console.error('[DocCleaner] Error syncing cookie shield rules:', err);
+    return false;
+  }
+}
+
 // Auto-clear Studocu & Scribd cookies on beforeNavigate
 if (typeof chrome !== 'undefined' && chrome.webNavigation && chrome.webNavigation.onBeforeNavigate) {
   chrome.webNavigation.onBeforeNavigate.addListener(async (details) => {
     if (details.frameId !== 0) return;
+    await clearTargetCookies(details.url);
+  }, {
+    url: [
+      { hostContains: 'studocu.com' },
+      { hostContains: 'studocu.vn' },
+      { hostContains: 'scribd.com' }
+    ]
+  });
+}
+
+if (typeof chrome !== 'undefined' && chrome.webNavigation && chrome.webNavigation.onCompleted) {
+  chrome.webNavigation.onCompleted.addListener(async (details) => {
+    if (!details || details.frameId !== 0 || !details.url) return;
     await clearTargetCookies(details.url);
   }, {
     url: [
@@ -145,6 +228,12 @@ if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.onUpdated) {
 
 async function clearTargetCookies(targetUrl) {
   try {
+    if (!targetUrl || typeof targetUrl !== 'string') {
+      return;
+    }
+    if (!(await isCookieShieldEnabled())) {
+      return;
+    }
     if (typeof chrome === 'undefined' || !chrome.cookies || typeof chrome.cookies.getAll !== 'function') {
       return;
     }
@@ -416,7 +505,7 @@ if (typeof chrome !== 'undefined' && chrome.windows && chrome.windows.onRemoved)
 // =========================================================================
 
 if (typeof chrome !== 'undefined' && chrome.webNavigation && chrome.webNavigation.onHistoryStateUpdated) {
-  chrome.webNavigation.onHistoryStateUpdated.addListener((details) => {
+  chrome.webNavigation.onHistoryStateUpdated.addListener(async (details) => {
     if (details && details.frameId === 0 && details.url) {
       const urlLower = details.url.toLowerCase();
       if (
@@ -424,6 +513,7 @@ if (typeof chrome !== 'undefined' && chrome.webNavigation && chrome.webNavigatio
         urlLower.includes('studocu.vn') ||
         urlLower.includes('scribd.com')
       ) {
+        await clearTargetCookies(details.url);
         if (chrome.tabs && typeof chrome.tabs.sendMessage === 'function') {
           chrome.tabs.sendMessage(details.tabId, {
             action: 'SPA_ROUTE_CHANGED',
@@ -488,6 +578,9 @@ if (typeof globalThis !== 'undefined') {
   globalThis.LRU_MAX_LOCAL = LRU_MAX_LOCAL;
   globalThis.LRU_MAX_SESSION = LRU_MAX_SESSION;
   globalThis.TARGET_DOMAINS = TARGET_DOMAINS;
+  globalThis.COOKIE_SHIELD_RULE_ID = COOKIE_SHIELD_RULE_ID;
+  globalThis.isCookieShieldEnabled = isCookieShieldEnabled;
+  globalThis.syncCookieShieldRules = syncCookieShieldRules;
   globalThis.recordRecentDocument = recordRecentDocument;
   globalThis.executeCleanAndBurn = executeCleanAndBurn;
   globalThis.wipeTargetCookies = wipeTargetCookies;
@@ -499,6 +592,9 @@ if (typeof self !== 'undefined') {
   self.LRU_MAX_LOCAL = LRU_MAX_LOCAL;
   self.LRU_MAX_SESSION = LRU_MAX_SESSION;
   self.TARGET_DOMAINS = TARGET_DOMAINS;
+  self.COOKIE_SHIELD_RULE_ID = COOKIE_SHIELD_RULE_ID;
+  self.isCookieShieldEnabled = isCookieShieldEnabled;
+  self.syncCookieShieldRules = syncCookieShieldRules;
   self.recordRecentDocument = recordRecentDocument;
   self.executeCleanAndBurn = executeCleanAndBurn;
   self.wipeTargetCookies = wipeTargetCookies;
@@ -511,6 +607,9 @@ if (typeof module !== 'undefined' && module.exports) {
     LRU_MAX_LOCAL,
     LRU_MAX_SESSION,
     TARGET_DOMAINS,
+    COOKIE_SHIELD_RULE_ID,
+    isCookieShieldEnabled,
+    syncCookieShieldRules,
     recordRecentDocument,
     executeCleanAndBurn,
     wipeTargetCookies,

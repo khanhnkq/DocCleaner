@@ -348,30 +348,367 @@ if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.onMessage)
     }
 }
 
+// ==========================================================================
+// STUDOCU HELPER UTILITIES (SPA __NEXT_DATA__, Page Numbers, Image Resolution, Banner Cleanup)
+// ==========================================================================
+
+function extractStudocuDocIdFromUrl(url) {
+    const raw = url || (typeof window !== 'undefined' && window.location ? window.location.href : '');
+    if (!raw || typeof raw !== 'string') return null;
+    try {
+        const parsed = new URL(raw, 'https://www.studocu.com');
+        const match = parsed.pathname.match(/\/document\/(?:[^/]+\/)*(\d+)\/?$/i);
+        return match ? match[1] : null;
+    } catch (e) {
+        const clean = raw.split('?')[0].split('#')[0];
+        const match = clean.match(/\/document\/(?:[^/]+\/)*(\d+)\/?$/i);
+        return match ? match[1] : null;
+    }
+}
+
+function parseNextDataFromHtml(html) {
+    if (!html || typeof html !== 'string') return null;
+    const match = html.match(/<script[^>]*id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (!match || !match[1]) return null;
+    try {
+        return JSON.parse(match[1]);
+    } catch (e) {
+        return null;
+    }
+}
+
+async function resolveFreshStudocuDocumentAccess(options = {}) {
+    const doc = options.document || (typeof document !== 'undefined' ? document : null);
+    const loc = options.location || (typeof window !== 'undefined' && window.location ? window.location : (typeof location !== 'undefined' ? location : null));
+    const fetchFn = options.fetch || (typeof fetch === 'function' ? fetch : null);
+    const currentHref = (loc && loc.href) || '';
+    const urlDocId = extractStudocuDocIdFromUrl(currentHref);
+
+    let localAccess = null;
+    let localDocId = null;
+
+    try {
+        const nextDataEl = doc && doc.querySelector ? doc.querySelector('#__NEXT_DATA__') : null;
+        if (nextDataEl && nextDataEl.textContent) {
+            const nd = JSON.parse(nextDataEl.textContent);
+            localDocId = nd?.props?.pageProps?.document?.id;
+            localAccess = nd?.props?.pageProps?.documentAccess || null;
+        }
+    } catch (e) {}
+
+    const idMatches = !urlDocId || (localDocId !== undefined && localDocId !== null && String(localDocId) === String(urlDocId));
+    if (localAccess && idMatches) {
+        return localAccess;
+    }
+
+    if (fetchFn && currentHref) {
+        try {
+            const res = await fetchFn(currentHref, { credentials: 'omit' });
+            if (res && res.ok) {
+                const html = await res.text();
+                const freshNd = parseNextDataFromHtml(html);
+                const freshAccess = freshNd?.props?.pageProps?.documentAccess || null;
+                if (freshAccess) {
+                    return freshAccess;
+                }
+            }
+        } catch (e) {}
+    }
+
+    return localAccess;
+}
+
+function buildStudocuImagePattern(documentAccess, doc) {
+    let baseDocPath = '';
+    let bgParam = '';
+    let blurParam = '';
+    const pageParams = {};
+    let hasTextLayer = false;
+
+    if (documentAccess && typeof documentAccess === 'object') {
+        if (documentAccess.objectKey) {
+            baseDocPath = 'https://doc-assets.studocu.com/' + documentAccess.objectKey;
+        }
+        const sp = documentAccess.signedQueryParams || {};
+        bgParam = (typeof sp.png === 'string' && sp.png) || (typeof sp.global === 'string' && sp.global) || '';
+        blurParam = (typeof sp.blurredPage === 'string' && sp.blurredPage) || (typeof sp.global === 'string' && sp.global) || '';
+        if (Array.isArray(sp.pages)) {
+            hasTextLayer = true;
+            sp.pages.forEach(pg => {
+                if (pg && pg.pageNumber && typeof pg.signedQueryParams === 'string') {
+                    pageParams[pg.pageNumber] = pg.signedQueryParams;
+                }
+            });
+        }
+    }
+
+    const targetDoc = doc || (typeof document !== 'undefined' ? document : null);
+    if ((!baseDocPath || !bgParam) && targetDoc && targetDoc.querySelectorAll) {
+        const imgs = targetDoc.querySelectorAll('img');
+        for (const img of imgs) {
+            const s = (img.getAttribute && img.getAttribute('src')) || img.src || (img.dataset ? img.dataset.src : '') || '';
+            if (s.includes('doc-assets.studocu.com') && (s.includes('/html/bg') || s.includes('/html/pages/'))) {
+                try {
+                    const urlObj = new URL(s);
+                    const sig = urlObj.search;
+                    const m = s.match(/(https:\/\/doc-assets\.studocu\.com\/[^/]+)/);
+                    if (m) {
+                        if (!baseDocPath) baseDocPath = m[1];
+                        if (s.includes('/html/bg') && !bgParam) bgParam = sig;
+                        if (s.includes('/blurred/') && !blurParam) blurParam = sig;
+                    }
+                } catch (e) {}
+            }
+        }
+    }
+
+    if (baseDocPath && (bgParam || blurParam || Object.keys(pageParams).length > 0)) {
+        return {
+            baseDocPath,
+            bgPrefix: baseDocPath + '/html/bg',
+            bgSuffix: bgParam ? ('.png' + bgParam) : '',
+            pagePrefix: baseDocPath + '/html/pages/page',
+            blurPrefix: baseDocPath + '/html/pages/blurred/page',
+            blurSuffix: blurParam ? ('.webp' + blurParam) : '',
+            bgParam,
+            blurParam,
+            pageParams,
+            hasTextLayer
+        };
+    }
+    return null;
+}
+
+function resolveStudocuPageNumber(pageNode, fallbackIndex) {
+    const fallback = (typeof fallbackIndex === 'number' && fallbackIndex >= 0) ? fallbackIndex + 1 : 1;
+    if (!pageNode) return fallback;
+
+    const getAttrWithAncestor = (attr) => {
+        if (typeof pageNode.getAttribute === 'function') {
+            const direct = pageNode.getAttribute(attr);
+            if (direct !== null && direct !== '') return direct;
+        }
+        if (typeof pageNode.closest === 'function') {
+            const anc = pageNode.closest(`[${attr}]`);
+            if (anc && typeof anc.getAttribute === 'function') {
+                const val = anc.getAttribute(attr);
+                if (val !== null && val !== '') return val;
+            }
+        }
+        return null;
+    };
+
+    const contentNumRaw = getAttrWithAncestor('data-page-content-number');
+    if (contentNumRaw !== null) {
+        const parsed = parseInt(contentNumRaw, 10);
+        if (!isNaN(parsed) && parsed > 0) return parsed;
+    }
+
+    const pageIdxRaw = getAttrWithAncestor('data-page-index');
+    if (pageIdxRaw !== null) {
+        const parsed = parseInt(pageIdxRaw, 10);
+        if (!isNaN(parsed) && parsed >= 0) return parsed + 1;
+    }
+
+    let pageNoEl = null;
+    if (typeof pageNode.getAttribute === 'function' && pageNode.getAttribute('data-page-no')) {
+        pageNoEl = pageNode;
+    } else if (typeof pageNode.querySelector === 'function') {
+        pageNoEl = pageNode.querySelector('.pf[data-page-no], [data-page-no]');
+    }
+    if (pageNoEl) {
+        const raw = String(pageNoEl.getAttribute('data-page-no') || '').trim();
+        if (/^[0-9a-f]+$/i.test(raw)) {
+            if (/[a-f]/i.test(raw)) {
+                const hexVal = parseInt(raw, 16);
+                if (!isNaN(hexVal) && hexVal > 0) return hexVal;
+            } else {
+                const decVal = parseInt(raw, 10);
+                const hexVal = parseInt(raw, 16);
+                if (decVal === hexVal && decVal > 0) return decVal;
+                const elId = (pageNoEl.id || (typeof pageNoEl.getAttribute === 'function' ? pageNoEl.getAttribute('id') : '') || '').toLowerCase();
+                if ((typeof fallbackIndex === 'number' && hexVal === fallback) || elId === `pf${raw.toLowerCase()}`) {
+                    if (!isNaN(hexVal) && hexVal > 0) return hexVal;
+                }
+                if (!isNaN(decVal) && decVal > 0) return decVal;
+            }
+        }
+    }
+
+    return fallback;
+}
+
+function resolveStudocuPageImageUrl({ clone, imgEl, pageNum, hasText, pattern } = {}) {
+    const existingSrc = (imgEl && (
+        (typeof imgEl.getAttribute === 'function' && imgEl.getAttribute('src')) ||
+        imgEl.src ||
+        (imgEl.dataset && imgEl.dataset.src) ||
+        (typeof imgEl.getAttribute === 'function' && imgEl.getAttribute('data-src'))
+    )) || '';
+
+    if (
+        existingSrc &&
+        existingSrc.startsWith('http') &&
+        existingSrc.includes('doc-assets.studocu.com') &&
+        !existingSrc.includes('/blurred/')
+    ) {
+        return existingSrc;
+    }
+
+    const isBlurred = Boolean(
+        (existingSrc && existingSrc.includes('/blurred/')) ||
+        (clone && typeof clone.querySelector === 'function' && clone.querySelector('[class*="blurredImageWrapper"], [class*="blurred"]')) ||
+        (clone && typeof clone.matches === 'function' && clone.matches('[class*="blurredImageWrapper"], [class*="blurred"]'))
+    );
+
+    const hexPage = (typeof pageNum === 'number' && pageNum > 0) ? pageNum.toString(16) : '1';
+
+    if ((hasText || !isBlurred) && pattern && pattern.bgPrefix && pattern.bgSuffix) {
+        return `${pattern.bgPrefix}${hexPage}${pattern.bgSuffix}`;
+    }
+
+    if (pattern && pattern.pagePrefix && pattern.pageParams && pattern.pageParams[pageNum]) {
+        return `${pattern.pagePrefix}${pageNum}.webp${pattern.pageParams[pageNum]}`;
+    }
+
+    if (pattern && pattern.bgPrefix && pattern.bgSuffix) {
+        return `${pattern.bgPrefix}${hexPage}${pattern.bgSuffix}`;
+    }
+
+    if (pattern && pattern.blurPrefix && pattern.blurSuffix) {
+        return `${pattern.blurPrefix}${pageNum}${pattern.blurSuffix}`;
+    }
+
+    if (existingSrc && existingSrc.startsWith('http')) {
+        return existingSrc;
+    }
+
+    return '';
+}
+
+function getStudocuFallbackImageUrls(failedUrl, pageNum, pattern) {
+    const fallbacks = [];
+    if (!pattern) return fallbacks;
+    const validPageNum = (typeof pageNum === 'number' && pageNum > 0) ? pageNum : null;
+    const hexPage = validPageNum ? validPageNum.toString(16) : null;
+
+    if (pattern.bgPrefix && pattern.bgSuffix && hexPage) {
+        const bgUrl = `${pattern.bgPrefix}${hexPage}${pattern.bgSuffix}`;
+        if (failedUrl !== bgUrl && !(failedUrl && failedUrl.includes('/html/bg'))) {
+            fallbacks.push(bgUrl);
+        }
+    }
+
+    if (pattern.blurPrefix && pattern.blurSuffix && validPageNum) {
+        const blurUrl = `${pattern.blurPrefix}${validPageNum}${pattern.blurSuffix}`;
+        if (failedUrl !== blurUrl) {
+            fallbacks.push(blurUrl);
+        }
+    }
+
+    return fallbacks;
+}
+
+function stripStudocuPaywallBanners(root) {
+    if (!root || typeof root.querySelectorAll !== 'function') return;
+    const CORE_CONTENT_SELECTOR = '.pf, .pc, .page-content, .t, img.bi';
+    const isProtected = (el) => {
+        if (!el || el === root) return true;
+        if (typeof el.matches === 'function' && el.matches('.pf, .pc, .page-content, .t, img.bi, img')) {
+            return true;
+        }
+        if (typeof el.querySelector === 'function' && el.querySelector(CORE_CONTENT_SELECTOR)) {
+            return true;
+        }
+        return false;
+    };
+
+    const bannerSelectors = [
+        '.download-button-1',
+        '.github-button',
+        '[data-studocuhack]',
+        '[class*="inlineBannerWrapper"]',
+        '[class*="previewBanner"]',
+        '[class*="paywall"]',
+        '[class*="banner"]',
+        '[class*="upgrade"]'
+    ].join(', ');
+
+    root.querySelectorAll(bannerSelectors).forEach(el => {
+        if (!isProtected(el)) {
+            try { el.remove(); } catch (e) {}
+        }
+    });
+
+    const paywallTextPattern = /Why is this page out of focus\??|Become Premium/i;
+    root.querySelectorAll('div, section, aside').forEach(el => {
+        if (isProtected(el)) return;
+        const text = (el.innerText || el.textContent || '').trim();
+        if (text && paywallTextPattern.test(text)) {
+            try { el.remove(); } catch (e) {}
+        }
+    });
+}
+
 // Global exports across browser window, sandbox context, and Node.js
 if (typeof window !== 'undefined') {
     window.extractPageMetadata = extractPageMetadata;
     window.observeSpaNavigation = observeSpaNavigation;
+    window.extractStudocuDocIdFromUrl = extractStudocuDocIdFromUrl;
+    window.resolveFreshStudocuDocumentAccess = resolveFreshStudocuDocumentAccess;
+    window.buildStudocuImagePattern = buildStudocuImagePattern;
+    window.resolveStudocuPageNumber = resolveStudocuPageNumber;
+    window.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
+    window.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
+    window.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
     window.DocCleaner = window.DocCleaner || {};
     window.DocCleaner.extractPageMetadata = extractPageMetadata;
     window.DocCleaner.observeSpaNavigation = observeSpaNavigation;
     window.DocCleaner.autoRecordDocument = autoRecordDocument;
     window.DocCleaner.showStudyShelfToast = showStudyShelfToast;
+    window.DocCleaner.extractStudocuDocIdFromUrl = extractStudocuDocIdFromUrl;
+    window.DocCleaner.resolveFreshStudocuDocumentAccess = resolveFreshStudocuDocumentAccess;
+    window.DocCleaner.buildStudocuImagePattern = buildStudocuImagePattern;
+    window.DocCleaner.resolveStudocuPageNumber = resolveStudocuPageNumber;
+    window.DocCleaner.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
+    window.DocCleaner.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
+    window.DocCleaner.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
 }
 if (typeof globalThis !== 'undefined') {
     globalThis.extractPageMetadata = extractPageMetadata;
     globalThis.observeSpaNavigation = observeSpaNavigation;
+    globalThis.extractStudocuDocIdFromUrl = extractStudocuDocIdFromUrl;
+    globalThis.resolveFreshStudocuDocumentAccess = resolveFreshStudocuDocumentAccess;
+    globalThis.buildStudocuImagePattern = buildStudocuImagePattern;
+    globalThis.resolveStudocuPageNumber = resolveStudocuPageNumber;
+    globalThis.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
+    globalThis.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
+    globalThis.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
 }
 if (typeof this !== 'undefined') {
     this.extractPageMetadata = extractPageMetadata;
     this.observeSpaNavigation = observeSpaNavigation;
+    this.extractStudocuDocIdFromUrl = extractStudocuDocIdFromUrl;
+    this.resolveFreshStudocuDocumentAccess = resolveFreshStudocuDocumentAccess;
+    this.buildStudocuImagePattern = buildStudocuImagePattern;
+    this.resolveStudocuPageNumber = resolveStudocuPageNumber;
+    this.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
+    this.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
+    this.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
 }
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         extractPageMetadata,
         observeSpaNavigation,
         autoRecordDocument,
-        showStudyShelfToast
+        showStudyShelfToast,
+        extractStudocuDocIdFromUrl,
+        resolveFreshStudocuDocumentAccess,
+        buildStudocuImagePattern,
+        resolveStudocuPageNumber,
+        resolveStudocuPageImageUrl,
+        getStudocuFallbackImageUrls,
+        stripStudocuPaywallBanners
     };
 }
 
@@ -889,6 +1226,8 @@ function initStudocuAdBlocker() {
         const adSelectors = [
             '#upgrade-overlay',
             '.banner-wrapper',
+            '[class*="inlineBannerWrapper"]',
+            '[class*="previewBanner"]',
             '[class*="paywall-overlay"]',
             '[class*="PaywallOverlay"]',
             '[class*="paywall_overlay"]',
@@ -902,12 +1241,19 @@ function initStudocuAdBlocker() {
         ];
         adSelectors.forEach(sel => {
             document.querySelectorAll(sel).forEach(el => {
+                if (el.matches && el.matches('.pf, .pc, .page-content, .t, img.bi')) return;
+                if (el.querySelector && el.querySelector('.pf, .pc, .page-content, .t, img.bi')) return;
                 try {
                     el.remove();
                 } catch (e) {
                     el.style.display = 'none';
                 }
             });
+        });
+
+        // Strip inline paywall cards inside live .pf containers without touching core content
+        document.querySelectorAll('.pf').forEach(pf => {
+            stripStudocuPaywallBanners(pf);
         });
 
         // Unblur document wrapper & pages safely and ensure display is block
@@ -917,6 +1263,13 @@ function initStudocuAdBlocker() {
             el.style.opacity = '1';
             el.style.visibility = 'visible';
             el.style.display = 'block';
+        });
+
+        document.querySelectorAll('.page-content, [class*="blurredImageWrapper"], [class*="blurred"] img').forEach(el => {
+            el.style.filter = 'none';
+            el.style.webkitFilter = 'none';
+            el.style.opacity = '1';
+            el.style.visibility = 'visible';
         });
     };
 
@@ -1070,76 +1423,9 @@ async function runStudocuCleanViewer() {
         overlayUI = showStudocuOverlay(isVi);
         overlayUI.update(3, 1, totalPages, isVi ? 'Đang trích xuất cấu trúc tài liệu...' : 'Extracting document structure...');
 
-        // 2. Extract Document Asset Pattern & CloudFront Signature
-        function getStudocuImagePattern() {
-            let baseDocPath = '';
-            let bgParam = '';
-            let blurParam = '';
-            let pageParams = {};
-            let hasTextLayer = false;
-
-            try {
-                const nextDataEl = document.querySelector('#__NEXT_DATA__');
-                if (nextDataEl) {
-                    const nd = JSON.parse(nextDataEl.textContent);
-                    const da = nd.props?.pageProps?.documentAccess;
-                    if (da) {
-                        if (da.objectKey) {
-                            baseDocPath = 'https://doc-assets.studocu.com/' + da.objectKey;
-                        }
-                        const sp = da.signedQueryParams || {};
-                        bgParam = (typeof sp.png === 'string' && sp.png) || (typeof sp.global === 'string' && sp.global) || '';
-                        blurParam = (typeof sp.blurredPage === 'string' && sp.blurredPage) || (typeof sp.global === 'string' && sp.global) || bgParam || '';
-                        if (Array.isArray(sp.pages)) {
-                            hasTextLayer = true;
-                            sp.pages.forEach(pg => {
-                                if (pg && pg.pageNumber && typeof pg.signedQueryParams === 'string') {
-                                    pageParams[pg.pageNumber] = pg.signedQueryParams;
-                                }
-                            });
-                        }
-                    }
-                }
-            } catch (e) {}
-
-            // Fallback: Scan DOM img tags
-            if (!baseDocPath || !bgParam) {
-                const imgs = document.querySelectorAll('img');
-                for (const img of imgs) {
-                    const s = img.src || (img.dataset ? img.dataset.src : '') || '';
-                    if (s.includes('doc-assets.studocu.com') && (s.includes('/html/bg') || s.includes('/html/pages/'))) {
-                        try {
-                            const urlObj = new URL(s);
-                            const sig = urlObj.search;
-                            const m = s.match(/(https:\/\/doc-assets\.studocu\.com\/[^\/]+)/);
-                            if (m) {
-                                baseDocPath = m[1];
-                                if (!bgParam) bgParam = sig;
-                                if (!blurParam) blurParam = sig;
-                                break;
-                            }
-                        } catch (e) {}
-                    }
-                }
-            }
-
-            if (baseDocPath && bgParam) {
-                return {
-                    baseDocPath,
-                    bgPrefix: baseDocPath + '/html/bg',
-                    bgSuffix: '.png' + bgParam,
-                    pagePrefix: baseDocPath + '/html/pages/page',
-                    pageSuffix: '.webp' + bgParam,
-                    blurPrefix: baseDocPath + '/html/pages/blurred/page',
-                    blurSuffix: '.webp' + blurParam,
-                    pageParams,
-                    hasTextLayer
-                };
-            }
-            return null;
-        }
-
-        const pattern = getStudocuImagePattern();
+        // 2. Extract Document Asset Pattern & CloudFront Signature (refreshing stale SPA __NEXT_DATA__)
+        const freshDocumentAccess = await resolveFreshStudocuDocumentAccess();
+        const pattern = buildStudocuImagePattern(freshDocumentAccess, document);
 
         // 3. True Page Readiness Detection
         function pageRendered(pf) {
@@ -1191,8 +1477,7 @@ async function runStudocuCleanViewer() {
 
         for (let i = 0; i < totalPages; i++) {
             const pageNode = pageNodes[i];
-            const pageNum = i + 1;
-            const hexPage = pageNum.toString(16); // Hexadecimal page numbering for bg{hex}.png
+            const pageNum = resolveStudocuPageNumber(pageNode, i);
 
             // Scroll page into viewport to trigger React virtualizer & IntersectionObserver
             if (pageNode) {
@@ -1210,10 +1495,8 @@ async function runStudocuCleanViewer() {
             const pf = pageNode.matches('.pf') ? pageNode : (pageNode.querySelector('.pf') || pageNode);
             const clone = pf.cloneNode(true);
 
-            // Strip ad banners, paywall overlays, or buttons
-            clone.querySelectorAll('.download-button-1, .github-button, [data-studocuhack], [class*="paywall"], [class*="banner"], [class*="upgrade"]').forEach(el => {
-                if (!el.matches('.pc, .pf, .t, img')) el.remove();
-            });
+            // Strip ad banners, paywall overlays, inline paywall cards, or buttons
+            stripStudocuPaywallBanners(clone);
 
             // Unhide any force-hidden elements inside clone
             clone.querySelectorAll('[style]').forEach(el => {
@@ -1249,28 +1532,15 @@ async function runStudocuCleanViewer() {
                 pcEl.insertBefore(imgEl, pcEl.firstChild);
             }
 
-            let targetImgUrl = '';
-            if (hasText) {
-                // When page has real HTML text spans, use exact Hex-numbered bg{hex}.png figure layer
-                if (pattern && pattern.bgPrefix) {
-                    targetImgUrl = `${pattern.bgPrefix}${hexPage}${pattern.bgSuffix}`;
-                }
-            } else {
-                // When page does NOT have text layer (gated/locked page),
-                // use full-page Ultra HD pre-rendered raster page{pageNum}.webp (DECIMAL pageNum)
-                if (pattern && pattern.pagePrefix) {
-                    targetImgUrl = `${pattern.pagePrefix}${pageNum}${pattern.pageSuffix}`;
-                }
-            }
+            const targetImgUrl = resolveStudocuPageImageUrl({
+                clone,
+                imgEl,
+                pageNum,
+                hasText,
+                pattern
+            });
 
-            // Fallback to existing src or deblurred url
-            if (!targetImgUrl) {
-                if (imgEl.dataset && imgEl.dataset.src) targetImgUrl = imgEl.dataset.src;
-                else if (imgEl.src && imgEl.src.startsWith('http')) targetImgUrl = imgEl.src;
-                if (targetImgUrl && targetImgUrl.includes('/blurred/')) {
-                    targetImgUrl = targetImgUrl.replace('/pages/blurred/', '/pages/').replace('/blurred/', '/');
-                }
-            }
+            imgEl.setAttribute('data-dc-page-num', String(pageNum));
 
             if (targetImgUrl) {
                 imgEl.setAttribute('src', targetImgUrl);
@@ -1340,27 +1610,34 @@ async function runStudocuCleanViewer() {
             // Revoke any previous Blob URLs before starting new embedding pass
             revokeStudocuObjectUrls();
 
-            const urls = [];
+            const urlEntries = [];
+            const seenUrls = new Set();
             const urlMap = {};
 
             pagesList.forEach(p => {
+                const wrapperPageIdx = parseInt(p.dataset && p.dataset.pageIndex ? p.dataset.pageIndex : '', 10);
                 p.querySelectorAll('img').forEach(img => {
                     const src = img.getAttribute('src');
-                    if (src && src.startsWith('http') && !urls.includes(src)) {
-                        urls.push(src);
+                    if (src && src.startsWith('http') && !seenUrls.has(src)) {
+                        seenUrls.add(src);
+                        const imgPageNum = parseInt(img.getAttribute('data-dc-page-num') || '', 10);
+                        const resolvedNum = !isNaN(imgPageNum) && imgPageNum > 0
+                            ? imgPageNum
+                            : (!isNaN(wrapperPageIdx) && wrapperPageIdx > 0 ? wrapperPageIdx : null);
+                        urlEntries.push({ url: src, pageNum: resolvedNum });
                     }
                 });
             });
 
-            if (urls.length === 0) return;
+            if (urlEntries.length === 0) return;
 
             let completed = 0;
             const CONCURRENCY = 6;
             let nextIdx = 0;
 
             async function worker() {
-                while (nextIdx < urls.length) {
-                    const url = urls[nextIdx++];
+                while (nextIdx < urlEntries.length) {
+                    const { url, pageNum } = urlEntries[nextIdx++];
                     try {
                         const res = await fetch(url, { credentials: 'omit' });
                         if (res.ok) {
@@ -1371,9 +1648,8 @@ async function runStudocuCleanViewer() {
                                 studocuObjectUrls.push(objectUrl);
                             }
                         } else if (res.status === 403 || res.status === 404) {
-                            // If full page unblurred webp was 403/404, fallback to blurred preview if available
-                            if (url.includes('/html/pages/page')) {
-                                const fallbackUrl = url.replace('/html/pages/page', '/html/pages/blurred/page');
+                            const fallbacks = getStudocuFallbackImageUrls(url, pageNum, pattern);
+                            for (const fallbackUrl of fallbacks) {
                                 try {
                                     const fbRes = await fetch(fallbackUrl, { credentials: 'omit' });
                                     if (fbRes.ok) {
@@ -1382,6 +1658,7 @@ async function runStudocuCleanViewer() {
                                             const fbObjectUrl = URL.createObjectURL(fbBlob);
                                             urlMap[url] = fbObjectUrl;
                                             studocuObjectUrls.push(fbObjectUrl);
+                                            break;
                                         }
                                     }
                                 } catch (e) {}
@@ -1390,13 +1667,13 @@ async function runStudocuCleanViewer() {
                     } catch (err) {}
                     completed++;
                     if (typeof onProgress === 'function') {
-                        onProgress(completed, urls.length);
+                        onProgress(completed, urlEntries.length);
                     }
                 }
             }
 
             const workers = [];
-            for (let c = 0; c < Math.min(CONCURRENCY, urls.length); c++) {
+            for (let c = 0; c < Math.min(CONCURRENCY, urlEntries.length); c++) {
                 workers.push(worker());
             }
             await Promise.all(workers);

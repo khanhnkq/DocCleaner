@@ -8,7 +8,8 @@
     "cookies",
     "scripting",
     "activeTab",
-    "webNavigation"
+    "webNavigation",
+    "declarativeNetRequestWithHostAccess"
   ],
   "background": {
     "service_worker": "background.js"

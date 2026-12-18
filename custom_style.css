@@ -12,6 +12,8 @@ html, body {
 /* Studocu Ads & Overlays */
 #upgrade-overlay,
 .banner-wrapper,
+[class*="inlineBannerWrapper"],
+[class*="previewBanner"],
 [class*="paywall-overlay"],
 [class*="PaywallOverlay"],
 [class*="paywall_overlay"],
@@ -84,6 +86,15 @@ div[class*="adsbygoogle"] {
     opacity: 1 !important;
     filter: none !important;
     -webkit-filter: none !important;
+}
+
+.page-content,
+[class*="blurredImageWrapper"],
+[class*="blurred"] img {
+    filter: none !important;
+    -webkit-filter: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
 }
 
 /* Scribd Document Containers - ONLY unblur container level, DO NOT override display on children */
@@ -181,6 +192,8 @@ aside button,
     .page_blur_promo,
     .page_blur_promo_wrapper,
     .between_page_portal_root,
+    [class*="inlineBannerWrapper"],
+    [class*="previewBanner"],
     [class*="paywall_overlay"],
     [class*="PaywallOverlay"] {
         display: none !important;
