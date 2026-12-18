@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "DocCleaner - Better Studocu & Scribd Reader (Free)",
+    "description": "Extension name in Chrome Web Store and browser (max 75 chars)"
+  },
+  "extDescription": {
+    "message": "Clean reading mode and A4 print layout for Studocu and Scribd. Remove visual clutter and study without distractions.",
+    "description": "Extension short description (max 132 chars)"
+  },
+  "actionTitle": {
+    "message": "DocCleaner - Better Studocu & Scribd Reader (Free)",
+    "description": "Toolbar action button tooltip"
+  }
+}

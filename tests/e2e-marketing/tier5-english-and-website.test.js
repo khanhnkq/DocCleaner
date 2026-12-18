@@ -1,5 +1,5 @@
 /**
- * DocCleaner v1.8.0 - Tier 5: English Marketing Assets & Website Integration Tests
+ * DocCleaner v2.0.0 - Tier 5: English Marketing Assets & Website Integration Tests
  * Validates:
  * 1. All 5 English screenshots in store-assets/en/ (1280x800)
  * 2. English Marquee (1400x560) and Small Promo (440x280)

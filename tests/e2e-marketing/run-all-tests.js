@@ -1,6 +1,6 @@
 /**
  * Master E2E Test Suite Runner for Automated Marketing Asset Generation Pipeline
- * DocCleaner v1.8.0
+ * DocCleaner v2.0.0
  *
  * Orchestrates Tiers 1-4:
  *   - Tier 1: Feature Coverage (42 tests)
@@ -83,7 +83,7 @@ async function runAllTests(cliArgs = process.argv.slice(2)) {
 
   if (!jsonMode) {
     console.log('================================================================');
-    console.log('🧪 DocCleaner v1.8.0 Marketing E2E Test Runner');
+    console.log('🧪 DocCleaner v2.0.0 Marketing E2E Test Runner');
     console.log('Requirement-Driven Opaque-Box Test Suite (Tiers 1 - 4)');
     if (tierFilter) {
       console.log(`Execution Scope: Tier ${tierFilter} only`);

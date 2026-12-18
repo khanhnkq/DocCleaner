@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "DocCleaner - Meilleur Lecteur Studocu & Scribd (Gratuit)",
+    "description": "Extension name in French (max 75 chars)"
+  },
+  "extDescription": {
+    "message": "Mode lecture épuré et mise en page d'impression A4 pour Studocu et Scribd. Étudiez vos cours sans distractions visuelles.",
+    "description": "Extension short description in French (max 132 chars)"
+  },
+  "actionTitle": {
+    "message": "DocCleaner - Meilleur Lecteur Studocu & Scribd (Gratuit)",
+    "description": "Toolbar action button tooltip in French"
+  }
+}

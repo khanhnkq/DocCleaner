@@ -37,6 +37,7 @@ rm -f "$OUTPUT_ZIP"
 
 # 3. Create clean ZIP excluding dev tools, git, docs, scripts, and website assets
 zip -r -q "$OUTPUT_ZIP" . \
+  -x ".git" \
   -x ".git/*" \
   -x ".gitignore" \
   -x ".DS_Store" \

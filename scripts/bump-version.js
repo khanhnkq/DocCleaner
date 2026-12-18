@@ -18,6 +18,12 @@ const path = require('path');
 const ROOT_DIR = path.resolve(__dirname, '..');
 const MANIFEST_PATH = path.join(ROOT_DIR, 'manifest.json');
 const POPUP_PATH = path.join(ROOT_DIR, 'popup.html');
+const WELCOME_PATH = path.join(ROOT_DIR, 'welcome.html');
+const BACKGROUND_PATH = path.join(ROOT_DIR, 'background.js');
+const UNINSTALL_PATH = path.join(ROOT_DIR, 'uninstall.html');
+const INDEX_PATH = path.join(ROOT_DIR, 'index.html');
+const VI_INDEX_PATH = path.join(ROOT_DIR, 'vi', 'index.html');
+const VI_BLOG_DIR = path.join(ROOT_DIR, 'vi', 'blog');
 const README_PATH = path.join(ROOT_DIR, 'README.md');
 const STORE_PATH = path.join(ROOT_DIR, 'docs', 'CHROMEWEBSTORE.md');
 
@@ -80,6 +86,44 @@ function main() {
         process.exit(1);
     }
 
+    // Validate _locales/messages.json if _locales directory exists
+    const localesDir = path.join(ROOT_DIR, '_locales');
+    if (fs.existsSync(localesDir)) {
+        if (manifest.default_locale) {
+            const defaultLocalePath = path.join(localesDir, manifest.default_locale, 'messages.json');
+            if (!fs.existsSync(defaultLocalePath)) {
+                console.error(`❌ Error: Missing default locale file: ${defaultLocalePath}`);
+                process.exit(1);
+            }
+        }
+        const entries = fs.readdirSync(localesDir, { withFileTypes: true });
+        for (const entry of entries) {
+            if (!entry.isDirectory()) continue;
+            const msgPath = path.join(localesDir, entry.name, 'messages.json');
+            if (!fs.existsSync(msgPath)) {
+                console.error(`❌ Error: Missing messages.json in _locales/${entry.name}`);
+                process.exit(1);
+            }
+            let msgs;
+            try {
+                msgs = JSON.parse(fs.readFileSync(msgPath, 'utf8'));
+            } catch (e) {
+                console.error(`❌ Error: Invalid JSON in _locales/${entry.name}/messages.json: ${e.message}`);
+                process.exit(1);
+            }
+            const extName = msgs?.extName?.message || '';
+            const extDesc = msgs?.extDescription?.message || '';
+            if (extName.length > 75) {
+                console.error(`❌ Error: _locales/${entry.name} "extName" is ${extName.length} chars (maximum allowed is 75 chars)!`);
+                process.exit(1);
+            }
+            if (extDesc.length > 132) {
+                console.error(`❌ Error: _locales/${entry.name} "extDescription" is ${extDesc.length} chars (maximum allowed is 132 chars)!`);
+                process.exit(1);
+            }
+        }
+    }
+
     const nextVersion = calculateNextVersion(currentVersion, arg);
 
     if (nextVersion === currentVersion) {
@@ -89,6 +133,7 @@ function main() {
     }
 
     console.log(`🆙 Bumping version: v${currentVersion} ➔ v${nextVersion} (mode: ${arg})`);
+    const shortVer = nextVersion.replace(/\.0$/, '');
 
     // 1. Update manifest.json
     manifest.version = nextVersion;
@@ -106,12 +151,112 @@ function main() {
         }
     }
 
-    // 3. Update README.md
+    // 3. Update welcome.html
+    if (fs.existsSync(WELCOME_PATH)) {
+        let welcomeContent = fs.readFileSync(WELCOME_PATH, 'utf8');
+        const welcomeRe = /<span class="version-tag">v[0-9.]+<\/span>/;
+        if (welcomeRe.test(welcomeContent)) {
+            welcomeContent = welcomeContent.replace(welcomeRe, `<span class="version-tag">v${nextVersion}</span>`);
+            fs.writeFileSync(WELCOME_PATH, welcomeContent, 'utf8');
+            console.log(`  ✓ Updated welcome.html -> v${nextVersion}`);
+        }
+    }
+
+    // 4. Update background.js fallback version
+    if (fs.existsSync(BACKGROUND_PATH)) {
+        let bgContent = fs.readFileSync(BACKGROUND_PATH, 'utf8');
+        const bgRe = /const currentVersion = manifest\.version \|\| '[0-9.]+';/;
+        if (bgRe.test(bgContent)) {
+            bgContent = bgContent.replace(bgRe, `const currentVersion = manifest.version || '${nextVersion}';`);
+            fs.writeFileSync(BACKGROUND_PATH, bgContent, 'utf8');
+            console.log(`  ✓ Updated background.js -> ${nextVersion}`);
+        }
+    }
+
+    // 5. Update uninstall.html
+    if (fs.existsSync(UNINSTALL_PATH)) {
+        let uninstallContent = fs.readFileSync(UNINSTALL_PATH, 'utf8');
+        uninstallContent = uninstallContent.replace(
+            /<span class="version-tag" id="version-badge">v[0-9.]+<\/span>/,
+            `<span class="version-tag" id="version-badge">v${nextVersion}</span>`
+        );
+        uninstallContent = uninstallContent.replace(
+            /searchParams\.get\('v'\) \|\| '[0-9.]+'/,
+            `searchParams.get('v') || '${nextVersion}'`
+        );
+        fs.writeFileSync(UNINSTALL_PATH, uninstallContent, 'utf8');
+        console.log(`  ✓ Updated uninstall.html -> v${nextVersion}`);
+    }
+
+    // 6. Update index.html (EN landing)
+    if (fs.existsSync(INDEX_PATH)) {
+        let indexContent = fs.readFileSync(INDEX_PATH, 'utf8');
+        indexContent = indexContent.replace(
+            /<span class="brand-badge">FREE · v[0-9.]+<\/span>/,
+            `<span class="brand-badge">FREE · v${shortVer}</span>`
+        );
+        indexContent = indexContent.replace(
+            /A4 PRINT READY · v[0-9.]+/,
+            `A4 PRINT READY · v${shortVer}`
+        );
+        indexContent = indexContent.replace(
+            /"softwareVersion":\s*"[0-9.]+"/,
+            `"softwareVersion": "${nextVersion}"`
+        );
+        fs.writeFileSync(INDEX_PATH, indexContent, 'utf8');
+        console.log(`  ✓ Updated index.html -> v${shortVer} (${nextVersion})`);
+    }
+
+    // 7. Update vi/index.html (VI landing)
+    if (fs.existsSync(VI_INDEX_PATH)) {
+        let viIndexContent = fs.readFileSync(VI_INDEX_PATH, 'utf8');
+        viIndexContent = viIndexContent.replace(
+            /<span class="brand-badge">MIỄN PHÍ · v[0-9.]+<\/span>/,
+            `<span class="brand-badge">MIỄN PHÍ · v${shortVer}</span>`
+        );
+        viIndexContent = viIndexContent.replace(
+            /IN A4 CHUẨN ĐẸP · v[0-9.]+/,
+            `IN A4 CHUẨN ĐẸP · v${shortVer}`
+        );
+        viIndexContent = viIndexContent.replace(
+            /"softwareVersion":\s*"[0-9.]+"/,
+            `"softwareVersion": "${nextVersion}"`
+        );
+        fs.writeFileSync(VI_INDEX_PATH, viIndexContent, 'utf8');
+        console.log(`  ✓ Updated vi/index.html -> v${shortVer} (${nextVersion})`);
+    }
+
+    // 8. Update vi/blog/*.html brand badges
+    if (fs.existsSync(VI_BLOG_DIR)) {
+        const blogFiles = fs.readdirSync(VI_BLOG_DIR).filter((f) => f.endsWith('.html'));
+        for (const file of blogFiles) {
+            const filePath = path.join(VI_BLOG_DIR, file);
+            let blogContent = fs.readFileSync(filePath, 'utf8');
+            const updated = blogContent.replace(
+                /<span class="brand-badge">MIỄN PHÍ · v[0-9.]+<\/span>/g,
+                `<span class="brand-badge">MIỄN PHÍ · v${shortVer}</span>`
+            );
+            if (updated !== blogContent) {
+                fs.writeFileSync(filePath, updated, 'utf8');
+            }
+        }
+        console.log(`  ✓ Updated ${blogFiles.length} files in vi/blog/ -> v${shortVer}`);
+    }
+
+    // 9. Update README.md
     if (fs.existsSync(README_PATH)) {
         let readmeContent = fs.readFileSync(README_PATH, 'utf8');
         readmeContent = readmeContent.replace(
             /> \*\*Version:\*\* `v[0-9.]+`/,
             `> **Version:** \`v${nextVersion}\``
+        );
+        readmeContent = readmeContent.replace(
+            /DocCleaner v[0-9.]+ Demo/g,
+            `DocCleaner v${nextVersion} Demo`
+        );
+        readmeContent = readmeContent.replace(
+            /Interactive Clean Reader Mode \(v[0-9.]+\)/,
+            `Interactive Clean Reader Mode (v${shortVer})`
         );
         readmeContent = readmeContent.replace(
             /DocCleaner-v[0-9.]+\.zip/g,
@@ -121,16 +266,24 @@ function main() {
         console.log(`  ✓ Updated README.md -> v${nextVersion}`);
     }
 
-    // 4. Update CHROMEWEBSTORE.md
+    // 10. Update CHROMEWEBSTORE.md
     if (fs.existsSync(STORE_PATH)) {
         let storeContent = fs.readFileSync(STORE_PATH, 'utf8');
         storeContent = storeContent.replace(
-            /> Version: [0-9.]+/,
-            `> Version: ${nextVersion}`
+            /# Chrome Web Store Listing — DocCleaner v[0-9.]+/,
+            `# Chrome Web Store Listing — DocCleaner v${nextVersion}`
         );
         storeContent = storeContent.replace(
-            /Version [0-9.]+ — Better Studocu/,
-            `Version ${nextVersion} — Better Studocu`
+            /> \*\*Release Version:\*\* `[0-9.]+`/,
+            `> **Release Version:** \`${nextVersion}\``
+        );
+        storeContent = storeContent.replace(
+            /DocCleaner-v[0-9.]+\.zip/g,
+            `DocCleaner-v${nextVersion}.zip`
+        );
+        storeContent = storeContent.replace(
+            /Release v[0-9.]+ —/g,
+            `Release v${nextVersion} —`
         );
         fs.writeFileSync(STORE_PATH, storeContent, 'utf8');
         console.log(`  ✓ Updated CHROMEWEBSTORE.md -> Version ${nextVersion}`);

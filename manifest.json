@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "DocCleaner - Better Studocu & Scribd Reader (Free)",
-  "version": "1.8.0",
-  "description": "Free clean reader for Studocu & Scribd. Better reading: remove clutter, distraction-free focus mode, and print-friendly layout.",
+  "default_locale": "en",
+  "name": "__MSG_extName__",
+  "version": "2.0.0",
+  "description": "__MSG_extDescription__",
   "permissions": [
     "storage",
     "cookies",
@@ -26,7 +27,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "DocCleaner - Better Studocu & Scribd Reader (Free)",
+    "default_title": "__MSG_actionTitle__",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

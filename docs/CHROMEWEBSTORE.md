@@ -1,99 +1,272 @@
-# Chrome Web Store Listing — DocCleaner v1.8.0
+# Chrome Web Store Listing — DocCleaner v2.0.0
 
-> **Last Updated:** November 2026  
-> **Release Version:** `1.8.0`  
-> **Target Platform:** Chrome Web Store (Manifest V3)  
-> **Package File:** `DocCleaner-v1.8.0.zip` (and `dist/DocCleaner-v1.8.0.zip`)
+> **Last Updated:** December 2026  
+> **Release Version:** `2.0.0`  
+> **Target Platform:** Chrome Web Store (Manifest V3, Native `_locales`: `en`, `vi`, `es`, `es_419`, `fr`)  
+> **Package File:** `DocCleaner-v2.0.0.zip` (and `dist/DocCleaner-v2.0.0.zip`)
 
 ---
 
 ## 1. Store Listing Metadata
 
-### Extension Name [REQUIRED — Max 75 characters]
-* **English:** `DocCleaner - Better Studocu & Scribd Reader (Free)`
-* **Tiếng Việt:** `DocCleaner - Đọc Studocu & Scribd Tốt Hơn (Miễn Phí)`
-* **Español:** `DocCleaner - Mejor Lector de Studocu y Scribd (Gratis)`
-* **Français:** `DocCleaner - Meilleur Lecteur Studocu & Scribd (Gratuit)`
+### Extension Name [REQUIRED — Max 75 characters · Auto-loaded from `_locales/*/messages.json`]
+* **English (`en`):** `DocCleaner - Better Studocu & Scribd Reader (Free)`
+* **Tiếng Việt (`vi`):** `DocCleaner - Đọc Studocu & Scribd Tốt Hơn (Miễn Phí)`
+* **Español (`es` & `es_419`):** `DocCleaner - Mejor Lector de Studocu y Scribd (Gratis)`
+* **Français (`fr`):** `DocCleaner - Meilleur Lecteur Studocu & Scribd (Gratuit)`
 
 *(Third-party brand names used descriptively: "Better [Platform]" pattern approved by Chrome Web Store policies).*
 
 ---
 
-### Short Description [REQUIRED — Max 132 characters]
-* **English (127 chars):**  
-  `Free clean reader for Studocu & Scribd. Better reading: remove clutter, distraction-free focus mode, and print-friendly layout.`
+### Short Description [REQUIRED — Max 132 characters · Auto-loaded from `_locales/*/messages.json`]
+* **English (116 chars):**  
+  `Clean reading mode and A4 print layout for Studocu and Scribd. Remove visual clutter and study without distractions.`
 
-* **Tiếng Việt (130 chars):**  
-  `Đọc Studocu & Scribd tốt hơn, miễn phí. Dọn sạch banner vướng mắt, chế độ đọc tập trung, tối ưu bố cục trang in.`
+* **Tiếng Việt (108 chars):**  
+  `Chế độ đọc tập trung và định dạng in A4 cho Studocu, Scribd. Dọn sạch banner gây nhiễu giúp ôn tập hiệu quả.`
 
-* **Español (131 chars):**  
-  `Lector limpio y gratuito para Studocu y Scribd. Elimina distracciones, modo lectura sin anuncios y diseño listo para imprimir.`
+* **Español (115 chars):**  
+  `Modo de lectura limpio y formato de impresión A4 para Studocu y Scribd. Elimina distracciones visuales al estudiar.`
 
-* **Français (131 chars):**  
-  `Lecteur propre et gratuit pour Studocu et Scribd. Supprime les bannières, mode lecture concentré et mise en page d'impression A4.`
+* **Español — Latinoamérica (119 chars):**  
+  `Modo de lectura limpio y formato de impresión A4 para Studocu y Scribd. Estudia tus apuntes sin distracciones visuales.`
+
+* **Français (121 chars):**  
+  `Mode lecture épuré et mise en page d'impression A4 pour Studocu et Scribd. Étudiez vos cours sans distractions visuelles.`
 
 ---
 
-### Detailed Description [REQUIRED]
-*(Copy and paste the plain text below into the Chrome Web Store Developer Dashboard)*
+### Detailed Description [REQUIRED — Copy per language tab in Chrome Web Store Developer Dashboard]
 
+#### English (`en`)
 ```text
-DocCleaner is a 100% free, lightweight reading companion designed to provide a better, distraction-free experience when studying lecture notes, textbooks, and documents on Studocu and Scribd.
+DocCleaner is a free and open-source reading companion designed to give students a cleaner, distraction-free experience when reading lecture notes, textbooks, and study materials on Studocu and Scribd.
 
-Think of it as "Reader Mode" for academic study platforms — similar to Safari Reader or Pocket, but tailored specifically to optimize document layouts, eliminate clutter, and create flawless print-ready A4 notes.
+Why students use DocCleaner
+Promotional banners, floating overlays, and cookie popups can disrupt your focus while reviewing course materials. DocCleaner tidies up the page layout automatically so you can concentrate on studying.
 
-WHY STUDENTS LOVE DOCCLEANER
-Studocu and Scribd host millions of invaluable study materials, but intrusive promotional banners, floating overlays, and multi-layer popups constantly disrupt student focus. DocCleaner eliminates distractions instantly, allowing you to focus purely on learning.
-
-CORE FEATURES (100% FREE FOREVER)
+Key Features
 
 1. Distraction-Free Study Reader
-• Automatically strips floating banners, upgrade nag bars, and promotional overlays.
-• Smooth continuous document viewer without jarring page popups.
+• Automatically hides floating banners and visual clutter as the document loads.
+• Smooth continuous viewer with a fixed top reader bar and real-time page counter.
 
-2. Mathematical A4 Print Engine
-• Solves Chrome's alternating blank page issue by normalizing document canvases to exact A4 printing dimensions (794px × 1123px).
-• Pre-renders pages smoothly to prevent blank sections during print spooling.
-• Pro-Tip: In Chrome's print dialog, set Margins to "None" and check "Background graphics" for crisp notes!
+2. Clean A4 Print Formatting
+• Normalizes document pages to standard A4 printing dimensions (794px × 1123px) to prevent alternating blank pages in Chrome.
+• Pre-renders pages smoothly with low memory usage to keep tabs responsive.
+• Tip: In Chrome's print dialog, set Margins to "None" and enable "Background graphics" for crisp PDFs.
 
-3. Local Study Shelf (Recent Documents & Starred Favorites)
-• Automatically remembers your recently cleaned documents (up to 25 items).
-• 1-Click Launch: Reopen any cleaned document directly into clean view.
-• Star / Favorite documents for fast revision before exams.
-• Stored 100% locally in your browser — zero tracking, zero server uploads.
+3. Local Study Shelf
+• Remembers up to 25 recently cleaned study documents locally in your browser.
+• Reopen any saved document directly into clean view with one click.
+• Star favorite notes for quick exam revision, remove single items, or clear your shelf anytime.
 
-4. Campus Lab & Library PC Mode
-• Studying on a public university workstation or library computer?
-• Enable "Lab PC Mode" to keep study history strictly in ephemeral session memory.
-• 1-Click "Clean & Burn Session" instantly wipes local cache and document cookies when you finish your study session.
+4. One-Click Session & Cookie Cleanup
+• Clear transient promotional display states and cookies on supported study sites with a single click.
+• Includes a Lab PC session wipe option for shared library computers.
 
-5. 4-Language Interface
-• Switch between English, Vietnamese, Spanish, and French ([VN] [EN] [ES] [FR]) with zero page reload.
+5. Multi-Language Interface
+• Switch between English, Vietnamese, Spanish, and French directly from the popup without reloading the page.
 
-6. Pure Flat Graphic Design
-• High-contrast, clean typography inspired by functional editorial posters.
-• Zero heavy shadows, zero GPU blur effects, zero battery drain.
+6. Lightweight Flat Design
+• High-contrast typography without heavy shadows or GPU blur effects.
 
-SUPPORTED PLATFORMS (FREE)
-• Studocu (studocu.com, studocu.vn)
-• Scribd (scribd.com)
+How to Use
+1. Open a study document on Studocu or Scribd.
+2. DocCleaner cleans the visual clutter automatically.
+3. Click the compact bottom-right button or toolbar icon to open Clean Reader or format for A4 printing.
+4. Save as an A4 PDF or print directly for your notes.
 
-HOW TO USE
-1. Open any document on Studocu or Scribd.
-2. DocCleaner automatically cleans the visual clutter.
-3. Click the bottom-right floating button or popup icon to format for print or view in Clean Reader.
-4. Save as A4 PDF or print directly for your study binder!
+Privacy First
+• Runs 100% locally inside your browser with zero analytics, zero telemetry, and no external servers.
 
-PRIVACY & SECURITY FIRST
-• 100% Local Execution: Everything runs directly inside your browser.
-• Zero Tracking / Telemetry: No browsing history, document contents, or personal info is ever tracked, stored on servers, or transmitted.
-• Open Source: Fully transparent codebase audited for safety.
+Support & Links
+• Official URL: https://khanhnkq.github.io
+• Homepage: https://khanhnkq.github.io/DocCleaner/
+• Support & Issues: https://github.com/khanhnkq/DocCleaner/issues
+```
 
-SUPPORT & COMMUNITY
-• GitHub: https://github.com/khanhnkq/DocCleaner
-• Buy Me A Coffee: https://khanhnkq.quizken.com/buy-me-a-coffee
+#### Tiếng Việt (`vi`)
+```text
+DocCleaner là tiện ích đọc tài liệu miễn phí và mã nguồn mở giúp sinh viên có trải nghiệm học tập gọn gàng, tập trung hơn khi xem giáo trình, đề cương và bài giảng trên Studocu và Scribd.
 
-Release v1.8.0 — Full Study Shelf, Lab PC Mode, 4-Language i18n, and Day-0 Onboarding Tour.
+Vì sao sinh viên chọn DocCleaner
+Các banner quảng cáo, khung nổi và hộp thoại bật lên thường làm gián đoạn quá trình ôn tập. DocCleaner tự động dọn gọn bố cục trang để bạn tập trung hoàn toàn vào nội dung bài học.
+
+Tính năng nổi bật
+
+1. Trình Đọc Tập Trung (Clean Reader)
+• Tự động ẩn banner nổi và các thành phần gây nhiễu ngay khi trang tài liệu tải lên.
+• Thanh Reader Bar cố định kèm bộ đếm trang theo thời gian thực giúp theo dõi mạch đọc dễ dàng.
+
+2. Định Dạng In Chuẩn Khổ A4 (Không Trang Trắng)
+• Chuẩn hóa kích thước khung trang về đúng chuẩn in A4 (794px × 1123px), khắc phục tình trạng xen kẽ trang trắng khi in trên Chrome.
+• Nạp trước các trang mượt mà, tối ưu bộ nhớ để không gây giật lag trình duyệt.
+• Mẹo in đẹp: Trong hộp thoại in của Chrome, chọn Lề (Margins) là "Không có" (None) và bật "Đồ họa nền" (Background graphics).
+
+3. Góc Học Tập Cục Bộ (Study Shelf)
+• Tự động lưu tối đa 25 tài liệu bạn vừa dọn sạch ngay trên trình duyệt.
+• Mở lại bất kỳ tài liệu nào vào chế độ đọc sạch chỉ với một cú nhấp chuột.
+• Gắn sao tài liệu quan trọng để ôn thi nhanh, hoặc xóa từng mục và dọn sạch danh sách bất cứ lúc nào.
+
+4. Dọn Phiên & Cookie Chỉ Với 1 Click
+• Xóa nhanh trạng thái hiển thị quảng cáo và cookie phiên tạm thời trên các trang học tập được hỗ trợ.
+• Tích hợp chế độ dọn sạch phiên khi học trên máy tính thư viện hoặc phòng thực hành công cộng.
+
+5. Giao Diện Đa Ngôn Ngữ
+• Chuyển đổi nhanh giữa Tiếng Việt, Tiếng Anh, Tiếng Tây Ban Nha và Tiếng Pháp ngay trong popup mà không cần tải lại trang.
+
+6. Thiết Kế Tối Giản, Nhẹ Máy
+• Độ tương phản cao, chữ rõ nét, không hiệu ứng làm mờ nặng GPU hay gây hao pin laptop.
+
+Cách sử dụng
+1. Mở một tài liệu bất kỳ trên Studocu hoặc Scribd.
+2. DocCleaner sẽ tự động làm gọn giao diện trang.
+3. Bấm nút nổi nhỏ ở góc dưới bên phải hoặc biểu tượng tiện ích trên thanh công cụ để bật Clean Reader hoặc định dạng in A4.
+4. Lưu thành file PDF khổ A4 hoặc in trực tiếp để ôn tập.
+
+Quyền riêng tư
+• Xử lý 100% cục bộ trên trình duyệt của bạn, không theo dõi người dùng và không gửi dữ liệu ra máy chủ ngoài.
+
+Hỗ trợ & Liên kết
+• Website chính thức: https://khanhnkq.github.io
+• Trang chủ tiện ích: https://khanhnkq.github.io/DocCleaner/vi/
+• Báo lỗi & Hỗ trợ: https://github.com/khanhnkq/DocCleaner/issues
+```
+
+#### Español (`es`)
+```text
+DocCleaner es un lector gratuito y de código abierto diseñado para ofrecer a los estudiantes una lectura más limpia y sin distracciones al consultar apuntes, libros y guías en Studocu y Scribd.
+
+Por qué usar DocCleaner
+Los banners promocionales, ventanas emergentes y avisos flotantes interrumpen el estudio. DocCleaner ordena automáticamente el diseño de la página para que puedas concentrarte en aprender.
+
+Funciones principales
+
+1. Modo de lectura sin distracciones
+• Oculta automáticamente banners flotantes y elementos visuales molestos al cargar el documento.
+• Visor continuo con barra superior fija y contador de páginas en tiempo real.
+
+2. Formato de impresión A4 sin páginas en blanco
+• Ajusta las páginas del documento a dimensiones estándar A4 (794px × 1123px) para evitar páginas en blanco alternadas al imprimir desde Chrome.
+• Precarga las páginas de forma fluida con bajo consumo de memoria.
+• Consejo: en el diálogo de impresión de Chrome, elige Márgenes "Ninguno" y activa "Gráficos de fondo".
+
+3. Estantería de estudio local
+• Guarda hasta 25 documentos recientes directamente en tu navegador.
+• Vuelve a abrir cualquier apunte guardado en vista limpia con un solo clic.
+• Marca favoritos con estrella para repasar antes de los exámenes y gestiona tu lista fácilmente.
+
+4. Limpieza de sesión y cookies en 1 clic
+• Elimina cookies temporales y avisos intrusivos en los sitios educativos compatibles con un solo clic.
+• Incluye borrado rápido de sesión para ordenadores compartidos de biblioteca o laboratorio.
+
+5. Interfaz multilingüe
+• Cambia entre español, inglés, vietnamita y francés desde el menú emergente sin recargar la página.
+
+Cómo usarlo
+1. Abre cualquier apunte en Studocu o Scribd.
+2. DocCleaner limpia el diseño visual automáticamente.
+3. Haz clic en el botón flotante inferior derecho o en el icono de la barra para abrir el modo lectura o preparar la impresión A4.
+4. Guarda el resultado como PDF A4 o imprímelo directamente.
+
+Privacidad
+• Todo se ejecuta de forma 100% local en tu navegador, sin rastreo ni envío de datos a servidores externos.
+
+Soporte y enlaces
+• Sitio oficial: https://khanhnkq.github.io
+• Página del proyecto: https://khanhnkq.github.io/DocCleaner/
+• Soporte e incidencias: https://github.com/khanhnkq/DocCleaner/issues
+```
+
+#### Español — Latinoamérica (`es_419`)
+```text
+DocCleaner es una extensión gratuita y de código abierto creada para ayudar a los estudiantes a leer apuntes, guías y documentos con mayor comodidad en Studocu y Scribd.
+
+Estudia sin interrupciones
+Los avisos flotantes, banners promocionales y superposiciones distraen durante la preparación de exámenes. DocCleaner limpia la interfaz del documento al instante para mejorar tu concentración.
+
+Características principales
+
+1. Lector limpio para estudiar
+• Oculta automáticamente banners flotantes y elementos visuales innecesarios al abrir la página.
+• Incluye una barra superior fija con contador de páginas en tiempo real para una lectura continua.
+
+2. Impresión A4 sin hojas en blanco
+• Estandariza cada hoja al tamaño A4 (794px × 1123px) para evitar páginas en blanco intercaladas en Chrome.
+• Carga previa fluida con bajo uso de memoria para evitar bloqueos en la pestaña.
+• Sugerencia: al imprimir en Chrome, selecciona Márgenes "Ninguno" y marca "Gráficos de fondo".
+
+3. Historial de estudio local
+• Conserva hasta 25 documentos recientes en el almacenamiento local del navegador.
+• Reabre tus apuntes en vista limpia con un clic y destaca tus favoritos con estrella.
+• Puedes borrar elementos individuales o limpiar la lista cuando quieras.
+
+4. Limpieza rápida de sesión
+• Borra cookies temporales y avisos molestos en los portales compatibles con un clic.
+• Ideal para computadoras compartidas de biblioteca o laboratorio universitario.
+
+5. Varios idiomas disponibles
+• Alterna entre español, inglés, vietnamita y francés desde la ventana de la extensión sin recargar la pestaña.
+
+Cómo empezar
+1. Ingresa a un documento en Studocu o Scribd.
+2. DocCleaner ajustará la vista automáticamente.
+3. Pulsa el botón discreto en la esquina inferior derecha o el icono de la extensión para usar el lector limpio o preparar tu PDF A4.
+4. Guarda tus apuntes en PDF o envíalos a imprimir.
+
+Privacidad garantizada
+• Funciona 100% de manera local en tu navegador, sin telemetría ni servidores externos.
+
+Soporte y enlaces
+• Sitio oficial: https://khanhnkq.github.io
+• Página del proyecto: https://khanhnkq.github.io/DocCleaner/
+• Reportar errores: https://github.com/khanhnkq/DocCleaner/issues
+```
+
+#### Français (`fr`)
+```text
+DocCleaner est un lecteur gratuit et open source conçu pour offrir aux étudiants une lecture plus claire et sans distraction lors de la consultation de cours et de documents sur Studocu et Scribd.
+
+Pourquoi utiliser DocCleaner
+Les bannières promotionnelles et fenêtres superposées perturbent la concentration pendant les révisions. DocCleaner épure automatiquement la mise en page afin de vous laisser vous concentrer sur l'essentiel.
+
+Fonctionnalités principales
+
+1. Lecteur d'étude épuré
+• Masque automatiquement les bannières flottantes et éléments superflus dès le chargement du document.
+• Affichage fluide accompagné d'une barre supérieure fixe et d'un compteur de pages en direct.
+
+2. Mise en page A4 sans pages blanches
+• Normalise les pages au format A4 standard (794px × 1123px) afin d'éviter les pages blanches alternées lors de l'impression dans Chrome.
+• Préchargement fluide avec une consommation mémoire réduite.
+• Astuce : dans la fenêtre d'impression Chrome, réglez les marges sur « Aucune » et cochez « Graphiques d'arrière-plan ».
+
+3. Bibliothèque locale d'étude
+• Mémorise jusqu'à 25 documents récents localement dans votre navigateur.
+• Rouvrez vos cours en vue épurée en un clic, ajoutez des favoris pour les examens et gérez votre liste librement.
+
+4. Nettoyage de session en un clic
+• Efface les cookies temporaires et bannières persistantes sur les plateformes prises en charge d'un simple clic.
+• Inclut un mode de réinitialisation rapide pour les ordinateurs publics de bibliothèque.
+
+5. Interface multilingue
+• Passez du français à l'anglais, au vietnamien ou à l'espagnol depuis la fenêtre popup sans recharger la page.
+
+Mode d'emploi
+1. Ouvrez un document sur Studocu ou Scribd.
+2. DocCleaner nettoie l'affichage automatiquement.
+3. Cliquez sur le bouton discret en bas à droite ou sur l'icône de l'extension pour ouvrir le lecteur épuré ou formater en A4.
+4. Enregistrez en PDF A4 ou imprimez vos fiches.
+
+Confidentialité
+• Exécution 100% locale dans votre navigateur, sans suivi ni transfert de données vers des serveurs tiers.
+
+Support et liens
+• Site officiel : https://khanhnkq.github.io
+• Page du projet : https://khanhnkq.github.io/DocCleaner/
+• Signaler un problème : https://github.com/khanhnkq/DocCleaner/issues
 ```
 
 ---
@@ -112,14 +285,33 @@ Release v1.8.0 — Full Study Shelf, Lab PC Mode, 4-Language i18n, and Day-0 Onb
 
 | Permission | Type | Plain-English Justification for Google Reviewers |
 |:---|:---|:---|
-| `storage` | `permissions` | Used strictly to persist the user's interface language selection (EN, VI, ES, FR), Lab PC Mode state, and the local Study Shelf (up to 25 recent document titles and URLs) on the user's local device. No data is ever sent to external servers. |
-| `cookies` | `permissions` | Used exclusively by the "Clean & Burn" feature and layout cleaner to clear cached promotional display states and transient session cookies on supported domains (studocu.com, studocu.vn, scribd.com) so that the document renders cleanly and students on shared library PCs can erase their session data upon departure. |
+| `storage` | `permissions` | Used strictly to persist the user's interface language selection (EN, VI, ES, FR), Instant Clean Session toggle state (`dc_cookie_shield`), Lab PC Mode state, and the local Study Shelf (up to 25 recent document titles and URLs) on the user's local device. No data is ever sent to external servers. |
+| `declarativeNetRequestWithHostAccess` | `permissions` | Used strictly locally on the already-declared study host permissions (`studocu.com`, `studocu.vn`, `scribd.com`, explicitly excluding `doc-assets.studocu.com`) to strip tracking/session `Cookie` and `Set-Cookie` headers when the user's **Instant Clean Session** toggle is enabled, ensuring clean distraction-free reading on initial page load without race conditions. Users can disable it with 1 click in the popup to stay signed in. Zero user data is read, stored, or transmitted. |
+| `cookies` | `permissions` | Used exclusively by the Instant Clean Session cleaner and "Clean & Burn" feature to clear cached promotional display states and transient session cookies on supported domains (`studocu.com`, `studocu.vn`, `scribd.com`) so that documents render cleanly and students on shared library PCs can erase their session data upon departure. |
 | `scripting` | `permissions` | Used to dynamically inject reading-mode layout rules and document page normalization scripts into the active tab when the student activates the print format or clean reader mode. |
 | `activeTab` | `permissions` | Grants temporary access to the active document tab when the user clicks the extension action button or floating badge, allowing the extension to clean visual clutter and initiate print formatting on demand. |
-| `webNavigation` | `permissions` | Listens to navigation events (`onCommitted` / `onHistoryStateUpdated`) exclusively on supported study platforms to apply distraction-free reading styles at `document_start` before intrusive banners render. |
+| `webNavigation` | `permissions` | Listens to navigation events (`onBeforeNavigate`, `onCompleted`, `onHistoryStateUpdated`) exclusively on supported study platforms to apply distraction-free reading styles early and handle Single-Page Application (SPA) document switches cleanly. |
 | `*://*.studocu.com/*` | `host_permissions` | Enables reading mode stylesheets, banner removal, and print layout formatting on Studocu global document pages. |
 | `*://*.studocu.vn/*` | `host_permissions` | Enables reading mode stylesheets, banner removal, and print layout formatting on localized Vietnamese Studocu document pages. |
 | `*://*.scribd.com/*` | `host_permissions` | Enables reading mode stylesheets, banner removal, and print layout formatting on Scribd document pages. |
+
+### Ready-to-Paste `declarativeNetRequestWithHostAccess` Justification (Privacy Practices Tab)
+```text
+DocCleaner uses declarativeNetRequestWithHostAccess solely on the extension's existing study host permissions (studocu.com, studocu.vn, and scribd.com, excluding doc-assets.studocu.com) via a single local dynamic rule (ID 1001) that removes Cookie and Set-Cookie headers when the user's "Instant Clean Session" toggle is enabled. This prevents stale session/tracking cookies from triggering promotional overlays on first page load. Users can turn the toggle off with one click in the popup to keep their own logged-in sessions. No network requests, headers, or user data are ever logged or sent to any external server.
+```
+
+---
+
+## 2.5 What's New in v2.0.0 (Release Notes — EN / VI / ES / FR)
+
+- **English (`en`):**  
+  `v2.0.0 — Instant Clean Session Shield (race-free cookie cleanup with 1-click popup toggle to keep personal logins), seamless Studocu Next.js SPA document switching, HD scanned-PDF background preservation & real page numbering, upgraded CSS Module banner cleanup, and native 5-locale Chrome Web Store metadata (EN, VI, ES, ES-419, FR).`
+- **Tiếng Việt (`vi`):**  
+  `v2.0.0 — Tích hợp Lá chắn Tự động mở khóa phiên (chặn cookie theo dõi ngay khi tải trang kèm công tắc bật/tắt 1 chạm trong popup để giữ đăng nhập cá nhân), chuyển đổi tài liệu Next.js SPA trên Studocu mượt mà, bảo toàn ảnh nền HD cho PDF scan & số trang chính xác, dọn sạch banner mới và hỗ trợ _locales 5 ngôn ngữ trên Chrome Web Store.`
+- **Español (`es` / `es_419`):**  
+  `v2.0.0 — Nuevo escudo de Sesión Limpia Instantánea con interruptor en el popup para conservar tu cuenta si lo prefieres, cambio fluido entre documentos SPA en Studocu, preservación de fondos HD en PDF escaneados, limpieza actualizada de banners y metadatos nativos en 5 idiomas.`
+- **Français (`fr`):**  
+  `v2.0.0 — Nouveau bouclier Session Propre Instantanée avec interrupteur 1 clic dans le popup pour conserver votre connexion, navigation SPA fluide sur Studocu, préservation des arrière-plans HD des PDF scannés, nettoyage des nouvelles bannières et métadonnées natives en 5 langues.`
 
 ---
 
@@ -186,12 +378,13 @@ Release v1.8.0 — Full Study Shelf, Lab PC Mode, 4-Language i18n, and Day-0 Onb
 1. Open the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole).
 2. Click on **"DocCleaner"** item in your developer list.
 3. In the left navigation, click **"Package"** -> Click **"Upload new package"**.
-4. Select the generated file: `DocCleaner-v1.8.0.zip` (located in the project root or `dist/DocCleaner-v1.8.0.zip`).
+4. Select the generated file: `DocCleaner-v2.0.0.zip` (located in the project root or `dist/DocCleaner-v2.0.0.zip`).
 5. In the **"Store listing"** tab:
-   - Check Extension Name: `DocCleaner - Better Studocu & Scribd Reader (Free)`
-   - Verify Short Description and Detailed Description (copy from Section 1 above).
+   - Notice **Extension Name** and **Summary (Short Description)** are automatically populated per locale from `_locales/{en,vi,es,es_419,fr}/messages.json`.
+   - Use the **Language selector dropdown** (top-right of the Store listing page) to switch between `English`, `Vietnamese (Tiếng Việt)`, `Spanish (Español)`, `Spanish (Latin America)`, and `French (Français)`.
+   - Paste the matching **Detailed Description** from Section 1 into each language tab (Google does NOT read Detailed Description from `.zip` / `manifest.json`, so each language tab must be filled manually).
    - Ensure Category is `Productivity`.
-   - Verify screenshots and promotional tiles.
+   - Upload localized screenshots & promo tiles (`store-assets/en/` for English/ES/FR and `store-assets/vi/` for Tiếng Việt).
 6. In the **"Privacy"** tab:
    - Set Single Purpose to the text in Section 1.
    - Fill in Permissions Justifications from the table in Section 2.

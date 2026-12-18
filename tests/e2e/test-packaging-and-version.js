@@ -1,6 +1,6 @@
 /**
  * Tier 4 E2E Integration Tests: Packaging, Manifest Configuration & Version Lock
- * Coverage: Manifest V3 validation, strict version 1.8.0 lock, permissions audit, packaging pipeline with --no-bump.
+ * Coverage: Manifest V3 validation, strict version 2.0.0 lock, permissions audit, packaging pipeline with --no-bump.
  * Requirements: Plan §5.1, Survey Reports, Follow-up User Constraint
  */
 
@@ -35,7 +35,7 @@ async function runTests() {
   assert.ok(fs.existsSync(bumpScriptPath), 'scripts/bump-version.js must exist');
 
   // =========================================================================
-  // TIER 4: MANIFEST V3 CONFIGURATION & STRICT VERSION 1.8.0 LOCK
+  // TIER 4: MANIFEST V3 CONFIGURATION & STRICT VERSION 2.0.0 LOCK
   // =========================================================================
 
   await test('Tier 4: manifest.json is valid JSON and manifest_version is 3', async () => {
@@ -44,14 +44,34 @@ async function runTests() {
     assert.strictEqual(manifest.manifest_version, 3, 'Must be Manifest V3');
   });
 
-  await test('Tier 4: manifest.json version is strictly locked to "1.8.0"', async () => {
+  await test('Tier 4: manifest.json version is strictly locked to "2.0.0"', async () => {
     const raw = fs.readFileSync(manifestPath, 'utf8');
     const manifest = JSON.parse(raw);
     assert.strictEqual(
       manifest.version,
-      '1.8.0',
-      'Manifest version must be strictly 1.8.0 per user constraint (do NOT bump to 1.9.0)'
+      '2.0.0',
+      'Manifest version must be strictly 2.0.0'
     );
+  });
+
+  await test('Tier 4: manifest.json and _locales support multi-language Chrome Web Store metadata', async () => {
+    const raw = fs.readFileSync(manifestPath, 'utf8');
+    const manifest = JSON.parse(raw);
+    assert.strictEqual(manifest.default_locale, 'en', 'manifest.json must declare default_locale "en"');
+    assert.strictEqual(manifest.name, '__MSG_extName__', 'manifest.json name must use __MSG_extName__');
+    assert.strictEqual(manifest.description, '__MSG_extDescription__', 'manifest.json description must use __MSG_extDescription__');
+
+    const expectedLocales = ['en', 'vi', 'es', 'es_419', 'fr'];
+    const projectDir = path.resolve(__dirname, '../..');
+    for (const locale of expectedLocales) {
+      const msgPath = path.resolve(projectDir, '_locales', locale, 'messages.json');
+      assert.ok(fs.existsSync(msgPath), `Missing _locales/${locale}/messages.json`);
+      const msgs = JSON.parse(fs.readFileSync(msgPath, 'utf8'));
+      assert.ok(msgs.extName && typeof msgs.extName.message === 'string' && msgs.extName.message.length > 0, `Missing extName in ${locale}`);
+      assert.ok(msgs.extName.message.length <= 75, `extName exceeds 75 chars in ${locale} (${msgs.extName.message.length})`);
+      assert.ok(msgs.extDescription && typeof msgs.extDescription.message === 'string' && msgs.extDescription.message.length > 0, `Missing extDescription in ${locale}`);
+      assert.ok(msgs.extDescription.message.length <= 132, `extDescription exceeds 132 chars in ${locale} (${msgs.extDescription.message.length})`);
+    }
   });
 
   await test('Tier 4: Required permissions are declared in manifest.json', async () => {
@@ -64,6 +84,7 @@ async function runTests() {
     assert.ok(perms.includes('activeTab'), 'Missing "activeTab" permission');
     assert.ok(perms.includes('scripting'), 'Missing "scripting" permission');
     assert.ok(perms.includes('webNavigation'), 'Missing "webNavigation" permission');
+    assert.ok(perms.includes('declarativeNetRequestWithHostAccess'), 'Missing "declarativeNetRequestWithHostAccess" permission');
   });
 
   await test('Tier 4: Host permissions cover Studocu and Scribd domains', async () => {
@@ -84,17 +105,17 @@ async function runTests() {
   // TIER 4: SCRIPTS & PACKAGING PIPELINE WITH --no-bump
   // =========================================================================
 
-  await test('Tier 4: scripts/bump-version.js --no-bump preserves version 1.8.0', async () => {
+  await test('Tier 4: scripts/bump-version.js --no-bump preserves version 2.0.0', async () => {
     const out = execSync(`node "${bumpScriptPath}" --no-bump`, { encoding: 'utf8' });
     const raw = fs.readFileSync(manifestPath, 'utf8');
     const manifest = JSON.parse(raw);
-    assert.strictEqual(manifest.version, '1.8.0', 'Version must remain 1.8.0');
+    assert.strictEqual(manifest.version, '2.0.0', 'Version must remain 2.0.0');
   });
 
-  await test('Tier 4: scripts/package-extension.sh --no-bump produces DocCleaner-v1.8.0.zip', async () => {
+  await test('Tier 4: scripts/package-extension.sh --no-bump produces DocCleaner-v2.0.0.zip', async () => {
     const projectDir = path.resolve(__dirname, '../..');
-    const outputZipPath = path.resolve(projectDir, 'DocCleaner-v1.8.0.zip');
-    const distZipPath = path.resolve(projectDir, 'dist/DocCleaner-v1.8.0.zip');
+    const outputZipPath = path.resolve(projectDir, 'DocCleaner-v2.0.0.zip');
+    const distZipPath = path.resolve(projectDir, 'dist/DocCleaner-v2.0.0.zip');
 
     // Run packaging script with --no-bump
     const out = execSync(`bash "${packageScriptPath}" --no-bump`, {
@@ -104,11 +125,11 @@ async function runTests() {
 
     assert.ok(
       fs.existsSync(outputZipPath),
-      `DocCleaner-v1.8.0.zip must exist at root: ${outputZipPath}`
+      `DocCleaner-v2.0.0.zip must exist at root: ${outputZipPath}`
     );
     assert.ok(
       fs.existsSync(distZipPath),
-      `DocCleaner-v1.8.0.zip must exist in dist/: ${distZipPath}`
+      `DocCleaner-v2.0.0.zip must exist in dist/: ${distZipPath}`
     );
 
     const stat = fs.statSync(outputZipPath);
@@ -117,7 +138,7 @@ async function runTests() {
 
   await test('Tier 4: Packaged zip contains necessary extension files and excludes dev files', async () => {
     const projectDir = path.resolve(__dirname, '../..');
-    const outputZipPath = path.resolve(projectDir, 'DocCleaner-v1.8.0.zip');
+    const outputZipPath = path.resolve(projectDir, 'DocCleaner-v2.0.0.zip');
 
     const zipList = execSync(`unzip -l "${outputZipPath}"`, { encoding: 'utf8' });
 
@@ -127,6 +148,9 @@ async function runTests() {
     assert.ok(zipList.includes('popup.html'), 'ZIP must contain popup.html');
     assert.ok(zipList.includes('popup.css'), 'ZIP must contain popup.css');
     assert.ok(zipList.includes('popup.js'), 'ZIP must contain popup.js');
+    for (const locale of ['en', 'vi', 'es', 'es_419', 'fr']) {
+      assert.ok(zipList.includes(`_locales/${locale}/messages.json`), `ZIP must contain _locales/${locale}/messages.json`);
+    }
 
     // Excluded files
     assert.ok(
@@ -136,6 +160,7 @@ async function runTests() {
     assert.ok(!zipList.includes('docs/'), 'ZIP must NOT contain docs/');
     assert.ok(!zipList.includes('scripts/'), 'ZIP must NOT contain scripts/');
     assert.ok(!zipList.includes('.git/'), 'ZIP must NOT contain .git/');
+    assert.ok(!/\s\.git(\s|$)/m.test(zipList), 'ZIP must NOT contain worktree .git file');
     assert.ok(!zipList.includes('.github/'), 'ZIP must NOT contain .github/');
   });
 

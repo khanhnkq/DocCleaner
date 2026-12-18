@@ -69,7 +69,7 @@ const SUITES = [
     milestone: 'M4'
   },
   {
-    name: 'Packaging, Manifest & Version Lock (1.8.0)',
+    name: 'Packaging, Manifest & Version Lock (2.0.0)',
     file: 'e2e/test-packaging-and-version.js',
     type: 'e2e',
     tier: 'Tier 4',

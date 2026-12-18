@@ -2,8 +2,8 @@
 ### Lộ Trình Phát Triển Dài Hạn · Kiến Trúc Giữ Chân Người Dùng · Hệ Sinh Thái Học Tập Thông Minh
 
 > **Tài liệu chiến lược:** Dành cho đội ngũ phát triển DocCleaner & KapKap Studio  
-> **Cập nhật lần cuối:** 2026-11-20  
-> **Phiên bản hiện tại:** `v1.8.0`  
+> **Cập nhật lần cuối:** 2026-12-18  
+> **Phiên bản hiện tại:** `v2.0.0`  
 > **Mục tiêu quy mô:** Từ **~600 users** hiện tại ➔ **5.000 users** (6 tháng) ➔ **25.000+ Active Students** (12–18 tháng)  
 
 ---

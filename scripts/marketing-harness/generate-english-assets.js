@@ -1,5 +1,5 @@
 /**
- * DocCleaner v1.8.0 - English Marketing Assets Automated Generator
+ * DocCleaner v2.0.0 - English Marketing Assets Automated Generator
  * Generates:
  * 1. 5 English Chrome Web Store Screenshots (1280x800) in store-assets/en/
  * 2. English Marquee (1400x560) and Small Promo Tile (440x280) in store-assets/en/
@@ -142,7 +142,7 @@ const ENGLISH_SCREENSHOT_CONFIGS = [
             <span style="font-size: 11px; font-weight: 800; color: #5e6d8a;">PAGE 01 / 12</span>
           </div>
           <h2 style="font-size: 18px; font-weight: 900; color: #091b42; text-align: center; margin-bottom: 4px;">MACROECONOMICS EXAM SYLLABUS</h2>
-          <div style="font-size: 11px; text-align: center; color: #5e6d8a; margin-bottom: 16px;">Standardized A4 Format by DocCleaner v1.8.0</div>
+          <div style="font-size: 11px; text-align: center; color: #5e6d8a; margin-bottom: 16px;">Standardized A4 Format by DocCleaner v2.0.0</div>
           <div style="font-size: 12px; line-height: 1.7; color: #091b42; flex: 1;">
             <p style="margin-bottom: 8px;"><strong>Question 1:</strong> Analyze shifts in the IS-LM framework following an expansionary monetary policy shock under fixed exchange rates.</p>
             <p style="margin-bottom: 8px;"><strong>Question 2:</strong> Detail the Solow-Swan neoclassical growth model and calculate steady-state capital accumulation per effective worker.</p>
@@ -248,7 +248,7 @@ const ENGLISH_SCREENSHOT_CONFIGS = [
             <div style="border: 1px solid #091b42; border-radius: 9999px; padding: 2px 6px; font-size: 10px; font-weight: 800; background: #ffffff;">
               <span style="background: #091b42; color: #c6eb34; padding: 1px 4px; border-radius: 3px;">EN</span> VN ES FR
             </div>
-            <span style="background: #c6eb34; border: 1px solid #091b42; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px;">v1.8.0</span>
+            <span style="background: #c6eb34; border: 1px solid #091b42; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 6px;">v2.0.0</span>
           </div>
 
           <!-- Segmented Tab -->
@@ -538,7 +538,7 @@ function generateScreenshotFullHtml(cfg) {
     </div>
     <div class="header-right">
       <span class="brand-title">DocCleaner</span>
-      <span class="brand-version">v1.8.0</span>
+      <span class="brand-version">v2.0.0</span>
     </div>
   </div>
 
@@ -680,7 +680,7 @@ function generateEnglishMarqueeHtml() {
   </div>
   <div class="right-preview">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #091b42; padding-bottom: 10px;">
-      <span style="font-size: 16px; font-weight: 900; color: #091b42;">DocCleaner v1.8.0</span>
+      <span style="font-size: 16px; font-weight: 900; color: #091b42;">DocCleaner v2.0.0</span>
       <span style="background: #c6eb34; color: #091b42; font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 4px; border: 1px solid #091b42;">PRO READY</span>
     </div>
     <div style="background: #ffffff; border: 1.5px solid #091b42; border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 10px;">
@@ -883,7 +883,7 @@ const ENGLISH_SCENE_TEMPLATES = [
         <div style="width: 420px; background: #193582; border: 2.5px solid #091b42; border-radius: 20px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px;">
           <div style="background: #f6f7ef; border: 2px solid #091b42; border-radius: 12px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;">
             <span style="font-size: 18px; font-weight: 900; color: #091b42;">DocCleaner</span>
-            <span style="background: #c6eb34; color: #091b42; font-size: 12px; font-weight: 900; padding: 3px 8px; border-radius: 6px; border: 1px solid #091b42;">v1.8.0 PRO</span>
+            <span style="background: #c6eb34; color: #091b42; font-size: 12px; font-weight: 900; padding: 3px 8px; border-radius: 6px; border: 1px solid #091b42;">v2.0.0 PRO</span>
           </div>
           <div style="background: #ffffff; border: 1.5px solid #091b42; border-radius: 10px; padding: 12px; display: flex; align-items: center; gap: 12px;">
             <span style="width: 38px; height: 38px; background: #c6eb34; border: 2px solid #091b42; border-radius: 6px; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center;">ST</span>

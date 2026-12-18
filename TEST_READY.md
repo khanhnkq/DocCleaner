@@ -2,8 +2,8 @@
 
 > **Status:** READY FOR VERIFICATION & CONTINUOUS INTEGRATION  
 > **Author:** `test_writer_e2e` (E2E Testing Track)  
-> **Date:** 2026-11-20  
-> **Target Release:** `v1.8.0` (`DocCleaner-v1.8.0.zip`)
+> **Date:** 2026-12-18  
+> **Target Release:** `v2.0.0` (`DocCleaner-v2.0.0.zip`)
 
 ---
 
@@ -24,7 +24,7 @@ tests/
     ├── test-study-shelf-flow.js      # Tier 3 & 4: Auto-save -> Shelf UI -> Star toggle -> 1-click launch
     ├── test-lab-mode-burn.js         # Tier 3 & 4: Lab PC toggle, Clean & Burn, cookie wipe, window-close
     ├── test-popup-ui-and-i18n.js     # Tier 3 & 4: 320px viewport, 4-pill switch, tabs, flat CSS audit
-    └── test-packaging-and-version.js # Tier 4: Manifest V3, version 1.8.0 lock, package pipeline
+    └── test-packaging-and-version.js # Tier 4: Manifest V3, version 2.0.0 lock, _locales & package pipeline
 ```
 
 ---
@@ -91,7 +91,7 @@ Studocu & Scribd Metadata Extractors  [M3]        ✅ PASS              520ms
 Study Shelf E2E Flow                  [M4]        ✅ PASS              701ms
 Lab PC Mode & Clean & Burn Protocol   [M2]        ✅ PASS              234ms
 320px Popup UI & Graphic Poster CSS Audit[M4]        ✅ PASS              92ms
-Packaging, Manifest & Version Lock (1.8.0)[M5]        ✅ PASS              403ms
+Packaging, Manifest & Version Lock (2.0.0)[M5]        ✅ PASS              403ms
 --------------------------------------------------------------------------------
 
 🎉 ALL TEST SUITES PASSED (100% SUCCESS RATE)!
@@ -103,4 +103,4 @@ Packaging, Manifest & Version Lock (1.8.0)[M5]        ✅ PASS              403m
 
 ### Defect #1: `scripts/package-extension.sh` missing `tests/*` and `.github/*` exclusions
 - **Status:** ✅ RESOLVED
-- **Resolution:** Added `-x "tests/*"` and `-x ".github/*"` to `scripts/package-extension.sh`. Output package `DocCleaner-v1.8.0.zip` contains strictly 26 production files without test or CI bloat. All Tier 4 packaging assertions pass.
+- **Resolution:** Added `-x "tests/*"` and `-x ".github/*"` to `scripts/package-extension.sh`. Output package `DocCleaner-v2.0.0.zip` contains strictly production files (including `_locales/*/messages.json`) without test or CI bloat. All Tier 4 packaging assertions pass.

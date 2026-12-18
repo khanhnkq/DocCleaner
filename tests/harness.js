@@ -128,7 +128,7 @@ function createMockChrome(initialState = {}) {
             return JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
           }
         } catch (e) {}
-        return { version: '1.8.0', manifest_version: 3 };
+        return { version: '2.0.0', manifest_version: 3 };
       },
       getURL: (filePath) => `chrome-extension://doccleaner-mock-id/${filePath}`,
       setUninstallURL: async (url) => {

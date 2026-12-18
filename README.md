@@ -2,46 +2,53 @@
 
 An intelligent, lightweight Chrome Extension designed for a **better, distraction-free reading experience** and **clean print-friendly document formatting** on Studocu and Scribd — **100% Free**.
 
-Think of it as **"Reader Mode" for your study platforms** — like Pocket or Safari Reader, but tailored specifically for **Better Studocu** and **Better Scribd** document viewing.
+Think of it as **"Reader Mode" for academic study platforms**, tailored specifically for clean document viewing and distraction-free reading.
 
-> **Version:** `v1.8.0` (Better Studocu & Better Scribd Support · 100% Free)  
+> **Version:** `v2.0.0` (Studocu & Scribd Clean Reader · Free & Open Source)  
 > 🌐 **Official Website:** [https://khanhnkq.github.io/DocCleaner/](https://khanhnkq.github.io/DocCleaner/)
 
-![DocCleaner v1.8.0 Demo](assets/demo/doccleaner_demo.gif)
+![DocCleaner v2.0.0 Demo](assets/demo/doccleaner_demo.gif)
 
 ---
 
-## ✨ Key Features (100% Free)
+## ✨ Key Features
 
-### 1. 📖 Interactive Clean Reader Mode (v1.8)
+### 1. 📖 Interactive Clean Reader Mode (v2.0)
 - **Top Reader Bar:** Fixed status bar with real-time page counter (`Page X of Y`), direct "Print / Save PDF (A4)" button, and "Exit Clean View".
 - **Day-0 Onboarding Tour & First-Mile Guidance:** Automated 3-step welcome guide, first-run FAB pulse, and smart print dialog recommendations (Zero-blank A4 tips).
-- **Better Studocu Experience:** Automatically cleans the viewing canvas, removes intrusive promotional banners, and provides a focused study environment.
-- **Better Scribd Experience:** Strips visual clutter, hides cookie popups, and optimizes text clarity for seamless reading.
+- **Clean Studocu Viewing:** Automatically cleans the viewing canvas, removes intrusive promotional banners, and provides a focused study environment.
+- **Clean Scribd Viewing:** Strips visual clutter, hides cookie popups, and optimizes text clarity for seamless reading.
 - Seamless automatic detection for `studocu.com`, `studocu.vn`, and `scribd.com`.
 
-### 2. 🛡️ Clean, Distraction-Free Layout & Ultra-Light RAM Engine
-- **Instant Clean at `document_start`:** Minimizes floating overlays, promotional popups, and cookie consent backdrops (OneTrust, Didomi) before the page finishes loading.
-- **Transient Blob URL Engine (>90% RAM Savings):** Employs transient Blob URLs instead of heavy Base64 strings, eliminating tab freezing and browser lag on student laptops.
-- **Dynamic Interface Cleaner:** Detects and cleans disruptive floating elements and scroll prompts in real time.
+### 2. 📚 Smart Study Shelf & Starred Favorites
+- **Auto-Saved Local History:** Automatically remembers up to 25 recently cleaned documents in local browser storage (`chrome.storage.local`) with zero cloud tracking.
+- **Starred Favorites (Eviction Immunity):** Pin important exam notes with 1 click so they stay permanently accessible at the top of your Study Shelf.
+- **1-Click Launch & Clean Management:** Reopen any saved document directly, remove individual items, or clear the entire shelf with an inline confirmation bar.
 
-### 3. 📄 Smart Print Layout & A4 Document Formatter (Zero Blank Pages)
+### 3. 🛡️ Instant Clean Session Shield & Ultra-Light RAM Engine (New in v2.0)
+- **Race-Free Instant Clean Session (`declarativeNetRequestWithHostAccess`):** Automatically strips tracking/session cookies at the network layer on supported study domains so documents load cleanly on first open, with an instant 1-click popup toggle (`Instant Clean Session`) if you want to stay signed in.
+- **Smooth Next.js SPA Switching & Scanned-PDF HD Preservation:** Automatically refreshes stale SPA document metadata, resolves true page numbers, and preserves HD `bg{hex}.png` backgrounds for scanned PDFs.
+- **Instant Clean at `document_start`:** Minimizes floating overlays, CSS Module inline banners, and cookie consent backdrops (OneTrust, Didomi) before the page finishes loading.
+- **Transient Blob URL Engine (>90% RAM Savings):** Employs transient Blob URLs instead of heavy Base64 strings, eliminating tab freezing and browser lag on student laptops.
+
+### 4. 📄 Smart Print Layout & A4 Document Formatter (Zero Blank Pages)
 - Pre-renders document pages smoothly to eliminate blank sections and virtual scrolling artifacts.
 - Automatically calculates scaling and centers pages into clean, crisp, print-ready A4 dimensions (`210mm × 296mm`) with zero alternating blank pages.
 
-### 4. ⚡ 1-Click Floating Action Button & Reader Toolbar
-- Sleek floating action button positioned at the bottom-right corner.
+### 5. ⚡ 1-Click Compact Floating Action Button & Reader Toolbar
+- Sleek 44px compact floating action button positioned at the bottom-right corner.
 - One single click triggers the entire flow: Clean Layout ➔ Preload Pages ➔ A4 Centering ➔ Open Native Print Dialog without DOM destruction race conditions.
 
-### 5. 🌐 Dual-Language Support (English & Tiếng Việt)
-- Instant one-tap language switching between English and Vietnamese right inside the popup menu.
+### 6. 🌐 4-Language Support & Native Store Locales (EN, VI, ES, FR)
+- Instant one-tap language switching between **English**, **Tiếng Việt**, **Español**, and **Français** (`[VN] [EN] [ES] [FR]`) right inside the popup and welcome guide.
+- Native Chrome Extension `_locales` metadata (`en`, `vi`, `es`, `es_419`, `fr`) built into the extension package.
 
 ---
 
 ## 🛠 Installation Guide
 
 ### Option 1: Download `.zip` File (Recommended for Users)
-1. Download **`DocCleaner-v1.8.0.zip`** from [Releases](https://github.com/khanhnkq/DocCleaner/releases).
+1. Download **`DocCleaner-v2.0.0.zip`** from [Releases](https://github.com/khanhnkq/DocCleaner/releases).
 2. Extract the ZIP file to a local folder.
 3. Open `chrome://extensions/` ➔ Enable **Developer mode** in the top-right corner.
 4. Click **Load unpacked** and select the extracted folder.

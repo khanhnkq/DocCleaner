@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "DocCleaner - Đọc Studocu & Scribd Tốt Hơn (Miễn Phí)",
+    "description": "Extension name in Vietnamese (max 75 chars)"
+  },
+  "extDescription": {
+    "message": "Chế độ đọc tập trung và định dạng in A4 cho Studocu, Scribd. Dọn sạch banner gây nhiễu giúp ôn tập hiệu quả.",
+    "description": "Extension short description in Vietnamese (max 132 chars)"
+  },
+  "actionTitle": {
+    "message": "DocCleaner - Đọc Studocu & Scribd Tốt Hơn (Miễn Phí)",
+    "description": "Toolbar action button tooltip in Vietnamese"
+  }
+}
