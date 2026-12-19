@@ -152,6 +152,118 @@
     }
 
     /* Main Content Card */
+    .dc-recovery-notice {
+      background-color: var(--white);
+      border: var(--border-crisp);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dc-recovery-copy {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+
+    .dc-recovery-badge {
+      background-color: var(--lime);
+      color: var(--navy);
+      border: 1.5px solid var(--navy);
+      border-radius: 9999px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .dc-recovery-text {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.4;
+    }
+
+    .dc-recovery-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dc-recovery-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: var(--cream);
+      color: var(--navy);
+      border: var(--border-crisp);
+      border-radius: 9999px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .dc-recovery-btn:hover {
+      background-color: var(--navy);
+      color: var(--white);
+    }
+
+    .dc-recovery-btn-primary {
+      background-color: var(--navy);
+      color: var(--lime);
+    }
+
+    .dc-recovery-btn-primary:hover {
+      background-color: var(--primary-blue);
+      color: var(--white);
+    }
+
+    .dc-recovery-dismiss {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: transparent;
+      color: var(--slate);
+      border: 1.5px solid transparent;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .dc-recovery-dismiss:hover {
+      background-color: var(--cream);
+      color: var(--navy);
+      border-color: var(--navy);
+    }
+
+    .dc-recovery-btn:focus-visible,
+    .dc-recovery-dismiss:focus-visible {
+      outline: 2px solid var(--primary-blue);
+      outline-offset: 2px;
+    }
+
+    @media print {
+      #dc-recovery-notice {
+        display: none !important;
+      }
+    }
+
     .card {
       background-color: var(--white);
       border: var(--border-crisp);
@@ -685,6 +797,36 @@
       </div>
     </header>
 
+    <!-- Troubleshooting Recovery Notice -->
+    <aside id="dc-recovery-notice" class="dc-recovery-notice" role="status" aria-live="polite" aria-label="Quick Tip">
+      <div class="dc-recovery-copy">
+        <span class="dc-recovery-badge" id="i18n-recovery-label">Quick Tip</span>
+        <p class="dc-recovery-text" id="i18n-recovery-text">Page looks blurry or isn't working? Go Back or Reload the page — no need to uninstall DocCleaner.</p>
+      </div>
+      <div class="dc-recovery-actions">
+        <button type="button" class="dc-recovery-btn" data-dc-action="back">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7"></path>
+            <path d="M19 12H5"></path>
+          </svg>
+          <span id="i18n-recovery-back">Go Back</span>
+        </button>
+        <button type="button" class="dc-recovery-btn dc-recovery-btn-primary" data-dc-action="reload">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          <span id="i18n-recovery-reload">Reload</span>
+        </button>
+        <button type="button" id="dc-recovery-dismiss" class="dc-recovery-dismiss" data-dc-action="dismiss" aria-label="Dismiss notice" title="Dismiss notice">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
     <!-- Main Feedback Card -->
     <main class="card">
       <div class="header-block">
@@ -917,7 +1059,12 @@
         issueBtn: "Mở trang Báo lỗi nhanh",
         homeLink: "Trang chủ DocCleaner",
         coffeeLink: "Ủng hộ qua Buy Me A Coffee",
-        footerCopy: "DocCleaner là tiện ích mã nguồn mở miễn phí 100%."
+        footerCopy: "DocCleaner là tiện ích mã nguồn mở miễn phí 100%.",
+        recoveryNoticeLabel: "Mẹo xử lý nhanh",
+        recoveryNoticeText: "Trang bị mờ hoặc không hoạt động? Hãy bấm Quay lại (Back) hoặc Tải lại trang (Reload) — không cần gỡ DocCleaner.",
+        recoveryBackBtn: "Quay lại",
+        recoveryReloadBtn: "Tải lại",
+        recoveryDismissLabel: "Đóng thông báo"
       },
       en: {
         badgePill: "1-Tap Feedback",
@@ -968,7 +1115,12 @@
         issueBtn: "Open Quick Bug Report",
         homeLink: "DocCleaner Home",
         coffeeLink: "Support on Buy Me A Coffee",
-        footerCopy: "DocCleaner is a free and open-source project."
+        footerCopy: "DocCleaner is a free and open-source project.",
+        recoveryNoticeLabel: "Quick Tip",
+        recoveryNoticeText: "Page looks blurry or isn't working? Go Back or Reload the page — no need to uninstall DocCleaner.",
+        recoveryBackBtn: "Go Back",
+        recoveryReloadBtn: "Reload",
+        recoveryDismissLabel: "Dismiss notice"
       },
       es: {
         badgePill: "Opinión en 1 toque",
@@ -1019,7 +1171,12 @@
         issueBtn: "Reporte rápido de error",
         homeLink: "Inicio de DocCleaner",
         coffeeLink: "Apoyar en Buy Me A Coffee",
-        footerCopy: "DocCleaner es un proyecto gratuito y de código abierto."
+        footerCopy: "DocCleaner es un proyecto gratuito y de código abierto.",
+        recoveryNoticeLabel: "Consejo rápido",
+        recoveryNoticeText: "¿La página se ve borrosa o no responde? Vuelve atrás o recarga la página — no hace falta desinstalar DocCleaner.",
+        recoveryBackBtn: "Atrás",
+        recoveryReloadBtn: "Recargar",
+        recoveryDismissLabel: "Cerrar aviso"
       },
       fr: {
         badgePill: "Avis en 1 clic",
@@ -1070,7 +1227,12 @@
         issueBtn: "Signalement rapide de bug",
         homeLink: "Accueil DocCleaner",
         coffeeLink: "Soutenir sur Buy Me A Coffee",
-        footerCopy: "DocCleaner est un projet gratuit et open-source."
+        footerCopy: "DocCleaner est un projet gratuit et open-source.",
+        recoveryNoticeLabel: "Astuce rapide",
+        recoveryNoticeText: "Page floue ou bloquée ? Revenez en arrière ou rechargez la page — inutile de désinstaller DocCleaner.",
+        recoveryBackBtn: "Retour",
+        recoveryReloadBtn: "Recharger",
+        recoveryDismissLabel: "Fermer l'avis"
       }
     };
 
@@ -1166,6 +1328,21 @@
       setText('i18n-link-home', t.homeLink);
       setText('i18n-link-coffee', t.coffeeLink);
       setText('i18n-footer-copy', t.footerCopy);
+      setText('i18n-recovery-label', t.recoveryNoticeLabel);
+      setText('i18n-recovery-text', t.recoveryNoticeText);
+      setText('i18n-recovery-back', t.recoveryBackBtn);
+      setText('i18n-recovery-reload', t.recoveryReloadBtn);
+
+      const recoveryNotice = document.getElementById('dc-recovery-notice');
+      if (recoveryNotice) {
+        recoveryNotice.setAttribute('aria-label', t.recoveryNoticeLabel);
+      }
+
+      const recoveryDismiss = document.getElementById('dc-recovery-dismiss');
+      if (recoveryDismiss) {
+        recoveryDismiss.setAttribute('aria-label', t.recoveryDismissLabel);
+        recoveryDismiss.setAttribute('title', t.recoveryDismissLabel);
+      }
 
       for (const reasonId of REASON_IDS) {
         setText('i18n-reason-' + reasonId + '-title', t.reasons[reasonId].title);
@@ -1370,6 +1547,37 @@
       const form = document.getElementById('survey-form');
       if (form) {
         form.addEventListener('submit', handleFormSubmit);
+      }
+
+      const notice = document.getElementById('dc-recovery-notice');
+      if (notice) {
+        const backBtn = notice.querySelector('[data-dc-action="back"]');
+        if (backBtn) {
+          backBtn.addEventListener('click', () => {
+            try {
+              if (window.history && typeof window.history.back === 'function') {
+                window.history.back();
+              }
+            } catch (e) {}
+          });
+        }
+        const reloadBtn = notice.querySelector('[data-dc-action="reload"]');
+        if (reloadBtn) {
+          reloadBtn.addEventListener('click', () => {
+            try {
+              if (window.location && typeof window.location.reload === 'function') {
+                window.location.reload();
+              }
+            } catch (e) {}
+          });
+        }
+        const dismissBtn = notice.querySelector('[data-dc-action="dismiss"]');
+        if (dismissBtn) {
+          dismissBtn.addEventListener('click', () => {
+            notice.hidden = true;
+            notice.style.display = 'none';
+          });
+        }
       }
 
       // Auto-log initial uninstall event as soon as the page opens

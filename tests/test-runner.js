@@ -61,6 +61,14 @@ const SUITES = [
     milestone: 'M8'
   },
   {
+    name: 'Back/Reload Recovery Notice Across Pages',
+    file: 'unit/test-recovery-notice.js',
+    type: 'unit',
+    tier: 'Tier 1 & 2',
+    scenarios: ['All 17 Pages', '4-Locale i18n', 'A11y & Back/Reload/Dismiss'],
+    milestone: 'M9'
+  },
+  {
     name: 'Study Shelf E2E Flow',
     file: 'e2e/test-study-shelf-flow.js',
     type: 'e2e',

@@ -211,16 +211,44 @@
     return 'en';
   }
 
+  function getSharedT(lang, key) {
+    if (typeof window !== 'undefined' && typeof window.t === 'function') {
+      const val = window.t(lang, key);
+      if (val && val !== key) return val;
+    }
+    if (typeof globalThis !== 'undefined' && typeof globalThis.t === 'function') {
+      const val = globalThis.t(lang, key);
+      if (val && val !== key) return val;
+    }
+    return '';
+  }
+
   function applyLanguage(lang) {
     currentLang = normalizeLang(lang);
     const dict = translations[currentLang] || translations.en;
 
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
-      if (dict[key]) {
-        el.innerText = dict[key];
+      const val = (key && dict[key]) || (key && getSharedT(currentLang, key));
+      if (val) {
+        el.innerText = val;
       }
     });
+
+    const recoveryNotice = document.getElementById('dc-recovery-notice');
+    if (recoveryNotice) {
+      const label = getSharedT(currentLang, 'recoveryNoticeLabel');
+      if (label) recoveryNotice.setAttribute('aria-label', label);
+    }
+
+    const recoveryDismiss = document.getElementById('dc-recovery-dismiss');
+    if (recoveryDismiss) {
+      const dismissLabel = getSharedT(currentLang, 'recoveryDismissLabel');
+      if (dismissLabel) {
+        recoveryDismiss.title = dismissLabel;
+        recoveryDismiss.setAttribute('aria-label', dismissLabel);
+      }
+    }
 
     // Update language pills in header
     document.querySelectorAll('#langToggle .lang-opt').forEach((opt) => {
@@ -362,7 +390,44 @@
     });
   }
 
+  function setupRecoveryNotice() {
+    const notice = document.getElementById('dc-recovery-notice');
+    if (!notice || notice._dc_bound) return;
+    notice._dc_bound = true;
+
+    const backBtn = notice.querySelector('[data-dc-action="back"]');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        try {
+          if (typeof window !== 'undefined' && window.history && typeof window.history.back === 'function') {
+            window.history.back();
+          }
+        } catch (e) {}
+      });
+    }
+
+    const reloadBtn = notice.querySelector('[data-dc-action="reload"]');
+    if (reloadBtn) {
+      reloadBtn.addEventListener('click', () => {
+        try {
+          if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+            window.location.reload();
+          }
+        } catch (e) {}
+      });
+    }
+
+    const dismissBtn = notice.querySelector('[data-dc-action="dismiss"]');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        notice.hidden = true;
+        notice.style.display = 'none';
+      });
+    }
+  }
+
   // Initialize
+  setupRecoveryNotice();
   detectInitialLanguage();
   startAutoplay();
 })();

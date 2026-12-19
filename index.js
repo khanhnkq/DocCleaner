@@ -71,4 +71,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
     requestAnimationFrame(updateCounter);
   }
+
+  // 4. Troubleshooting Recovery Notice (Back / Reload / Dismiss)
+  const recoveryNotice = document.getElementById('dc-recovery-notice');
+  if (recoveryNotice && !recoveryNotice._dc_bound) {
+    recoveryNotice._dc_bound = true;
+
+    const backBtn = recoveryNotice.querySelector('[data-dc-action="back"]');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        try {
+          if (window.history && typeof window.history.back === 'function') {
+            window.history.back();
+          }
+        } catch (e) {}
+      });
+    }
+
+    const reloadBtn = recoveryNotice.querySelector('[data-dc-action="reload"]');
+    if (reloadBtn) {
+      reloadBtn.addEventListener('click', () => {
+        try {
+          if (window.location && typeof window.location.reload === 'function') {
+            window.location.reload();
+          }
+        } catch (e) {}
+      });
+    }
+
+    const dismissBtn = recoveryNotice.querySelector('[data-dc-action="dismiss"]');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        recoveryNotice.hidden = true;
+        recoveryNotice.style.display = 'none';
+      });
+    }
+  }
 });

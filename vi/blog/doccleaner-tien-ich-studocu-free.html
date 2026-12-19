@@ -91,6 +91,38 @@
     </div>
   </header>
 
+  <!-- Troubleshooting Recovery Notice -->
+  <aside id="dc-recovery-notice" class="dc-recovery-notice" role="status" aria-live="polite" aria-label="Mẹo xử lý nhanh">
+    <div class="dc-recovery-inner">
+      <div class="dc-recovery-copy">
+        <span class="dc-recovery-badge">Mẹo xử lý nhanh</span>
+        <p class="dc-recovery-text">Trang bị mờ hoặc không hoạt động? Hãy bấm Quay lại (Back) hoặc Tải lại trang (Reload) — không cần gỡ DocCleaner.</p>
+      </div>
+      <div class="dc-recovery-actions">
+        <button type="button" class="dc-recovery-btn" data-dc-action="back">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7"/>
+            <path d="M19 12H5"/>
+          </svg>
+          <span>Quay lại</span>
+        </button>
+        <button type="button" class="dc-recovery-btn dc-recovery-btn-primary" data-dc-action="reload">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+          <span>Tải lại</span>
+        </button>
+        <button type="button" id="dc-recovery-dismiss" class="dc-recovery-dismiss" data-dc-action="dismiss" aria-label="Đóng thông báo" title="Đóng thông báo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
   <main class="article-page">
     <div class="article-container">
       

@@ -472,6 +472,23 @@
         reportBugBtn.setAttribute('aria-label', tooltip);
       }
     }
+
+    const recoveryNotice = document.getElementById('dc-recovery-notice');
+    if (recoveryNotice) {
+      const noticeLabel = getT(norm, 'recoveryNoticeLabel');
+      if (noticeLabel) {
+        recoveryNotice.setAttribute('aria-label', noticeLabel);
+      }
+    }
+
+    const recoveryDismiss = document.getElementById('dc-recovery-dismiss');
+    if (recoveryDismiss) {
+      const dismissLabel = getT(norm, 'recoveryDismissLabel');
+      if (dismissLabel) {
+        recoveryDismiss.title = dismissLabel;
+        recoveryDismiss.setAttribute('aria-label', dismissLabel);
+      }
+    }
   }
 
   // Context & Tab Status
@@ -966,6 +983,67 @@
     await renderShelf();
   }
 
+  function setupRecoveryNotice() {
+    const notice = document.getElementById('dc-recovery-notice');
+    if (!notice || notice._dc_bound) return;
+    notice._dc_bound = true;
+
+    const backBtn = notice.querySelector('[data-dc-action="back"]');
+    if (backBtn) {
+      backBtn.addEventListener('click', async () => {
+        try {
+          if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.query) {
+            const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+            const tab = tabs && tabs[0];
+            if (tab && tab.id !== undefined) {
+              if (typeof chrome.tabs.goBack === 'function') {
+                await chrome.tabs.goBack(tab.id);
+                return;
+              }
+              if (chrome.scripting && typeof chrome.scripting.executeScript === 'function') {
+                await chrome.scripting.executeScript({
+                  target: { tabId: tab.id },
+                  func: () => window.history.back()
+                });
+                return;
+              }
+            }
+          }
+          if (typeof window !== 'undefined' && window.history && typeof window.history.back === 'function') {
+            window.history.back();
+          }
+        } catch (e) {}
+      });
+    }
+
+    const reloadBtn = notice.querySelector('[data-dc-action="reload"]');
+    if (reloadBtn) {
+      reloadBtn.addEventListener('click', async () => {
+        try {
+          if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.query) {
+            const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+            const tab = tabs && tabs[0];
+            if (tab && tab.id !== undefined && typeof chrome.tabs.reload === 'function') {
+              await chrome.tabs.reload(tab.id);
+              return;
+            }
+          }
+          if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+            window.location.reload();
+          }
+        } catch (e) {}
+      });
+    }
+
+    const dismissBtn = notice.querySelector('[data-dc-action="dismiss"]');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        notice.hidden = true;
+        notice.style.display = 'none';
+      });
+    }
+  }
+
   function initPopup() {
     setupLanguageSwitcher();
     setupSegmentedTabs();
@@ -973,6 +1051,7 @@
     setupLabMode();
     setupCookieShieldToggle();
     setupCleanAndBurn();
+    setupRecoveryNotice();
     setupActionButtons();
     loadInitialState();
   }
