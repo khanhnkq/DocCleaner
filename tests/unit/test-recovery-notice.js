@@ -1,14 +1,14 @@
 /**
  * Unit & Integration Tests: Back/Reload Troubleshooting Notice Across All DocCleaner Pages
  * Covers:
- * 1. i18n.js 4-locale (en, vi, es, fr) recovery notice dictionary keys & reassuring copy
+ * 1. i18n.js 4-locale (en, vi, es, fr) recovery notice dictionary keys (without unused Back/Reload button keys)
  * 2. All 17 user-facing DocCleaner HTML pages include #dc-recovery-notice with role="status",
- *    aria-live="polite", accessible Back/Reload/Dismiss buttons, and page-matching copy
- * 3. index.js runtime: Back, Reload, and Dismiss interactions on website/blog pages
- * 4. popup.js runtime: 4-locale dynamic switching + Back/Reload on active tab + Dismiss
- * 5. welcome.js runtime: 4-locale dynamic switching + Back/Reload/Dismiss interactions
- * 6. report.html & uninstall.html runtime: 4-locale switching + Back/Reload/Dismiss + zero innerHTML
- * 7. CSS compliance: pure flat zero-shadow/filter on popup.css & welcome.css, focus-visible & print hide in index.css
+ *    aria-live="polite", badge/message copy, and accessible Dismiss button — and ZERO Back/Reload buttons
+ * 3. index.js runtime: Dismiss interaction on website/blog pages without dead Back/Reload handlers
+ * 4. popup.js runtime: 4-locale dynamic switching + Dismiss without dead Back/Reload handlers
+ * 5. welcome.js runtime: 4-locale dynamic switching + Dismiss without dead Back/Reload handlers
+ * 6. report.html & uninstall.html runtime: 4-locale switching + Dismiss + zero innerHTML + zero dead Back/Reload handlers
+ * 7. CSS compliance: pure flat zero-shadow/filter, focus-visible on dismiss, print hide, and no dead .dc-recovery-btn rules
  */
 
 'use strict';
@@ -44,9 +44,12 @@ const ALL_DOCCLEANER_PAGES = [
 const RECOVERY_KEYS = [
   'recoveryNoticeLabel',
   'recoveryNoticeText',
-  'recoveryBackBtn',
-  'recoveryReloadBtn',
   'recoveryDismissLabel'
+];
+
+const REMOVED_RECOVERY_KEYS = [
+  'recoveryBackBtn',
+  'recoveryReloadBtn'
 ];
 
 function buildRecoveryNoticeElements(doc, opts = {}) {
@@ -66,24 +69,6 @@ function buildRecoveryNoticeElements(doc, opts = {}) {
   if (opts.useDataI18n) text.setAttribute('data-i18n', 'recoveryNoticeText');
   aside.appendChild(text);
 
-  const backBtn = doc.createElement('button');
-  backBtn.type = 'button';
-  backBtn.setAttribute('data-dc-action', 'back');
-  const backLabel = doc.createElement('span');
-  if (opts.useId) backLabel.id = 'i18n-recovery-back';
-  if (opts.useDataI18n) backLabel.setAttribute('data-i18n', 'recoveryBackBtn');
-  backBtn.appendChild(backLabel);
-  aside.appendChild(backBtn);
-
-  const reloadBtn = doc.createElement('button');
-  reloadBtn.type = 'button';
-  reloadBtn.setAttribute('data-dc-action', 'reload');
-  const reloadLabel = doc.createElement('span');
-  if (opts.useId) reloadLabel.id = 'i18n-recovery-reload';
-  if (opts.useDataI18n) reloadLabel.setAttribute('data-i18n', 'recoveryReloadBtn');
-  reloadBtn.appendChild(reloadLabel);
-  aside.appendChild(reloadBtn);
-
   const dismissBtn = doc.createElement('button');
   dismissBtn.type = 'button';
   dismissBtn.id = 'dc-recovery-dismiss';
@@ -91,7 +76,7 @@ function buildRecoveryNoticeElements(doc, opts = {}) {
   dismissBtn.setAttribute('aria-label', 'Dismiss notice');
   aside.appendChild(dismissBtn);
 
-  return { aside, badge, text, backBtn, backLabel, reloadBtn, reloadLabel, dismissBtn };
+  return { aside, badge, text, dismissBtn };
 }
 
 async function runTests() {
@@ -109,8 +94,8 @@ async function runTests() {
     }
   }
 
-  // 1. i18n.js dictionary coverage across all 4 locales
-  await test('i18n.js defines all 5 recovery notice keys across en, vi, es, fr with reassuring Back/Reload copy', () => {
+  // 1. i18n.js dictionary coverage across all 4 locales (no unused Back/Reload keys)
+  await test('i18n.js defines the 3 needed recovery notice keys across en, vi, es, fr and removes unused Back/Reload keys', () => {
     const i18n = require(path.join(ROOT_DIR, 'i18n.js'));
 
     for (const lang of ['en', 'vi', 'es', 'fr']) {
@@ -120,6 +105,13 @@ async function runTests() {
         assert.ok(
           typeof dict[key] === 'string' && dict[key].trim().length > 0,
           `Missing or empty i18n key "${key}" for locale "${lang}"`
+        );
+      }
+      for (const removedKey of REMOVED_RECOVERY_KEYS) {
+        assert.strictEqual(
+          dict[removedKey],
+          undefined,
+          `Unused i18n key "${removedKey}" should be removed for locale "${lang}"`
         );
       }
     }
@@ -136,8 +128,8 @@ async function runTests() {
     assert.ok(/gỡ|xóa/i.test(viText), `VI copy must reassure not to uninstall/delete: ${viText}`);
   });
 
-  // 2. All 17 DocCleaner HTML pages include semantic, accessible #dc-recovery-notice
-  await test('All 17 DocCleaner HTML pages include accessible #dc-recovery-notice with role="status", aria-live="polite", and Back/Reload/Dismiss buttons', () => {
+  // 2. All 17 DocCleaner HTML pages include semantic #dc-recovery-notice with Dismiss only (no Back/Reload buttons)
+  await test('All 17 DocCleaner HTML pages include accessible #dc-recovery-notice with badge, message, Dismiss button, and ZERO Back/Reload buttons', () => {
     for (const page of ALL_DOCCLEANER_PAGES) {
       const fullPath = path.join(ROOT_DIR, page.file);
       assert.ok(fs.existsSync(fullPath), `Missing page ${page.file}`);
@@ -148,16 +140,20 @@ async function runTests() {
         `${page.file} must include <aside id="dc-recovery-notice" role="status" aria-live="polite">`
       );
       assert.ok(
-        /<button[^>]*type="button"[^>]*data-dc-action="back"/i.test(html),
-        `${page.file} must include a <button type="button" data-dc-action="back"> control`
-      );
-      assert.ok(
-        /<button[^>]*type="button"[^>]*data-dc-action="reload"/i.test(html),
-        `${page.file} must include a <button type="button" data-dc-action="reload"> control`
+        /class="dc-recovery-badge"/i.test(html),
+        `${page.file} must include .dc-recovery-badge inside #dc-recovery-notice`
       );
       assert.ok(
         /<button[^>]*type="button"[^>]*data-dc-action="dismiss"[^>]*aria-label="[^"]+"/i.test(html),
         `${page.file} must include a <button type="button" data-dc-action="dismiss" aria-label="..."> control`
+      );
+      assert.ok(
+        !/data-dc-action="back"/i.test(html),
+        `${page.file} must NOT render data-dc-action="back" button`
+      );
+      assert.ok(
+        !/data-dc-action="reload"/i.test(html),
+        `${page.file} must NOT render data-dc-action="reload" button`
       );
 
       if (page.lang === 'vi') {
@@ -175,16 +171,15 @@ async function runTests() {
   });
 
   // 3. index.js runtime behavior (shared across all 13 website & blog pages)
-  await test('index.js wires Back, Reload, and Dismiss actions on #dc-recovery-notice', () => {
+  await test('index.js wires Dismiss cleanly on #dc-recovery-notice without dead Back/Reload handlers', () => {
+    const indexJsSource = fs.readFileSync(path.join(ROOT_DIR, 'index.js'), 'utf8');
+    assert.ok(!/data-dc-action="back"/i.test(indexJsSource), 'index.js must not contain dead Back handler');
+    assert.ok(!/data-dc-action="reload"/i.test(indexJsSource), 'index.js must not contain dead Reload handler');
+
     const mockDOM = createMockDOM({ url: 'https://khanhnkq.github.io/DocCleaner/vi/' });
     const doc = mockDOM.document;
     const notice = buildRecoveryNoticeElements(doc);
     doc.body.appendChild(notice.aside);
-
-    let backCalls = 0;
-    let reloadCalls = 0;
-    mockDOM.window.history.back = () => { backCalls++; };
-    mockDOM.window.location.reload = () => { reloadCalls++; };
 
     const sandbox = {
       window: mockDOM.window,
@@ -201,25 +196,19 @@ async function runTests() {
     runInSandbox(path.join(ROOT_DIR, 'index.js'), sandbox);
     doc.dispatchEvent({ type: 'DOMContentLoaded' });
 
-    notice.backBtn.click();
-    assert.strictEqual(backCalls, 1, 'Clicking Back in website notice must call window.history.back()');
-
-    notice.reloadBtn.click();
-    assert.strictEqual(reloadCalls, 1, 'Clicking Reload in website notice must call window.location.reload()');
-
     notice.dismissBtn.click();
     assert.strictEqual(notice.aside.hidden, true, 'Clicking Dismiss must set hidden=true on #dc-recovery-notice');
     assert.strictEqual(notice.aside.style.display, 'none', 'Clicking Dismiss must hide #dc-recovery-notice');
   });
 
-  // 4. popup.js runtime: 4-locale dynamic switching + active-tab Back/Reload + Dismiss
-  await test('popup.js localizes #dc-recovery-notice across all 4 locales and wires Back, Reload (active tab), and Dismiss', async () => {
+  // 4. popup.js runtime: 4-locale dynamic switching + Dismiss (no dead Back/Reload handlers)
+  await test('popup.js localizes #dc-recovery-notice across all 4 locales and wires Dismiss without dead Back/Reload handlers', async () => {
+    const popupJsSource = fs.readFileSync(path.join(ROOT_DIR, 'popup.js'), 'utf8');
+    assert.ok(!/data-dc-action="back"/i.test(popupJsSource), 'popup.js must not contain dead Back handler');
+    assert.ok(!/data-dc-action="reload"/i.test(popupJsSource), 'popup.js must not contain dead Reload handler');
+
     const mockChrome = createMockChrome({ local: { lang: 'vi' } });
     mockChrome.tabs._tabs = [{ id: 42, url: 'https://www.studocu.vn/vn/document/uni/doc/123', active: true }];
-    let goBackTabId = null;
-    let reloadTabId = null;
-    mockChrome.tabs.goBack = async (tabId) => { goBackTabId = tabId; };
-    mockChrome.tabs.reload = async (tabId) => { reloadTabId = tabId; };
 
     const mockDOM = createMockDOM({ url: 'chrome-extension://doccleaner-mock-id/popup.html' });
     const doc = mockDOM.document;
@@ -258,42 +247,31 @@ async function runTests() {
     await new Promise((r) => setTimeout(r, 40));
 
     // Initial VI localization
+    assert.strictEqual(notice.badge.innerText, 'Mẹo xử lý nhanh');
     assert.ok(notice.text.innerText.includes('Trang bị mờ'), `Expected VI notice text, got: ${notice.text.innerText}`);
-    assert.strictEqual(notice.backLabel.innerText, 'Quay lại');
-    assert.strictEqual(notice.reloadLabel.innerText, 'Tải lại');
     assert.strictEqual(notice.dismissBtn.getAttribute('aria-label'), 'Đóng thông báo');
 
     // Switch to French and verify live re-render
     doc.querySelector('[data-lang="fr"]').click();
     await new Promise((r) => setTimeout(r, 40));
+    assert.strictEqual(notice.badge.innerText, 'Astuce rapide');
     assert.ok(notice.text.innerText.includes('Page floue'), `Expected FR notice text, got: ${notice.text.innerText}`);
-    assert.strictEqual(notice.backLabel.innerText, 'Retour');
-    assert.strictEqual(notice.reloadLabel.innerText, 'Recharger');
     assert.strictEqual(notice.dismissBtn.getAttribute('aria-label'), "Fermer l'avis");
 
-    // Trigger Back, Reload, Dismiss
-    notice.backBtn.click();
-    await new Promise((r) => setTimeout(r, 30));
-    assert.strictEqual(goBackTabId, 42, 'Popup Back button must invoke chrome.tabs.goBack on active tab');
-
-    notice.reloadBtn.click();
-    await new Promise((r) => setTimeout(r, 30));
-    assert.strictEqual(reloadTabId, 42, 'Popup Reload button must invoke chrome.tabs.reload on active tab');
-
+    // Trigger Dismiss
     notice.dismissBtn.click();
     assert.strictEqual(notice.aside.hidden, true, 'Popup Dismiss button must hide #dc-recovery-notice');
   });
 
-  // 5. welcome.js runtime: 4-locale switching + Back/Reload/Dismiss
-  await test('welcome.js localizes #dc-recovery-notice across all 4 locales and wires Back, Reload, and Dismiss', async () => {
+  // 5. welcome.js runtime: 4-locale switching + Dismiss (no dead Back/Reload handlers)
+  await test('welcome.js localizes #dc-recovery-notice across all 4 locales and wires Dismiss without dead Back/Reload handlers', async () => {
+    const welcomeJsSource = fs.readFileSync(path.join(ROOT_DIR, 'welcome.js'), 'utf8');
+    assert.ok(!/data-dc-action="back"/i.test(welcomeJsSource), 'welcome.js must not contain dead Back handler');
+    assert.ok(!/data-dc-action="reload"/i.test(welcomeJsSource), 'welcome.js must not contain dead Reload handler');
+
     const mockChrome = createMockChrome({ local: { lang: 'es' } });
     const mockDOM = createMockDOM({ url: 'chrome-extension://doccleaner-mock-id/welcome.html' });
     const doc = mockDOM.document;
-
-    let backCalls = 0;
-    let reloadCalls = 0;
-    mockDOM.window.history.back = () => { backCalls++; };
-    mockDOM.window.location.reload = () => { reloadCalls++; };
 
     const notice = buildRecoveryNoticeElements(doc, { useDataI18n: true });
     doc.body.appendChild(notice.aside);
@@ -318,23 +296,16 @@ async function runTests() {
     runInSandbox(path.join(ROOT_DIR, 'welcome.js'), sandbox);
     await new Promise((r) => setTimeout(r, 40));
 
+    assert.strictEqual(notice.badge.innerText, 'Consejo rápido');
     assert.ok(notice.text.innerText.includes('borrosa'), `Expected ES notice text on welcome.html, got: ${notice.text.innerText}`);
-    assert.strictEqual(notice.backLabel.innerText, 'Atrás');
-    assert.strictEqual(notice.reloadLabel.innerText, 'Recargar');
     assert.strictEqual(notice.dismissBtn.getAttribute('aria-label'), 'Cerrar aviso');
-
-    notice.backBtn.click();
-    assert.strictEqual(backCalls, 1, 'Welcome Back button must invoke window.history.back()');
-
-    notice.reloadBtn.click();
-    assert.strictEqual(reloadCalls, 1, 'Welcome Reload button must invoke window.location.reload()');
 
     notice.dismissBtn.click();
     assert.strictEqual(notice.aside.hidden, true, 'Welcome Dismiss button must hide #dc-recovery-notice');
   });
 
-  // 6. report.html & uninstall.html runtime: 4-locale switching + Back/Reload/Dismiss + zero innerHTML
-  await test('report.html and uninstall.html localize #dc-recovery-notice across all 4 locales and handle Back/Reload/Dismiss without innerHTML', () => {
+  // 6. report.html & uninstall.html runtime: 4-locale switching + Dismiss + zero innerHTML + zero dead Back/Reload handlers
+  await test('report.html and uninstall.html localize #dc-recovery-notice across all 4 locales and handle Dismiss without innerHTML or dead Back/Reload handlers', () => {
     const configCode = fs.readFileSync(path.join(ROOT_DIR, 'feedback-config.js'), 'utf8');
 
     for (const fileName of ['report.html', 'uninstall.html']) {
@@ -342,14 +313,10 @@ async function runTests() {
       const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/i);
       assert.ok(scriptMatch && scriptMatch[1], `${fileName} must have an inline <script>`);
       assert.ok(!scriptMatch[1].includes('innerHTML'), `${fileName} inline script must never use innerHTML`);
+      assert.ok(!/data-dc-action="back"|data-dc-action="reload"|recoveryBackBtn|recoveryReloadBtn/i.test(scriptMatch[1]), `${fileName} inline script must not contain dead Back/Reload handlers or keys`);
 
       const mockDOM = createMockDOM({ url: `https://khanhnkq.github.io/DocCleaner/${fileName}?v=2.1.0&lang=vi` });
       const doc = mockDOM.document;
-
-      let backCalls = 0;
-      let reloadCalls = 0;
-      mockDOM.window.history.back = () => { backCalls++; };
-      mockDOM.window.location.reload = () => { reloadCalls++; };
 
       for (const l of ['vi', 'en', 'es', 'fr']) {
         const b = doc.createElement('button');
@@ -381,48 +348,39 @@ async function runTests() {
       vm.runInContext(scriptMatch[1], ctx);
       doc.dispatchEvent({ type: 'DOMContentLoaded' });
 
+      assert.strictEqual(notice.badge.textContent, 'Mẹo xử lý nhanh');
       assert.ok(
         notice.text.textContent.includes('Trang bị mờ'),
         `${fileName} must render VI recovery notice text when ?lang=vi (got: ${notice.text.textContent})`
       );
-      assert.strictEqual(notice.backLabel.textContent, 'Quay lại');
-      assert.strictEqual(notice.reloadLabel.textContent, 'Tải lại');
       assert.strictEqual(notice.dismissBtn.getAttribute('aria-label'), 'Đóng thông báo');
 
       // Switch to English
       doc.querySelector('[data-lang="en"]').click();
+      assert.strictEqual(notice.badge.textContent, 'Quick Tip');
       assert.ok(
-        notice.text.textContent.includes("Page looks blurry"),
+        notice.text.textContent.includes('Page looks blurry'),
         `${fileName} must update recovery notice to EN on language switch`
       );
       assert.strictEqual(notice.dismissBtn.getAttribute('aria-label'), 'Dismiss notice');
 
-      // Verify actions
-      notice.backBtn.click();
-      assert.strictEqual(backCalls, 1, `${fileName} Back button must call window.history.back()`);
-
-      notice.reloadBtn.click();
-      assert.strictEqual(reloadCalls, 1, `${fileName} Reload button must call window.location.reload()`);
-
+      // Verify Dismiss
       notice.dismissBtn.click();
       assert.strictEqual(notice.aside.hidden, true, `${fileName} Dismiss button must hide #dc-recovery-notice`);
     }
   });
 
-  // 7. CSS audit: accessibility focus-visible, print hide, and Graphic Poster pure flat compliance
-  await test('index.css, popup.css, and welcome.css style .dc-recovery-notice with focus-visible, print hiding, and pure-flat compliance', () => {
+  // 7. CSS audit: accessibility focus-visible, print hide, pure flat compliance, and no dead .dc-recovery-btn rules
+  await test('index.css, popup.css, and welcome.css style .dc-recovery-notice with focus-visible, print hiding, pure-flat compliance, and no dead button styles', () => {
+    for (const cssFile of ['index.css', 'popup.css', 'welcome.css']) {
+      const css = fs.readFileSync(path.join(ROOT_DIR, cssFile), 'utf8');
+      assert.ok(css.includes('.dc-recovery-notice'), `${cssFile} must define .dc-recovery-notice styles`);
+      assert.ok(/\.dc-recovery-dismiss:focus-visible/i.test(css), `${cssFile} must style .dc-recovery-dismiss:focus-visible`);
+      assert.ok(!/\.dc-recovery-btn/i.test(css), `${cssFile} must not keep dead .dc-recovery-btn rules`);
+    }
+
     const indexCss = fs.readFileSync(path.join(ROOT_DIR, 'index.css'), 'utf8');
-    assert.ok(indexCss.includes('.dc-recovery-notice'), 'index.css must define .dc-recovery-notice styles');
-    assert.ok(/\.dc-recovery-[a-z-]+:focus-visible/i.test(indexCss), 'index.css must style :focus-visible for recovery controls');
     assert.ok(/@media\s+print[\s\S]*?dc-recovery-notice[\s\S]*?display:\s*none/i.test(indexCss), 'index.css must hide recovery notice in @media print');
-
-    const popupCss = fs.readFileSync(path.join(ROOT_DIR, 'popup.css'), 'utf8');
-    assert.ok(popupCss.includes('.dc-recovery-notice'), 'popup.css must define .dc-recovery-notice styles');
-    assert.ok(/\.dc-recovery-[a-z-]+:focus-visible/i.test(popupCss), 'popup.css must style :focus-visible for recovery controls');
-
-    const welcomeCss = fs.readFileSync(path.join(ROOT_DIR, 'welcome.css'), 'utf8');
-    assert.ok(welcomeCss.includes('.dc-recovery-notice'), 'welcome.css must define .dc-recovery-notice styles');
-    assert.ok(/\.dc-recovery-[a-z-]+:focus-visible/i.test(welcomeCss), 'welcome.css must style :focus-visible for recovery controls');
   });
 
   console.log(`\nAll ${testCount} assertions in test-recovery-notice.js passed successfully!`);

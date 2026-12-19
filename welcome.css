@@ -137,14 +137,13 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .dc-recovery-copy {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1 1 320px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -168,44 +167,6 @@ body {
   line-height: 1.4;
 }
 
-.dc-recovery-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.dc-recovery-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background-color: var(--bg-navy);
-  color: var(--card-white);
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 800;
-  padding: 6px 11px;
-  border-radius: 9999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.dc-recovery-btn:hover {
-  background-color: var(--card-white);
-  color: var(--text-navy);
-}
-
-.dc-recovery-btn-primary {
-  background-color: var(--accent-lime);
-  color: var(--text-navy);
-}
-
-.dc-recovery-btn-primary:hover {
-  background-color: var(--accent-lime-hover);
-  color: var(--text-navy);
-}
-
 .dc-recovery-dismiss {
   width: 28px;
   height: 28px;
@@ -216,6 +177,7 @@ body {
   color: var(--card-cream);
   border-radius: 9999px;
   cursor: pointer;
+  flex-shrink: 0;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -224,7 +186,6 @@ body {
   color: var(--card-white);
 }
 
-.dc-recovery-btn:focus-visible,
 .dc-recovery-dismiss:focus-visible {
   outline: 2px solid var(--accent-lime);
   outline-offset: 2px;

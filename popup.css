@@ -952,46 +952,6 @@ button.card-item:hover .card-body {
   flex-shrink: 0;
 }
 
-.dc-recovery-actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.dc-recovery-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  background-color: var(--white);
-  color: var(--navy);
-  border: 1.5px solid #091b42 !important;
-  border-radius: var(--radius-pill);
-  padding: 2px 7px;
-  font-family: inherit;
-  font-size: 9px;
-  font-weight: 800;
-  line-height: 1.2;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.dc-recovery-btn:hover {
-  background-color: var(--navy);
-  color: var(--white);
-}
-
-.dc-recovery-btn-primary {
-  background-color: var(--navy);
-  color: var(--lime);
-}
-
-.dc-recovery-btn-primary:hover {
-  background-color: var(--primary-blue);
-  color: var(--white);
-}
-
 .dc-recovery-dismiss {
   width: 20px;
   height: 20px;
@@ -1013,7 +973,6 @@ button.card-item:hover .card-body {
   border-color: #091b42 !important;
 }
 
-.dc-recovery-btn:focus-visible,
 .dc-recovery-dismiss:focus-visible {
   outline: 2px solid var(--primary-blue);
   outline-offset: 2px;

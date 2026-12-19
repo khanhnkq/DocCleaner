@@ -988,53 +988,6 @@
     if (!notice || notice._dc_bound) return;
     notice._dc_bound = true;
 
-    const backBtn = notice.querySelector('[data-dc-action="back"]');
-    if (backBtn) {
-      backBtn.addEventListener('click', async () => {
-        try {
-          if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.query) {
-            const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-            const tab = tabs && tabs[0];
-            if (tab && tab.id !== undefined) {
-              if (typeof chrome.tabs.goBack === 'function') {
-                await chrome.tabs.goBack(tab.id);
-                return;
-              }
-              if (chrome.scripting && typeof chrome.scripting.executeScript === 'function') {
-                await chrome.scripting.executeScript({
-                  target: { tabId: tab.id },
-                  func: () => window.history.back()
-                });
-                return;
-              }
-            }
-          }
-          if (typeof window !== 'undefined' && window.history && typeof window.history.back === 'function') {
-            window.history.back();
-          }
-        } catch (e) {}
-      });
-    }
-
-    const reloadBtn = notice.querySelector('[data-dc-action="reload"]');
-    if (reloadBtn) {
-      reloadBtn.addEventListener('click', async () => {
-        try {
-          if (typeof chrome !== 'undefined' && chrome.tabs && chrome.tabs.query) {
-            const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
-            const tab = tabs && tabs[0];
-            if (tab && tab.id !== undefined && typeof chrome.tabs.reload === 'function') {
-              await chrome.tabs.reload(tab.id);
-              return;
-            }
-          }
-          if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
-            window.location.reload();
-          }
-        } catch (e) {}
-      });
-    }
-
     const dismissBtn = notice.querySelector('[data-dc-action="dismiss"]');
     if (dismissBtn) {
       dismissBtn.addEventListener('click', () => {

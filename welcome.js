@@ -395,28 +395,6 @@
     if (!notice || notice._dc_bound) return;
     notice._dc_bound = true;
 
-    const backBtn = notice.querySelector('[data-dc-action="back"]');
-    if (backBtn) {
-      backBtn.addEventListener('click', () => {
-        try {
-          if (typeof window !== 'undefined' && window.history && typeof window.history.back === 'function') {
-            window.history.back();
-          }
-        } catch (e) {}
-      });
-    }
-
-    const reloadBtn = notice.querySelector('[data-dc-action="reload"]');
-    if (reloadBtn) {
-      reloadBtn.addEventListener('click', () => {
-        try {
-          if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
-            window.location.reload();
-          }
-        } catch (e) {}
-      });
-    }
-
     const dismissBtn = notice.querySelector('[data-dc-action="dismiss"]');
     if (dismissBtn) {
       dismissBtn.addEventListener('click', () => {

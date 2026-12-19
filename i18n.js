@@ -104,8 +104,6 @@
       reportBugTooltip: "Report an issue on this page",
       recoveryNoticeLabel: "Quick Tip",
       recoveryNoticeText: "Page looks blurry or isn't working? Go Back or Reload the page — no need to uninstall DocCleaner.",
-      recoveryBackBtn: "Go Back",
-      recoveryReloadBtn: "Reload",
       recoveryDismissLabel: "Dismiss notice"
     },
 
@@ -180,8 +178,6 @@
       reportBugTooltip: "Báo lỗi trang tài liệu này",
       recoveryNoticeLabel: "Mẹo xử lý nhanh",
       recoveryNoticeText: "Trang bị mờ hoặc không hoạt động? Hãy bấm Quay lại (Back) hoặc Tải lại trang (Reload) — không cần gỡ DocCleaner.",
-      recoveryBackBtn: "Quay lại",
-      recoveryReloadBtn: "Tải lại",
       recoveryDismissLabel: "Đóng thông báo"
     },
 
@@ -256,8 +252,6 @@
       reportBugTooltip: "Reportar un problema en esta página",
       recoveryNoticeLabel: "Consejo rápido",
       recoveryNoticeText: "¿La página se ve borrosa o no responde? Vuelve atrás o recarga la página — no hace falta desinstalar DocCleaner.",
-      recoveryBackBtn: "Atrás",
-      recoveryReloadBtn: "Recargar",
       recoveryDismissLabel: "Cerrar aviso"
     },
 
@@ -332,8 +326,6 @@
       reportBugTooltip: "Signaler un problème sur cette page",
       recoveryNoticeLabel: "Astuce rapide",
       recoveryNoticeText: "Page floue ou bloquée ? Revenez en arrière ou rechargez la page — inutile de désinstaller DocCleaner.",
-      recoveryBackBtn: "Retour",
-      recoveryReloadBtn: "Recharger",
       recoveryDismissLabel: "Fermer l'avis"
     }
   };

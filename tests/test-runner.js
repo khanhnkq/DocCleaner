@@ -65,7 +65,7 @@ const SUITES = [
     file: 'unit/test-recovery-notice.js',
     type: 'unit',
     tier: 'Tier 1 & 2',
-    scenarios: ['All 17 Pages', '4-Locale i18n', 'A11y & Back/Reload/Dismiss'],
+    scenarios: ['All 17 Pages', '4-Locale i18n', 'A11y & Dismiss'],
     milestone: 'M9'
   },
   {
