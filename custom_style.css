@@ -10,6 +10,7 @@ html, body {
    ========================================================================== */
 
 /* Studocu Ads & Overlays */
+[data-dc-hidden="1"],
 #upgrade-overlay,
 .banner-wrapper,
 [class*="inlineBannerWrapper"],
@@ -17,8 +18,33 @@ html, body {
 [class*="paywall-overlay"],
 [class*="PaywallOverlay"],
 [class*="paywall_overlay"],
+[class*="mobilePremiumBannerWrapper"],
+[class*="PremiumBannerWrapper"],
+[class*="blobContainer"],
+[class*="illustrationBannerWrapper"],
+[class*="topFloatingComponent"],
 .viewer-paywall-banner,
 .advertisement,
+.AdSlot,
+.adSlot,
+.ad-slot,
+.adWrapper,
+[class*="AdSlot"],
+[class*="adSlot"],
+[class*="ad-slot"],
+[class*="AdWrapper"],
+[class*="adWrapper"],
+.stickyAd,
+[class*="stickyAd"],
+.betweenPagesAd,
+[class*="betweenPagesAd"],
+[data-testid*="ad-slot"],
+[data-testid*="adSlot"],
+[data-testid*="ad-banner"],
+[data-testid*="advertisement"],
+[id*="refinery89"],
+[class*="refinery89"],
+[data-google-query-id],
 #onetrust-consent-sdk,
 .onetrust-pc-dark-filter,
 [id*="onetrust"],
@@ -64,6 +90,9 @@ iframe[id*="credential_picker"],
 iframe[src*="google"],
 iframe[src*="doubleclick"],
 iframe[src*="adnxs"],
+[id*="google_ads_iframe"],
+iframe[name*="google_ads_iframe"],
+ins.adsbygoogle,
 div[id*="google_ads"],
 div[class*="google-ad"],
 div[class*="ad_wrapper"],
@@ -77,6 +106,7 @@ div[class*="adsbygoogle"] {
     width: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
+    overflow: hidden !important;
 }
 
 /* Studocu Document Containers */

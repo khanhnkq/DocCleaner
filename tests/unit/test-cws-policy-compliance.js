@@ -236,6 +236,9 @@ async function runTests() {
     assert.strictEqual(rootSha256, distSha256, 'DocCleaner-v2.1.0.zip and dist/DocCleaner-v2.1.0.zip must be byte-for-byte identical');
 
     const zipList = execFileSync('unzip', ['-l', rootZip], { encoding: 'utf8' });
+    for (const required of ['manifest.json', 'background.js', 'content.js', 'sid-guard.js', 'custom_style.css']) {
+      assert.ok(zipList.includes(required), `DocCleaner-v2.1.0.zip must include ${required}`);
+    }
 
     const excluded = [
       'feedback-config.js',

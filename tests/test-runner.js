@@ -45,6 +45,30 @@ const SUITES = [
     milestone: 'M6'
   },
   {
+    name: 'Phase 2 Hydration-Safe Hiding & Overlay Selectors',
+    file: 'unit/test-hydration-and-overlays.js',
+    type: 'unit',
+    tier: 'Phase 2',
+    scenarios: ['SSR Hydration Safety', 'data-dc-hidden CSS', 'Residual Premium/Ad Selectors'],
+    milestone: 'P2-HYDRATION-OVERLAYS'
+  },
+  {
+    name: 'Phase 2 sid URL Guard & Cooldown Recovery',
+    file: 'unit/test-sid-guard.js',
+    type: 'unit',
+    tier: 'Phase 2',
+    scenarios: ['sid URL Hygiene', 'Blur Detection', '30s Cooldown Recovery', 'Manifest/Packaging Wiring'],
+    milestone: 'P2-SID-GUARD'
+  },
+  {
+    name: 'Phase 2 DNR sid Strip & Permission Lock',
+    file: 'unit/test-sid-dnr.js',
+    type: 'unit',
+    tier: 'Phase 2',
+    scenarios: ['DNR Rule 1001 + 1002', 'Atomic/Serialized Sync', 'Regex Pos/Neg'],
+    milestone: 'P2-SID-DNR'
+  },
+  {
     name: '1-Click Report Bug & report.html',
     file: 'unit/test-report-bug.js',
     type: 'unit',

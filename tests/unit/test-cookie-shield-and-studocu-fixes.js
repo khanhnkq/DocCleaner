@@ -116,10 +116,10 @@ async function runTests() {
     await new Promise((r) => setTimeout(r, 40));
 
     let rules = await mockChrome.declarativeNetRequest.getDynamicRules();
-    assert.strictEqual(rules.length, 1, 'Rule 1001 must be installed on boot by default');
+    assert.strictEqual(rules.length, 2, 'Rules 1001 and 1002 must be installed on boot by default');
 
-    const rule = rules[0];
-    assert.strictEqual(rule.id, 1001);
+    const rule = rules.find((r) => r.id === 1001);
+    assert.ok(rule, 'Rule 1001 must be present');
     assert.strictEqual(rule.priority, 1);
     assert.strictEqual(rule.action.type, 'modifyHeaders');
     assert.deepStrictEqual(rule.action.requestHeaders, [{ header: 'cookie', operation: 'remove' }]);
@@ -127,23 +127,28 @@ async function runTests() {
     assert.deepStrictEqual(rule.condition.requestDomains, ['studocu.com', 'studocu.vn', 'scribd.com']);
     assert.deepStrictEqual(rule.condition.excludedRequestDomains, ['doc-assets.studocu.com']);
     assert.deepStrictEqual(rule.condition.resourceTypes, ['main_frame', 'sub_frame', 'xmlhttprequest', 'other']);
+    const sidRule = rules.find((r) => r.id === 1002);
+    assert.ok(sidRule, 'Rule 1002 must be present');
 
-    // Verify onStartup and onInstalled also keep rule 1001 installed
-    await mockChrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [1001], addRules: [] });
+    // Verify onStartup and onInstalled also keep both rules installed
+    await mockChrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [1001, 1002], addRules: [] });
     await mockChrome.runtime.onStartup.dispatch();
     rules = await mockChrome.declarativeNetRequest.getDynamicRules();
-    assert.strictEqual(rules.length, 1, 'onStartup must re-install DNR rule 1001 when shield is enabled');
+    assert.strictEqual(rules.length, 2, 'onStartup must re-install DNR rules 1001 & 1002 when shield is enabled');
 
-    await mockChrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [1001], addRules: [] });
+    await mockChrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds: [1001, 1002], addRules: [] });
     await mockChrome.runtime.onInstalled.dispatch({ reason: 'update' });
     rules = await mockChrome.declarativeNetRequest.getDynamicRules();
-    assert.strictEqual(rules.length, 1, 'onInstalled must re-install DNR rule 1001 when shield is enabled');
+    assert.strictEqual(rules.length, 2, 'onInstalled must re-install DNR rules 1001 & 1002 when shield is enabled');
   });
 
   await test('background.js respects dc_cookie_shield: false on cold boot without installing rule 1001', async () => {
     const { mockChrome } = initBackground({
       local: { dc_cookie_shield: false },
-      dynamicRules: [{ id: 1001, priority: 1, action: { type: 'modifyHeaders' }, condition: {} }]
+      dynamicRules: [
+        { id: 1001, priority: 1, action: { type: 'modifyHeaders' }, condition: {} },
+        { id: 1002, priority: 2, action: { type: 'redirect' }, condition: {} }
+      ]
     });
     await new Promise((r) => setTimeout(r, 40));
     const rules = await mockChrome.declarativeNetRequest.getDynamicRules();
@@ -215,7 +220,7 @@ async function runTests() {
     ]);
     assert.strictEqual(r1, false, 'Failed queued sync should resolve false cleanly');
     assert.strictEqual(r2, true, 'Subsequent queued sync must still execute and succeed after prior failure');
-    assert.strictEqual((await mockChrome.declarativeNetRequest.getDynamicRules()).length, 1);
+    assert.strictEqual((await mockChrome.declarativeNetRequest.getDynamicRules()).length, 2);
   });
 
   // =========================================================================
@@ -232,14 +237,14 @@ async function runTests() {
     await new Promise((r) => setTimeout(r, 40));
 
     // Confirm initially ON
-    assert.strictEqual((await mockChrome.declarativeNetRequest.getDynamicRules()).length, 1);
+    assert.strictEqual((await mockChrome.declarativeNetRequest.getDynamicRules()).length, 2);
     assert.strictEqual(await sandbox.isCookieShieldEnabled(), true);
 
     // Turn OFF via storage.local.set -> triggers storage.onChanged
     await mockChrome.storage.local.set({ dc_cookie_shield: false });
     await new Promise((r) => setTimeout(r, 40));
 
-    assert.strictEqual((await mockChrome.declarativeNetRequest.getDynamicRules()).length, 0, 'Rule 1001 must be removed when dc_cookie_shield is false');
+    assert.strictEqual((await mockChrome.declarativeNetRequest.getDynamicRules()).length, 0, 'Rules 1001 & 1002 must be removed when dc_cookie_shield is false');
     assert.strictEqual(await sandbox.isCookieShieldEnabled(), false);
 
     // Attempting to clear cookies while shield is OFF must NOT remove logged-in user cookies
@@ -250,7 +255,7 @@ async function runTests() {
     // Turn back ON -> rule 1001 re-installed
     await mockChrome.storage.local.set({ dc_cookie_shield: true });
     await new Promise((r) => setTimeout(r, 40));
-    assert.strictEqual((await mockChrome.declarativeNetRequest.getDynamicRules()).length, 1, 'Rule 1001 must be re-installed when toggled back ON');
+    assert.strictEqual((await mockChrome.declarativeNetRequest.getDynamicRules()).length, 2, 'Rules 1001 & 1002 must be re-installed when toggled back ON');
   });
 
   // =========================================================================
@@ -596,7 +601,7 @@ async function runTests() {
     assert.deepStrictEqual(emptyUrlFallbacks, [], 'Empty URL must return empty fallback list');
   });
 
-  await test('content.js stripStudocuPaywallBanners removes new inline paywall cards while preserving .pf, .pc, .page-content, .t, img.bi', async () => {
+  await test('content.js stripStudocuPaywallBanners non-destructively hides new inline paywall cards (data-dc-hidden) while preserving .pf, .pc, .page-content, .t, img.bi', async () => {
     const mockDOM = createMockDOM();
     const { sandbox } = initContent(mockDOM);
     const stripFn = sandbox.stripStudocuPaywallBanners || sandbox.window.stripStudocuPaywallBanners;
@@ -639,6 +644,12 @@ async function runTests() {
     scannedWrapper.appendChild(nonBiAssetImg);
     pf.appendChild(scannedWrapper);
 
+    // Attach inside React SSR root (#__next) to verify hydration-safe non-removal
+    const nextRoot = mockDOM.document.createElement('div');
+    nextRoot.id = '__next';
+    nextRoot.appendChild(pf);
+    mockDOM.document.body.appendChild(nextRoot);
+
     stripFn(pf);
 
     assert.ok(pf.querySelector('.pc'), '.pc must be preserved');
@@ -646,9 +657,20 @@ async function runTests() {
     assert.ok(pf.querySelector('.t'), '.t text span must be preserved');
     assert.ok(pf.querySelector('img.bi'), 'img.bi must be preserved');
     assert.ok(pf.querySelector('img[src*="doc-assets.studocu.com"]'), 'Non-.bi doc-assets.studocu.com img must be preserved even inside a banner/paywall container');
-    assert.strictEqual(pf.querySelector('[class*="inlineBannerWrapper"]'), null, 'inlineBannerWrapper must be stripped');
-    assert.strictEqual(pf.querySelector('[class*="previewBanner"]'), null, 'previewBanner must be stripped');
-    assert.strictEqual(pf.querySelector('.unknown_module_card'), null, 'Out-of-focus / Become Premium sibling card must be stripped');
+    assert.strictEqual(nonBiAssetImg.getAttribute('data-dc-hidden'), null, 'Protected asset image must never be marked hidden');
+
+    const hiddenInline = pf.querySelector('[class*="inlineBannerWrapper"]');
+    const hiddenPreview = pf.querySelector('[class*="previewBanner"]');
+    const hiddenCard = pf.querySelector('.unknown_module_card');
+    assert.ok(hiddenInline, 'inlineBannerWrapper must remain connected (non-destructive hydration-safe hiding)');
+    assert.ok(hiddenPreview, 'previewBanner must remain connected (non-destructive hydration-safe hiding)');
+    assert.ok(hiddenCard, 'Out-of-focus / Become Premium sibling card must remain connected');
+    assert.strictEqual(hiddenInline.getAttribute('data-dc-hidden'), '1', 'inlineBannerWrapper must get data-dc-hidden="1"');
+    assert.strictEqual(hiddenPreview.getAttribute('data-dc-hidden'), '1', 'previewBanner must get data-dc-hidden="1"');
+    assert.strictEqual(hiddenCard.getAttribute('data-dc-hidden'), '1', 'Paywall text card must get data-dc-hidden="1"');
+    assert.strictEqual(hiddenInline.isConnected, true, 'SSR inlineBannerWrapper must stay connected');
+    assert.strictEqual(hiddenPreview.isConnected, true, 'SSR previewBanner must stay connected');
+    assert.strictEqual(hiddenCard.isConnected, true, 'SSR paywall card must stay connected');
   });
 
   await test('custom_style.css hides Studocu CSS Module banners and unblurs .page-content & blurred image wrappers without hiding core content', async () => {

@@ -55,6 +55,7 @@
       ],
       "js": [
         "i18n.js",
+        "sid-guard.js",
         "content.js"
       ],
       "run_at": "document_end"

@@ -75,6 +75,14 @@ if [ -f "$OUTPUT_ZIP" ]; then
   echo "📋 Files included in package:"
   unzip -l "$OUTPUT_ZIP"
   echo ""
+  PACKAGE_FILES=$'\n'"$(unzip -Z1 "$OUTPUT_ZIP")"$'\n'
+  if [[ "$PACKAGE_FILES" == *$'\n'"sid-guard.js"$'\n'* ]]; then
+    echo "✅ sid-guard.js verified in package"
+  else
+    echo "❌ Error: sid-guard.js missing from package."
+    exit 1
+  fi
+  echo ""
   echo "🎉 Success! ${OUTPUT_ZIP} is ready to upload to Chrome Web Store Developer Dashboard!"
 else
   echo "❌ Error: Failed to create package."

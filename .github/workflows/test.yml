@@ -28,6 +28,7 @@ jobs:
           node -c scribd_handler.js
           node -c welcome.js
           node -c i18n.js
+          node -c sid-guard.js
           node -c scripts/bump-version.js
 
       - name: Run Full Test Runner (Unit & E2E)

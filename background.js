@@ -24,6 +24,9 @@ const LRU_MAX_SESSION = 15;
 const TARGET_DOMAINS = ['studocu.com', 'studocu.vn', 'scribd.com'];
 const COOKIE_SHIELD_STORAGE_KEY = 'dc_cookie_shield';
 const COOKIE_SHIELD_RULE_ID = 1001;
+const SID_STRIP_RULE_ID = 1002;
+const MANAGED_DNR_RULE_IDS = [COOKIE_SHIELD_RULE_ID, SID_STRIP_RULE_ID];
+const SID_STRIP_REGEX_FILTER = '^https?://([^/]+\\.)?studocu\\.(com|vn)/(?:[^?#]*/)?document/[^?#]*\\?(?:[^#]*&)?sid=';
 let cookieShieldSyncQueue = Promise.resolve();
 
 // =========================================================================
@@ -144,6 +147,58 @@ async function isCookieShieldEnabled() {
   }
 }
 
+function buildCookieShieldRule() {
+  return {
+    id: COOKIE_SHIELD_RULE_ID,
+    priority: 1,
+    action: {
+      type: 'modifyHeaders',
+      requestHeaders: [{ header: 'cookie', operation: 'remove' }],
+      responseHeaders: [{ header: 'set-cookie', operation: 'remove' }]
+    },
+    condition: {
+      requestDomains: ['studocu.com', 'studocu.vn', 'scribd.com'],
+      excludedRequestDomains: ['doc-assets.studocu.com'],
+      resourceTypes: ['main_frame', 'sub_frame', 'xmlhttprequest', 'other']
+    }
+  };
+}
+
+function buildSidStripRule() {
+  return {
+    id: SID_STRIP_RULE_ID,
+    priority: 2,
+    action: {
+      type: 'redirect',
+      redirect: {
+        transform: {
+          queryTransform: {
+            removeParams: ['sid']
+          }
+        }
+      }
+    },
+    condition: {
+      regexFilter: SID_STRIP_REGEX_FILTER,
+      isUrlFilterCaseSensitive: false,
+      resourceTypes: ['main_frame']
+    }
+  };
+}
+
+function buildCookieShieldRules() {
+  return [buildCookieShieldRule(), buildSidStripRule()];
+}
+
+function matchesSidStripUrl(urlString) {
+  if (typeof urlString !== 'string') return false;
+  try {
+    return new RegExp(SID_STRIP_REGEX_FILTER, 'i').test(urlString);
+  } catch (e) {
+    return false;
+  }
+}
+
 function syncCookieShieldRules(enabled) {
   const runSync = async () => {
     try {
@@ -159,27 +214,12 @@ function syncCookieShieldRules(enabled) {
 
       if (shouldEnable) {
         await chrome.declarativeNetRequest.updateDynamicRules({
-          removeRuleIds: [COOKIE_SHIELD_RULE_ID],
-          addRules: [
-            {
-              id: COOKIE_SHIELD_RULE_ID,
-              priority: 1,
-              action: {
-                type: 'modifyHeaders',
-                requestHeaders: [{ header: 'cookie', operation: 'remove' }],
-                responseHeaders: [{ header: 'set-cookie', operation: 'remove' }]
-              },
-              condition: {
-                requestDomains: ['studocu.com', 'studocu.vn', 'scribd.com'],
-                excludedRequestDomains: ['doc-assets.studocu.com'],
-                resourceTypes: ['main_frame', 'sub_frame', 'xmlhttprequest', 'other']
-              }
-            }
-          ]
+          removeRuleIds: MANAGED_DNR_RULE_IDS.slice(),
+          addRules: buildCookieShieldRules()
         });
       } else {
         await chrome.declarativeNetRequest.updateDynamicRules({
-          removeRuleIds: [COOKIE_SHIELD_RULE_ID],
+          removeRuleIds: MANAGED_DNR_RULE_IDS.slice(),
           addRules: []
         });
       }
@@ -586,6 +626,13 @@ if (typeof globalThis !== 'undefined') {
   globalThis.LRU_MAX_SESSION = LRU_MAX_SESSION;
   globalThis.TARGET_DOMAINS = TARGET_DOMAINS;
   globalThis.COOKIE_SHIELD_RULE_ID = COOKIE_SHIELD_RULE_ID;
+  globalThis.SID_STRIP_RULE_ID = SID_STRIP_RULE_ID;
+  globalThis.MANAGED_DNR_RULE_IDS = MANAGED_DNR_RULE_IDS;
+  globalThis.SID_STRIP_REGEX_FILTER = SID_STRIP_REGEX_FILTER;
+  globalThis.buildCookieShieldRule = buildCookieShieldRule;
+  globalThis.buildSidStripRule = buildSidStripRule;
+  globalThis.buildCookieShieldRules = buildCookieShieldRules;
+  globalThis.matchesSidStripUrl = matchesSidStripUrl;
   globalThis.isCookieShieldEnabled = isCookieShieldEnabled;
   globalThis.syncCookieShieldRules = syncCookieShieldRules;
   globalThis.recordRecentDocument = recordRecentDocument;
@@ -600,6 +647,13 @@ if (typeof self !== 'undefined') {
   self.LRU_MAX_SESSION = LRU_MAX_SESSION;
   self.TARGET_DOMAINS = TARGET_DOMAINS;
   self.COOKIE_SHIELD_RULE_ID = COOKIE_SHIELD_RULE_ID;
+  self.SID_STRIP_RULE_ID = SID_STRIP_RULE_ID;
+  self.MANAGED_DNR_RULE_IDS = MANAGED_DNR_RULE_IDS;
+  self.SID_STRIP_REGEX_FILTER = SID_STRIP_REGEX_FILTER;
+  self.buildCookieShieldRule = buildCookieShieldRule;
+  self.buildSidStripRule = buildSidStripRule;
+  self.buildCookieShieldRules = buildCookieShieldRules;
+  self.matchesSidStripUrl = matchesSidStripUrl;
   self.isCookieShieldEnabled = isCookieShieldEnabled;
   self.syncCookieShieldRules = syncCookieShieldRules;
   self.recordRecentDocument = recordRecentDocument;
@@ -615,6 +669,13 @@ if (typeof module !== 'undefined' && module.exports) {
     LRU_MAX_SESSION,
     TARGET_DOMAINS,
     COOKIE_SHIELD_RULE_ID,
+    SID_STRIP_RULE_ID,
+    MANAGED_DNR_RULE_IDS,
+    SID_STRIP_REGEX_FILTER,
+    buildCookieShieldRule,
+    buildSidStripRule,
+    buildCookieShieldRules,
+    matchesSidStripUrl,
     isCookieShieldEnabled,
     syncCookieShieldRules,
     recordRecentDocument,

@@ -287,6 +287,17 @@ class MockElement {
     this.attributes.id = val;
   }
 
+  get isConnected() {
+    let node = this;
+    while (node) {
+      if (this.ownerDocument && (node === this.ownerDocument.body || node === this.ownerDocument.head)) {
+        return true;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+
   get className() {
     return this.attributes.class || '';
   }

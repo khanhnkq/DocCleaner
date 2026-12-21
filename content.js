@@ -757,6 +757,39 @@ function getStudocuFallbackImageUrls(failedUrl, pageNum, pattern) {
     return fallbacks;
 }
 
+function isInsideHydrationProtectedRoot(el) {
+    if (!el) return false;
+    try {
+        if (typeof el.closest === 'function' && el.closest('#__next, #main-wrapper')) return true;
+        let node = el.parentElement;
+        while (node) {
+            if (node.id === '__next' || node.id === 'main-wrapper') return true;
+            node = node.parentElement;
+        }
+    } catch (e) {}
+    return false;
+}
+
+function hideElementNonDestructively(el) {
+    if (!el) return;
+    try {
+        el.setAttribute('data-dc-hidden', '1');
+    } catch (e) {}
+}
+
+function suppressElementForHydration(el) {
+    if (!el) return;
+    if (isInsideHydrationProtectedRoot(el)) {
+        hideElementNonDestructively(el);
+        return;
+    }
+    try {
+        el.remove();
+    } catch (e) {
+        hideElementNonDestructively(el);
+    }
+}
+
 function stripStudocuPaywallBanners(root) {
     if (!root || typeof root.querySelectorAll !== 'function') return;
     const CORE_CONTENT_SELECTOR = '.pf, .pc, .page-content, .t, img.bi, img[src*="doc-assets.studocu.com"]';
@@ -775,16 +808,22 @@ function stripStudocuPaywallBanners(root) {
         '.download-button-1',
         '.github-button',
         '[data-studocuhack]',
+        '.banner-wrapper',
         '[class*="inlineBannerWrapper"]',
         '[class*="previewBanner"]',
-        '[class*="paywall"]',
-        '[class*="banner"]',
-        '[class*="upgrade"]'
+        '[class*="paywall-overlay"]',
+        '[class*="PaywallOverlay"]',
+        '[class*="paywall_overlay"]',
+        '[class*="mobilePremiumBannerWrapper"]',
+        '[class*="PremiumBannerWrapper"]',
+        '[class*="illustrationBannerWrapper"]',
+        '[class*="topFloatingComponent"]',
+        '[class*="blobContainer"]'
     ].join(', ');
 
     root.querySelectorAll(bannerSelectors).forEach(el => {
         if (!isProtected(el)) {
-            try { el.remove(); } catch (e) {}
+            hideElementNonDestructively(el);
         }
     });
 
@@ -793,9 +832,109 @@ function stripStudocuPaywallBanners(root) {
         if (isProtected(el)) return;
         const text = (el.innerText || el.textContent || '').trim();
         if (text && paywallTextPattern.test(text)) {
-            try { el.remove(); } catch (e) {}
+            hideElementNonDestructively(el);
         }
     });
+}
+
+let sidGuardRunning = false;
+
+function getSidGuardApi() {
+    if (typeof window !== 'undefined' && window.DocCleanerSidGuard) return window.DocCleanerSidGuard;
+    if (typeof globalThis !== 'undefined' && globalThis.DocCleanerSidGuard) return globalThis.DocCleanerSidGuard;
+    return null;
+}
+
+function buildRelativeCleanUrl(cleanUrl) {
+    try {
+        const parsed = new URL(cleanUrl, window.location.href);
+        return parsed.pathname + parsed.search + parsed.hash;
+    } catch (e) {
+        return cleanUrl;
+    }
+}
+
+function applySidRecovery(result, nativeReplaceState) {
+    if (!result || !result.cleanUrl || !result.action || result.action === 'none') return;
+    if (result.action === 'reload-clean') {
+        if (typeof window !== 'undefined' && window.location && typeof window.location.replace === 'function') {
+            window.location.replace(result.cleanUrl);
+        }
+        return;
+    }
+    if (result.action === 'clean-history' && typeof nativeReplaceState === 'function') {
+        try {
+            const historyObj = window.history;
+            nativeReplaceState.call(historyObj, historyObj.state, '', buildRelativeCleanUrl(result.cleanUrl));
+        } catch (e) {}
+    }
+}
+
+function initSidGuard() {
+    if (typeof window === 'undefined' || !window.location) return;
+    const guard = getSidGuardApi();
+    if (!guard || typeof guard.evaluateSidRecovery !== 'function') return;
+    if (window.__dc_sid_guard_initialized) return;
+    window.__dc_sid_guard_initialized = true;
+
+    const historyObj = window.history;
+    const nativeReplaceState = historyObj && typeof historyObj.replaceState === 'function'
+        ? historyObj.replaceState
+        : null;
+
+    const runSidRecovery = () => {
+        if (sidGuardRunning) return;
+        sidGuardRunning = true;
+        try {
+            const href = window.location.href || '';
+            const state = typeof guard.detectBlurredStudocuState === 'function'
+                ? guard.detectBlurredStudocuState(document)
+                : null;
+            const result = guard.evaluateSidRecovery({ url: href, state: state, nowMs: Date.now() });
+            applySidRecovery(result, nativeReplaceState);
+        } catch (err) {
+            console.warn('[DocCleaner] sid guard recovery error:', err);
+        } finally {
+            sidGuardRunning = false;
+        }
+    };
+
+    if (historyObj && nativeReplaceState) {
+        historyObj.replaceState = function (...args) {
+            const baseHref = (typeof window !== 'undefined' && window.location && window.location.href)
+                ? window.location.href
+                : '';
+            const ret = nativeReplaceState.apply(this, args);
+            let nextHref = '';
+            try {
+                const target = args && args[2] !== undefined && args[2] !== null ? String(args[2]) : baseHref;
+                nextHref = new URL(target, baseHref || window.location.href).href;
+            } catch (e) {
+                nextHref = '';
+            }
+            if (!nextHref || sidGuardRunning) return ret;
+            if (!guard.isStudocuDocumentUrl(nextHref) || guard.stripSidFromUrl(nextHref) === nextHref) return ret;
+            sidGuardRunning = true;
+            try {
+                const state = guard.detectBlurredStudocuState(document);
+                const result = guard.evaluateSidRecovery({ url: nextHref, state: state, nowMs: Date.now() });
+                applySidRecovery(result, nativeReplaceState);
+            } catch (err) {
+                console.warn('[DocCleaner] sid guard replaceState error:', err);
+            } finally {
+                sidGuardRunning = false;
+            }
+            return ret;
+        };
+    }
+
+    if (typeof window.addEventListener === 'function') {
+        window.addEventListener('pageshow', (event) => {
+            if (event && event.persisted) runSidRecovery();
+        });
+    }
+
+    runSidRecovery();
 }
 
 // Global exports across browser window, sandbox context, and Node.js
@@ -809,6 +948,7 @@ if (typeof window !== 'undefined') {
     window.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
     window.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
     window.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
+    window.initSidGuard = initSidGuard;
     window.REPORT_BUG_BASE_URL = REPORT_BUG_BASE_URL;
     window.detectPageBlurred = detectPageBlurred;
     window.buildReportBugUrl = buildReportBugUrl;
@@ -825,6 +965,7 @@ if (typeof window !== 'undefined') {
     window.DocCleaner.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
     window.DocCleaner.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
     window.DocCleaner.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
+    window.DocCleaner.initSidGuard = initSidGuard;
     window.DocCleaner.detectPageBlurred = detectPageBlurred;
     window.DocCleaner.buildReportBugUrl = buildReportBugUrl;
     window.DocCleaner.openReportBugPage = openReportBugPage;
@@ -839,6 +980,7 @@ if (typeof globalThis !== 'undefined') {
     globalThis.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
     globalThis.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
     globalThis.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
+    globalThis.initSidGuard = initSidGuard;
     globalThis.REPORT_BUG_BASE_URL = REPORT_BUG_BASE_URL;
     globalThis.detectPageBlurred = detectPageBlurred;
     globalThis.buildReportBugUrl = buildReportBugUrl;
@@ -854,6 +996,7 @@ if (typeof this !== 'undefined') {
     this.resolveStudocuPageImageUrl = resolveStudocuPageImageUrl;
     this.getStudocuFallbackImageUrls = getStudocuFallbackImageUrls;
     this.stripStudocuPaywallBanners = stripStudocuPaywallBanners;
+    this.initSidGuard = initSidGuard;
     this.REPORT_BUG_BASE_URL = REPORT_BUG_BASE_URL;
     this.detectPageBlurred = detectPageBlurred;
     this.buildReportBugUrl = buildReportBugUrl;
@@ -872,12 +1015,16 @@ if (typeof module !== 'undefined' && module.exports) {
         resolveStudocuPageImageUrl,
         getStudocuFallbackImageUrls,
         stripStudocuPaywallBanners,
+        initSidGuard,
         REPORT_BUG_BASE_URL,
         detectPageBlurred,
         buildReportBugUrl,
         openReportBugPage
     };
 }
+
+// Initialize sid URL hygiene/recovery BEFORE observeSpaNavigation wraps history.replaceState
+initSidGuard();
 
 // Auto-record document on initial page load (debounced 500ms after DOM ready)
 if (typeof setTimeout !== 'undefined') {
@@ -1515,11 +1662,7 @@ function initStudocuAdBlocker() {
             document.querySelectorAll(sel).forEach(el => {
                 if (el.matches && el.matches('.pf, .pc, .page-content, .t, img.bi, img[src*="doc-assets.studocu.com"]')) return;
                 if (el.querySelector && el.querySelector('.pf, .pc, .page-content, .t, img.bi, img[src*="doc-assets.studocu.com"]')) return;
-                try {
-                    el.remove();
-                } catch (e) {
-                    el.style.display = 'none';
-                }
+                suppressElementForHydration(el);
             });
         });
 
