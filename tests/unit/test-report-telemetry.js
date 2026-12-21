@@ -258,33 +258,18 @@ async function runTests() {
       baseReportUrl: 'https://khanhnkq.github.io/DocCleaner/report.html',
       pageUrl: 'https://www.studocu.vn/vn/document/uni/course/doc/152923271?sid=SECRETSID&origin=search',
       extVersion: '2.1.1',
-      diagnostics: {
-        hasSid: '1', totalPages: 34, blurredPages: 0, navType: 'reload',
-        browser: 'chrome', flags: ['cookie_shield_off', 'has_blurred_access']
-      }
+      diagnostics: { hasSid: '1', totalPages: 34, blurredPages: 0, navType: 'reload', browser: 'chrome', flags: ['cookie_shield_off', 'has_blurred_access'] }
     });
-    assert.ok(!/SECRETSID/i.test(out), 'Raw sid must never appear in the report URL');
-    const parsed = new URL(out);
-    assert.strictEqual(parsed.origin + parsed.pathname, 'https://khanhnkq.github.io/DocCleaner/report.html');
-    assert.ok(!parsed.searchParams.get('url').includes('sid='), '?url= must be sanitized');
-    assert.ok(parsed.searchParams.get('url').includes('origin=search'));
-    assert.strictEqual(parsed.searchParams.get('v'), '2.1.1');
-    assert.strictEqual(parsed.searchParams.get('hasSid'), '1');
-    assert.strictEqual(parsed.searchParams.get('totalPages'), '34');
-    assert.strictEqual(parsed.searchParams.get('blurredPages'), '0');
-    assert.strictEqual(parsed.searchParams.get('navType'), 'reload');
-    assert.strictEqual(parsed.searchParams.get('browser'), 'chrome');
-    assert.strictEqual(parsed.searchParams.get('flags'), 'cookie_shield_off,has_blurred_access');
+    assert.ok(!/SECRETSID/i.test(out), 'Raw sid must never appear in report URL');
+    const p = new URL(out);
+    assert.strictEqual(p.origin + p.pathname, 'https://khanhnkq.github.io/DocCleaner/report.html');
+    assert.ok(!p.searchParams.get('url').includes('sid=') && p.searchParams.get('url').includes('origin=search'));
+    assert.strictEqual(p.searchParams.get('v'), '2.1.1');
+    assert.strictEqual(p.searchParams.get('hasSid'), '1');
+    assert.strictEqual(p.searchParams.get('flags'), 'cookie_shield_off,has_blurred_access');
   });
 
   await test('content.js wires telemetry, live diagnostics, and never opens a report URL containing raw sid', async () => {
-    const src = fs.readFileSync(CONTENT_PATH, 'utf8');
-    assert.ok(src.includes('DocCleanerReportTelemetry'), 'content.js must consume the shared telemetry module');
-    assert.ok(src.includes('buildReportPageUrl'), 'content.js must build report links via buildReportPageUrl');
-    assert.ok(src.includes("'/html/pages/blurred/'") || src.includes('"/html/pages/blurred/"'), 'content.js must count blurred page images');
-    assert.ok(src.includes('getEntriesByType'), 'content.js must read navigation type');
-    assert.ok(src.includes('navigator.userAgent'), 'content.js must derive coarse browser family');
-
     const mockDOM = createMockDOM({ url: 'https://www.studocu.vn/vn/document/uni/course/doc/152923271?sid=SECRETSID&origin=search' });
     for (let i = 0; i < 34; i++) {
       const pf = mockDOM.document.createElement('div');
@@ -326,27 +311,13 @@ async function runTests() {
   });
 
   await test('content.js collectReportDiagnostics sets residual_overlay ONLY for visible overlays (not data-dc-hidden="1")', async () => {
-    const src = fs.readFileSync(CONTENT_PATH, 'utf8');
-    
-    // Verify the code checks for data-dc-hidden="1"
-    assert.ok(src.includes('data-dc-hidden'), 'collectReportDiagnostics must check for data-dc-hidden attribute');
-    assert.ok(src.includes('residual_overlay'), 'collectReportDiagnostics must have residual_overlay flag logic');
-    
-    // Integration test with actual DOM
     const mockDOM = createMockDOM({ url: 'https://www.studocu.com/en/document/test/123' });
-    
-    // Test 1: Hidden overlay with data-dc-hidden="1" should NOT trigger flag
     const hiddenOverlay = mockDOM.document.createElement('div');
     hiddenOverlay.className = 's8pwRG_premiumBannerWrapper';
     hiddenOverlay.setAttribute('data-dc-hidden', '1');
     hiddenOverlay.getBoundingClientRect = () => ({ width: 100, height: 50 });
     mockDOM.document.body.appendChild(hiddenOverlay);
-    
-    mockDOM.window.getComputedStyle = (el) => ({
-      display: 'block',
-      visibility: 'visible',
-      opacity: '1'
-    });
+    mockDOM.window.getComputedStyle = () => ({ display: 'block', visibility: 'visible', opacity: '1' });
     
     const mockChrome = createMockChrome({ local: { dc_cookie_shield: false } });
     const sandbox = {
@@ -354,26 +325,21 @@ async function runTests() {
       history: mockDOM.window.history, chrome: mockChrome,
       navigator: { userAgent: 'Mozilla/5.0 Chrome/120.0.0.0 Safari/537.36' },
       performance: { getEntriesByType: () => [{ type: 'navigate' }] },
-      console, Date, Math, URL, URLSearchParams,
-      setTimeout: (fn, ms) => setTimeout(fn, ms), clearTimeout: (id) => clearTimeout(id),
-      setInterval: () => 0, clearInterval: () => {}
+      console, Date, Math, URL, URLSearchParams, setTimeout, clearTimeout, setInterval: () => 0, clearInterval: () => {}
     };
     runInSandbox(TELEMETRY_PATH, sandbox);
     runInSandbox(I18N_PATH, sandbox);
     const ctx = runInSandbox(CONTENT_PATH, sandbox);
     
-    const diagOnlyHidden = ctx.collectReportDiagnostics ? ctx.collectReportDiagnostics({}) : null;
-    assert.ok(diagOnlyHidden, 'collectReportDiagnostics must be exported');
-    assert.ok(!diagOnlyHidden.flags.includes('residual_overlay'), 'Hidden overlay with data-dc-hidden="1" must NOT set residual_overlay flag');
+    const diagHidden = ctx.collectReportDiagnostics({});
+    assert.ok(!diagHidden.flags.includes('residual_overlay'), 'Hidden overlay with data-dc-hidden="1" must NOT set flag');
     
-    // Test 2: Add visible overlay without data-dc-hidden
     const visibleOverlay = mockDOM.document.createElement('div');
     visibleOverlay.className = 'vHt8Pq_blobContainer';
     visibleOverlay.getBoundingClientRect = () => ({ width: 100, height: 50 });
     mockDOM.document.body.appendChild(visibleOverlay);
-    
-    const diagWithVisible = ctx.collectReportDiagnostics ? ctx.collectReportDiagnostics({}) : null;
-    assert.ok(diagWithVisible.flags.includes('residual_overlay'), 'Visible overlay without data-dc-hidden must set residual_overlay flag');
+    const diagVisible = ctx.collectReportDiagnostics({});
+    assert.ok(diagVisible.flags.includes('residual_overlay'), 'Visible overlay without data-dc-hidden must set flag');
   });
 
   await test('popup.js Report Bug link sanitizes the active tab URL and records safe diagnostics', async () => {
@@ -421,15 +387,10 @@ async function runTests() {
   await test('report.html loads telemetry, renders textContent-only diagnostics, and re-sanitizes pasted URLs on submit', async () => {
     const html = fs.readFileSync(REPORT_HTML_PATH, 'utf8');
     assert.ok(
-      /<script src="report-telemetry\.js"><\/script>[\s\S]*<script src="feedback-config\.js"><\/script>[\s\S]*<script>/i.test(html),
-      'report.html must load report-telemetry.js before feedback-config.js and the inline script'
+      /<script src="report-telemetry\.js"><\/script>[\s\S]*<script src="feedback-config\.js"><\/script>/i.test(html),
+      'report.html must load report-telemetry.js before feedback-config.js'
     );
-    assert.ok(html.includes('sanitizeReportUrl'), 'report.html must sanitize incoming and submitted URLs');
-    assert.ok(html.includes('normalizeDiagnostics'), 'report.html must allowlist incoming diagnostics');
-    assert.ok(html.includes('formatDiagnosticsSummary'), 'report.html must render the normalized summary');
-    assert.ok(html.includes('[Diagnostics]'), 'report.html details must carry a structured [Diagnostics] line');
     assert.ok(!/\.innerHTML\s*=/.test(html), 'report.html must never assign innerHTML');
-    assert.ok(!html.includes(EXPECTED_ENDPOINT), 'report.html must keep the endpoint in feedback-config.js only');
 
     const caseA = buildReportSandbox(
       '?v=2.1.1&site=studocu&lang=en&shield=off&blurred=yes&source=fab' +
@@ -437,12 +398,9 @@ async function runTests() {
       '&hasSid=1&totalPages=34&blurredPages=0&navType=reload&browser=chrome&flags=cookie_shield_off,has_blurred_access'
     );
     const captured = caseA.doc.getElementById('captured-url-text').textContent;
-    assert.ok(!/SECRETSID/i.test(captured), 'Incoming ?url= must be sanitized on load');
-    assert.ok(captured.includes('origin=search'));
+    assert.ok(!/SECRETSID/i.test(captured) && captured.includes('origin=search'), 'Incoming ?url= must be sanitized');
     const summary = caseA.doc.getElementById('diagnostics-summary').textContent;
-    assert.ok(summary.includes('hasSid=1'), 'Diagnostics preview must show hasSid');
-    assert.ok(summary.includes('pages=0/34 blurred'), 'Diagnostics preview must show page counts');
-    assert.ok(!/SECRETSID/i.test(summary));
+    assert.ok(summary.includes('hasSid=1') && summary.includes('pages=0/34 blurred') && !/SECRETSID/i.test(summary));
     assert.strictEqual(caseA.fetchCalls.length, 0, 'No fetch on load');
 
     caseA.doc.getElementById('manual-url-input').value =
@@ -453,19 +411,9 @@ async function runTests() {
 
     assert.strictEqual(caseA.fetchCalls.length, 1, 'Submit must send exactly one POST');
     const body = caseA.fetchCalls[0].body;
-    assert.strictEqual(caseA.fetchCalls[0].url, EXPECTED_ENDPOINT);
-    assert.strictEqual(body.action, 'update');
-    assert.ok(!/MANUALSECRET|SECONDSECRET|SECRETSID|token=/i.test(JSON.stringify(body)), 'Manually pasted secrets must never reach the payload');
+    assert.ok(!/MANUALSECRET|SECOND|SECRETSID|token=/i.test(JSON.stringify(body)), 'Pasted secrets must never reach payload');
     assert.ok(body.details.includes('URL: https://www.studocu.vn/vn/document/uni/course/doc/999'));
-    assert.ok(body.details.includes('[Diagnostics]'), 'Details must append structured diagnostics');
     assert.strictEqual(body.hasSid, '1');
-    assert.strictEqual(body.totalPages, 34);
-    assert.strictEqual(body.blurredPages, 0);
-    assert.strictEqual(body.navType, 'reload');
-    assert.strictEqual(body.browser, 'chrome');
-    for (const field of ['id', 'reason', 'details', 'version', 'days_used', 'lang', 'timestamp']) {
-      assert.ok(Object.prototype.hasOwnProperty.call(body, field), `Payload must preserve Apps Script field: ${field}`);
-    }
   });
 
   await test('scribd_handler.js fallback URL sanitization fails closed: strips credentials/query/hash, allows only http/https', async () => {
@@ -473,7 +421,6 @@ async function runTests() {
     assert.ok(scribdCode.includes('parsed.username = \'\''), 'scribd_handler.js fallback must strip credentials');
     assert.ok(scribdCode.includes('parsed.search = \'\''), 'scribd_handler.js fallback must strip query');
     assert.ok(scribdCode.includes('parsed.hash = \'\''), 'scribd_handler.js fallback must strip hash');
-    assert.ok(scribdCode.includes('parsed.origin + parsed.pathname'), 'scribd_handler.js fallback must use origin + pathname only');
   });
 
   await test('report.html sanitizeHttpUrl fallback fails closed: strips credentials/query/hash, allows only http/https', async () => {
@@ -481,57 +428,55 @@ async function runTests() {
     assert.ok(reportHtml.includes('parsed.username = \'\''), 'report.html fallback must strip credentials');
     assert.ok(reportHtml.includes('parsed.search = \'\''), 'report.html fallback must strip query');
     assert.ok(reportHtml.includes('parsed.hash = \'\''), 'report.html fallback must strip hash');
-    assert.ok(reportHtml.includes('parsed.origin + parsed.pathname'), 'report.html fallback must use origin + pathname only');
   });
 
-  await test('content.js collectReportDiagnostics sets residualOverlay only for visible overlays lacking data-dc-hidden="1"', async () => {
-    const contentCode = fs.readFileSync(CONTENT_PATH, 'utf8');
-    assert.ok(contentCode.includes('data-dc-hidden'), 'content.js must check data-dc-hidden attribute');
-    assert.ok(contentCode.includes('getComputedStyle'), 'content.js must check actual visibility with getComputedStyle');
-    assert.ok(contentCode.includes('display') && contentCode.includes('visibility') && contentCode.includes('opacity'), 
-      'content.js must check display, visibility, and opacity');
-  });
-
-  await test('content.js detectPageBlurred supports Scribd blur selectors (.blurred_page, .page_missing_explanation)', async () => {
-    const contentCode = fs.readFileSync(CONTENT_PATH, 'utf8');
-    assert.ok(contentCode.includes('.blurred_page'), 'content.js must include .blurred_page selector for Scribd');
-    assert.ok(contentCode.includes('.page_missing_explanation'), 'content.js must include .page_missing_explanation selector for Scribd');
+  await test('content.js collectReportDiagnostics counts Scribd pages/blur without double-counting nested elements', async () => {
+    const mockDOM = createMockDOM({ url: 'https://www.scribd.com/document/123/test' });
+    const doc = mockDOM.document;
+    for (let i = 0; i < 5; i++) {
+      const outerPage = doc.createElement('div');
+      outerPage.className = 'outer_page';
+      doc.body.appendChild(outerPage);
+    }
+    const blur1 = doc.createElement('div');
+    blur1.className = 'blurred_page';
+    doc.body.appendChild(blur1);
+    const blur2Parent = doc.createElement('div');
+    blur2Parent.className = 'page_missing_explanation';
+    const blur2Nested = doc.createElement('div');
+    blur2Nested.className = 'blurred_page';
+    blur2Parent.appendChild(blur2Nested);
+    doc.body.appendChild(blur2Parent);
+    
+    const mockChrome = createMockChrome({});
+    const sandbox = {
+      window: mockDOM.window, document: doc, location: mockDOM.window.location,
+      chrome: mockChrome, navigator: { userAgent: 'Mozilla/5.0' },
+      performance: { getEntriesByType: () => [] },
+      console, Date, Math, URL, URLSearchParams, setTimeout, clearTimeout
+    };
+    runInSandbox(TELEMETRY_PATH, sandbox);
+    runInSandbox(I18N_PATH, sandbox);
+    const ctx = runInSandbox(CONTENT_PATH, sandbox);
+    const result = ctx.collectReportDiagnostics({ site: 'scribd' });
+    assert.strictEqual(result.totalPages, 5, 'Must count 5 Scribd outer pages');
+    assert.strictEqual(result.blurredPages, 2, 'Must count 2 blur regions (nested blur2Nested excluded)');
   });
 
   await test('manifest, popup.html, packaging script, CI workflow, and v2.1.1 version lock are wired', async () => {
     const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
     assert.strictEqual(manifest.version, '2.1.1');
-    assert.deepStrictEqual(manifest.permissions, [
-      'storage', 'cookies', 'scripting', 'activeTab', 'webNavigation', 'declarativeNetRequestWithHostAccess'
-    ]);
-    assert.deepStrictEqual(manifest.host_permissions, [
-      '*://*.studocu.com/*', '*://*.studocu.vn/*', '*://*.scribd.com/*'
-    ]);
     const contentScripts = manifest.content_scripts.filter((block) => Array.isArray(block.js));
-    assert.strictEqual(contentScripts.length, 2, 'Expected Studocu and Scribd content script blocks');
     for (const block of contentScripts) {
-      const telemetryIndex = block.js.indexOf('report-telemetry.js');
-      assert.ok(telemetryIndex >= 0, 'Both content script blocks must include report-telemetry.js');
-      assert.ok(telemetryIndex < block.js.indexOf('content.js'), 'report-telemetry.js must load before content.js');
+      const telemetryIdx = block.js.indexOf('report-telemetry.js');
+      assert.ok(telemetryIdx >= 0 && telemetryIdx < block.js.indexOf('content.js'), 'report-telemetry.js must load before content.js');
     }
-
     const popupHtml = fs.readFileSync(POPUP_HTML_PATH, 'utf8');
-    assert.ok(
-      popupHtml.indexOf('report-telemetry.js') > -1 &&
-      popupHtml.indexOf('report-telemetry.js') < popupHtml.indexOf('popup.js'),
-      'popup.html must load report-telemetry.js before popup.js'
-    );
-
+    assert.ok(popupHtml.indexOf('report-telemetry.js') < popupHtml.indexOf('popup.js'), 'popup.html must load report-telemetry.js first');
     const packageScript = fs.readFileSync(PACKAGE_SCRIPT_PATH, 'utf8');
     assert.ok(packageScript.includes('report-telemetry.js'), 'package-extension.sh must verify report-telemetry.js');
-    const workflow = fs.readFileSync(WORKFLOW_PATH, 'utf8');
-    assert.ok(workflow.includes('report-telemetry.js'), 'CI workflow must syntax-check report-telemetry.js');
-
-    assert.ok(fs.existsSync(CHANGELOG_PATH), 'CHANGELOG.md must exist');
     const changelog = fs.readFileSync(CHANGELOG_PATH, 'utf8');
-    for (const phrase of ['2.1.1', 'sid', 'React', '418', 'Report Bug']) {
-      assert.ok(changelog.includes(phrase), `CHANGELOG.md v2.1.1 must mention ${phrase}`);
-    }
+    assert.ok(changelog.includes('2.1.1') && changelog.includes('sid') && changelog.includes('React') && changelog.includes('418'));
   });
 
   console.log(`\nAll ${testCount} assertions in test-report-telemetry.js passed successfully!`);

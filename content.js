@@ -97,9 +97,38 @@ function collectReportDiagnostics(opts = {}) {
     try {
         const doc = typeof document !== 'undefined' ? document : null;
         if (doc && typeof doc.querySelectorAll === 'function') {
-            totalPages = typeof opts.totalPages === 'number' ? opts.totalPages : doc.querySelectorAll('.pf').length;
-            const blurredImgs = doc.querySelectorAll('img[src*="/html/pages/blurred/"]');
-            blurredPages = blurredImgs ? blurredImgs.length : 0;
+            // Detect if on Scribd
+            const hostname = typeof location !== 'undefined' && location.hostname ? location.hostname : '';
+            const isScribd = (opts && opts.site === 'scribd') || /scribd\.com$/i.test(hostname);
+            
+            if (isScribd) {
+                // Scribd page counting: .outer_page first, fallback to .document_page
+                const outerPages = doc.querySelectorAll('.outer_page');
+                totalPages = outerPages.length || doc.querySelectorAll('.document_page').length;
+                
+                // Scribd blur counting: deduplicate nested .blurred_page, .page_missing_explanation
+                const blurCandidates = doc.querySelectorAll('.blurred_page, .page_missing_explanation');
+                let blurCount = 0;
+                for (let i = 0; i < blurCandidates.length; i++) {
+                    const candidate = blurCandidates[i];
+                    let hasAncestorMatch = false;
+                    let parent = candidate.parentElement;
+                    while (parent) {
+                        if (parent.classList && (parent.classList.contains('blurred_page') || parent.classList.contains('page_missing_explanation'))) {
+                            hasAncestorMatch = true;
+                            break;
+                        }
+                        parent = parent.parentElement;
+                    }
+                    if (!hasAncestorMatch) blurCount++;
+                }
+                blurredPages = blurCount;
+            } else {
+                // Studocu page counting (default)
+                totalPages = typeof opts.totalPages === 'number' ? opts.totalPages : doc.querySelectorAll('.pf').length;
+                const blurredImgs = doc.querySelectorAll('img[src*="/html/pages/blurred/"]');
+                blurredPages = blurredImgs ? blurredImgs.length : 0;
+            }
             
             // Check for visible residual overlays (not hidden with data-dc-hidden="1")
             const overlaySelectors = [
