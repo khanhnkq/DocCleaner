@@ -44,7 +44,7 @@
         }
       } catch (e) {}
     }
-    version = version || '2.1.1';
+    version = version || '2.1.2';
 
     const shieldState = (opts.shield === 'off' || opts.shield === false) ? 'off' : 'on';
     const browser = telemetry && typeof telemetry.detectBrowserFamily === 'function'

@@ -89,7 +89,7 @@ const SUITES = [
     file: 'unit/test-report-telemetry.js',
     type: 'unit',
     tier: 'Phase 3',
-    scenarios: ['Report URL Redaction', 'Allowlisted Diagnostics', 'v2.1.1 Sync'],
+    scenarios: ['Report URL Redaction', 'Allowlisted Diagnostics', 'v2.1.2 Sync'],
     milestone: 'P3-REPORT-TELEMETRY'
   },
   {
@@ -141,7 +141,7 @@ const SUITES = [
     milestone: 'M4'
   },
   {
-    name: 'Packaging, Manifest & Version Lock (2.1.1)',
+    name: 'Packaging, Manifest & Version Lock (2.1.2)',
     file: 'e2e/test-packaging-and-version.js',
     type: 'e2e',
     tier: 'Tier 4',

@@ -698,7 +698,7 @@
       <a href="https://khanhnkq.github.io/DocCleaner/" class="brand-group" aria-label="DocCleaner Home">
         <img src="icons/icon32.png" alt="DocCleaner Logo" width="26" height="26" class="brand-logo">
         <span class="brand-name">DocCleaner</span>
-        <span class="version-tag" id="version-badge">v2.1.1</span>
+        <span class="version-tag" id="version-badge">v2.1.2</span>
       </a>
 
       <div class="lang-switch" role="group" aria-label="Language Switcher">
@@ -1048,7 +1048,7 @@
     let selectedIssue = '';
     let isSubmitting = false;
     let queryContext = {
-      version: '2.1.1',
+      version: '2.1.2',
       site: 'other',
       url: '',
       shield: 'on',
@@ -1130,8 +1130,8 @@
 
     function parseContextParams() {
       const searchParams = new URLSearchParams(window.location.search);
-      const rawVersion = (searchParams.get('v') || '2.1.1').trim().slice(0, 20);
-      const safeVersion = rawVersion.replace(/[^0-9a-zA-Z._-]/g, '') || '2.1.1';
+      const rawVersion = (searchParams.get('v') || '2.1.2').trim().slice(0, 20);
+      const safeVersion = rawVersion.replace(/[^0-9a-zA-Z._-]/g, '') || '2.1.2';
       const rawSite = (searchParams.get('site') || '').toLowerCase().trim();
       const safeUrl = sanitizeHttpUrl(searchParams.get('url') || '');
       let safeSite = ['studocu', 'scribd', 'other'].includes(rawSite) ? rawSite : 'other';

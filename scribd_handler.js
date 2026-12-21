@@ -1443,10 +1443,10 @@
                 }
 
                 let shield = 'on';
-                let version = '2.1.1';
+                let version = '2.1.2';
                 try {
                     if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getManifest === 'function') {
-                        version = chrome.runtime.getManifest().version || '2.1.1';
+                        version = chrome.runtime.getManifest().version || '2.1.2';
                     }
                     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
                         const stored = await chrome.storage.local.get(['dc_cookie_shield']);

@@ -256,7 +256,7 @@ function buildReportBugUrl(opts = {}) {
             }
         } catch (e) {}
     }
-    version = version || '2.1.1';
+    version = version || '2.1.2';
 
     const site = opts.site || detectReportSite(rawUrlInput || (typeof window !== 'undefined' && window.location ? window.location.hostname : ''));
     const safeSite = ['studocu', 'scribd', 'other'].includes(site) ? site : 'other';

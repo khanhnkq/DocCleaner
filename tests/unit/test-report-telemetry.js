@@ -1,7 +1,7 @@
 /**
  * Phase 3 Unit & Integration Tests: Report Bug Privacy Redaction & Safe Allowlisted Diagnostics
  * Covers report-telemetry.js pure functions, content.js/popup.js/report.html wiring,
- * Apps Script payload compatibility, manifest/popup/package/workflow wiring, and v2.1.1 sync.
+ * Apps Script payload compatibility, manifest/popup/package/workflow wiring, and v2.1.2 sync.
  */
 
 'use strict';
@@ -214,18 +214,18 @@ async function runTests() {
   await test('normalizeDiagnostics enforces allowlists, integer bounds, dedupe, and never emits raw sid', async () => {
     const { normalizeDiagnostics } = loadTelemetry();
     const diag = normalizeDiagnostics({
-      extVersion: '2.1.1', hasSid: '1', totalPages: 999999, blurredPages: -7,
+      extVersion: '2.1.2', hasSid: '1', totalPages: 999999, blurredPages: -7,
       navType: 'reload', browser: 'chrome',
       flags: ['cookie_shield_off', 'cookie_shield_off', 'evil_flag', 'has_blurred_access', 'x', 'y', 'z', 'a', 'b']
     });
     assert.deepStrictEqual(diag, {
-      extVersion: '2.1.1', hasSid: '1', totalPages: 9999, blurredPages: 0,
+      extVersion: '2.1.2', hasSid: '1', totalPages: 9999, blurredPages: 0,
       navType: 'reload', browser: 'chrome', flags: ['cookie_shield_off', 'has_blurred_access']
     });
     assert.ok(!JSON.stringify(diag).includes('evil_flag'));
 
     const injected = normalizeDiagnostics({
-      extVersion: '2.1.1<script>alert(1)</script>', hasSid: 'sid=SECRET', totalPages: 'not-a-number',
+      extVersion: '2.1.2<script>alert(1)</script>', hasSid: 'sid=SECRET', totalPages: 'not-a-number',
       blurredPages: null, navType: 'reload<script>', browser: 'chrome<script>', flags: 'not-an-array'
     });
     assert.deepStrictEqual(
@@ -239,12 +239,12 @@ async function runTests() {
   await test('formatDiagnosticsSummary builds one compact line strictly from normalized diagnostics', async () => {
     const { formatDiagnosticsSummary } = loadTelemetry();
     const summary = formatDiagnosticsSummary({
-      extVersion: '2.1.1', hasSid: '1', totalPages: 34, blurredPages: 0,
+      extVersion: '2.1.2', hasSid: '1', totalPages: 34, blurredPages: 0,
       navType: 'reload', browser: 'chrome', flags: []
     });
-    assert.strictEqual(summary, 'v=2.1.1 | browser=chrome | nav=reload | hasSid=1 | pages=0/34 blurred | flags=none');
+    assert.strictEqual(summary, 'v=2.1.2 | browser=chrome | nav=reload | hasSid=1 | pages=0/34 blurred | flags=none');
     const injected = formatDiagnosticsSummary({
-      extVersion: '2.1.1\nSECRET', hasSid: 'SECRET', totalPages: 'x', blurredPages: 'y',
+      extVersion: '2.1.2\nSECRET', hasSid: 'SECRET', totalPages: 'x', blurredPages: 'y',
       navType: 'SECRET', browser: 'SECRET', flags: ['evil', 'cookie_shield_off']
     });
     assert.ok(!injected.includes('SECRET'));
@@ -257,14 +257,14 @@ async function runTests() {
     const out = buildReportPageUrl({
       baseReportUrl: 'https://khanhnkq.github.io/DocCleaner/report.html',
       pageUrl: 'https://www.studocu.vn/vn/document/uni/course/doc/152923271?sid=SECRETSID&origin=search',
-      extVersion: '2.1.1',
+      extVersion: '2.1.2',
       diagnostics: { hasSid: '1', totalPages: 34, blurredPages: 0, navType: 'reload', browser: 'chrome', flags: ['cookie_shield_off', 'has_blurred_access'] }
     });
     assert.ok(!/SECRETSID/i.test(out), 'Raw sid must never appear in report URL');
     const p = new URL(out);
     assert.strictEqual(p.origin + p.pathname, 'https://khanhnkq.github.io/DocCleaner/report.html');
     assert.ok(!p.searchParams.get('url').includes('sid=') && p.searchParams.get('url').includes('origin=search'));
-    assert.strictEqual(p.searchParams.get('v'), '2.1.1');
+    assert.strictEqual(p.searchParams.get('v'), '2.1.2');
     assert.strictEqual(p.searchParams.get('hasSid'), '1');
     assert.strictEqual(p.searchParams.get('flags'), 'cookie_shield_off,has_blurred_access');
   });
@@ -393,7 +393,7 @@ async function runTests() {
     assert.ok(!/\.innerHTML\s*=/.test(html), 'report.html must never assign innerHTML');
 
     const caseA = buildReportSandbox(
-      '?v=2.1.1&site=studocu&lang=en&shield=off&blurred=yes&source=fab' +
+      '?v=2.1.2&site=studocu&lang=en&shield=off&blurred=yes&source=fab' +
       '&url=' + encodeURIComponent('https://www.studocu.vn/vn/document/uni/course/doc/152923271?sid=SECRETSID&origin=search') +
       '&hasSid=1&totalPages=34&blurredPages=0&navType=reload&browser=chrome&flags=cookie_shield_off,has_blurred_access'
     );
@@ -463,9 +463,9 @@ async function runTests() {
     assert.strictEqual(result.blurredPages, 2, 'Must count 2 blur regions (nested blur2Nested excluded)');
   });
 
-  await test('manifest, popup.html, packaging script, CI workflow, and v2.1.1 version lock are wired', async () => {
+  await test('manifest, popup.html, packaging script, CI workflow, and v2.1.2 version lock are wired', async () => {
     const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
-    assert.strictEqual(manifest.version, '2.1.1');
+    assert.strictEqual(manifest.version, '2.1.2');
     const contentScripts = manifest.content_scripts.filter((block) => Array.isArray(block.js));
     for (const block of contentScripts) {
       const telemetryIdx = block.js.indexOf('report-telemetry.js');
@@ -476,7 +476,7 @@ async function runTests() {
     const packageScript = fs.readFileSync(PACKAGE_SCRIPT_PATH, 'utf8');
     assert.ok(packageScript.includes('report-telemetry.js'), 'package-extension.sh must verify report-telemetry.js');
     const changelog = fs.readFileSync(CHANGELOG_PATH, 'utf8');
-    assert.ok(changelog.includes('2.1.1') && changelog.includes('sid') && changelog.includes('React') && changelog.includes('418'));
+    assert.ok(changelog.includes('2.1.2') && changelog.includes('sid') && changelog.includes('React') && changelog.includes('418'));
   });
 
   console.log(`\nAll ${testCount} assertions in test-report-telemetry.js passed successfully!`);

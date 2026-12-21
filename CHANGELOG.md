@@ -2,6 +2,16 @@
 
 All notable changes to DocCleaner are documented in this file.
 
+## [2.1.2] - 2026-12-21
+
+### Fixed
+- Studocu AI floating bar (Ask a question / Mock exam / Summary / Quiz): suppressed via hash-agnostic CSS selectors `[class*="_aiToolbarWrapper"]`, `[class*="_aiToolbar"]`, `[class*="_toolbarWithToggleListWrapper"]` and matching MutationObserver-backed adSelectors; the outer sticky nav container is intentionally preserved
+- Survicate survey/feedback widget (lazy-loaded bottom-right popup): suppressed via `#survicate-box`, `[class*="survicate-"]` (covers multi-class elements), and `iframe[src*="survicate.com"]` in both CSS and JS; MutationObserver catches delayed injection
+
+### Changed
+- CSS overlay selectors are now hash-agnostic (match any Studocu CSS-module build hash, not just the hash current at time of writing)
+- Survicate selector changed from `[class^="survicate-"]` to `[class*="survicate-"]` to match elements where `survicate-` is not the first class token
+
 ## [2.1.1] - 2026-12-21
 
 ### Added

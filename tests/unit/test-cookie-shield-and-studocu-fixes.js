@@ -85,10 +85,10 @@ async function runTests() {
   // 1. MANIFEST PERMISSIONS & VERSION LOCK
   // =========================================================================
 
-  await test('Manifest declares declarativeNetRequestWithHostAccess + existing permissions & version 2.1.1', async () => {
+  await test('Manifest declares declarativeNetRequestWithHostAccess + existing permissions & version 2.1.2', async () => {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
     const perms = manifest.permissions || [];
-    assert.strictEqual(manifest.version, '2.1.1', 'Version must stay locked at 2.1.1');
+    assert.strictEqual(manifest.version, '2.1.2', 'Version must stay locked at 2.1.2');
     assert.ok(perms.includes('declarativeNetRequestWithHostAccess'), 'Missing declarativeNetRequestWithHostAccess');
     for (const required of ['storage', 'cookies', 'scripting', 'activeTab', 'webNavigation']) {
       assert.ok(perms.includes(required), `Missing required permission: ${required}`);

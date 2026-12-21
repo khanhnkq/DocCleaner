@@ -1,6 +1,6 @@
 /**
  * Tier 4 E2E Integration Tests: Packaging, Manifest Configuration & Version Lock
- * Coverage: Manifest V3 validation, strict version 2.1.1 lock, permissions audit, packaging pipeline with --no-bump.
+ * Coverage: Manifest V3 validation, strict version 2.1.2 lock, permissions audit, packaging pipeline with --no-bump.
  * Requirements: Plan §5.1, Survey Reports, Follow-up User Constraint
  */
 
@@ -35,7 +35,7 @@ async function runTests() {
   assert.ok(fs.existsSync(bumpScriptPath), 'scripts/bump-version.js must exist');
 
   // =========================================================================
-  // TIER 4: MANIFEST V3 CONFIGURATION & STRICT VERSION 2.1.1 LOCK
+  // TIER 4: MANIFEST V3 CONFIGURATION & STRICT VERSION 2.1.2 LOCK
   // =========================================================================
 
   await test('Tier 4: manifest.json is valid JSON and manifest_version is 3', async () => {
@@ -44,13 +44,13 @@ async function runTests() {
     assert.strictEqual(manifest.manifest_version, 3, 'Must be Manifest V3');
   });
 
-  await test('Tier 4: manifest.json version is strictly locked to "2.1.1"', async () => {
+  await test('Tier 4: manifest.json version is strictly locked to "2.1.2"', async () => {
     const raw = fs.readFileSync(manifestPath, 'utf8');
     const manifest = JSON.parse(raw);
     assert.strictEqual(
       manifest.version,
-      '2.1.1',
-      'Manifest version must be strictly 2.1.1'
+      '2.1.2',
+      'Manifest version must be strictly 2.1.2'
     );
   });
 
@@ -105,17 +105,17 @@ async function runTests() {
   // TIER 4: SCRIPTS & PACKAGING PIPELINE WITH --no-bump
   // =========================================================================
 
-  await test('Tier 4: scripts/bump-version.js --no-bump preserves version 2.1.1', async () => {
+  await test('Tier 4: scripts/bump-version.js --no-bump preserves version 2.1.2', async () => {
     const out = execSync(`node "${bumpScriptPath}" --no-bump`, { encoding: 'utf8' });
     const raw = fs.readFileSync(manifestPath, 'utf8');
     const manifest = JSON.parse(raw);
-    assert.strictEqual(manifest.version, '2.1.1', 'Version must remain 2.1.1');
+    assert.strictEqual(manifest.version, '2.1.2', 'Version must remain 2.1.2');
   });
 
-  await test('Tier 4: scripts/package-extension.sh --no-bump produces DocCleaner-v2.1.1.zip', async () => {
+  await test('Tier 4: scripts/package-extension.sh --no-bump produces DocCleaner-v2.1.2.zip', async () => {
     const projectDir = path.resolve(__dirname, '../..');
-    const outputZipPath = path.resolve(projectDir, 'DocCleaner-v2.1.1.zip');
-    const distZipPath = path.resolve(projectDir, 'dist/DocCleaner-v2.1.1.zip');
+    const outputZipPath = path.resolve(projectDir, 'DocCleaner-v2.1.2.zip');
+    const distZipPath = path.resolve(projectDir, 'dist/DocCleaner-v2.1.2.zip');
 
     // Run packaging script with --no-bump
     const out = execSync(`bash "${packageScriptPath}" --no-bump`, {
@@ -125,11 +125,11 @@ async function runTests() {
 
     assert.ok(
       fs.existsSync(outputZipPath),
-      `DocCleaner-v2.1.1.zip must exist at root: ${outputZipPath}`
+      `DocCleaner-v2.1.2.zip must exist at root: ${outputZipPath}`
     );
     assert.ok(
       fs.existsSync(distZipPath),
-      `DocCleaner-v2.1.1.zip must exist in dist/: ${distZipPath}`
+      `DocCleaner-v2.1.2.zip must exist in dist/: ${distZipPath}`
     );
 
     const stat = fs.statSync(outputZipPath);
@@ -138,7 +138,7 @@ async function runTests() {
 
   await test('Tier 4: Packaged zip contains necessary extension files and excludes dev files', async () => {
     const projectDir = path.resolve(__dirname, '../..');
-    const outputZipPath = path.resolve(projectDir, 'DocCleaner-v2.1.1.zip');
+    const outputZipPath = path.resolve(projectDir, 'DocCleaner-v2.1.2.zip');
 
     const zipList = execSync(`unzip -l "${outputZipPath}"`, { encoding: 'utf8' });
 

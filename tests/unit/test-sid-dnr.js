@@ -5,7 +5,7 @@
  * - Rule 1001 remains unchanged; rule 1002 strips the `sid` query parameter on Studocu main_frame document navigations.
  * - syncCookieShieldRules atomically removes/adds both rules and serializes concurrent syncs.
  * - regexFilter positives/negatives (localized, non-localized, sid first/middle/last, hash-only, non-document, non-Studocu).
- * - manifest.json permissions/host_permissions stay byte-for-byte identical to v2.1.1.
+ * - manifest.json permissions/host_permissions stay byte-for-byte identical to v2.1.2.
  */
 
 const assert = require('node:assert');
@@ -353,7 +353,7 @@ async function runTests() {
 
   await test('manifest.json permissions, host_permissions, version remain 100% unchanged', async () => {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    assert.strictEqual(manifest.version, '2.1.1');
+    assert.strictEqual(manifest.version, '2.1.2');
     assert.deepStrictEqual(manifest.permissions, [
       'storage',
       'cookies',

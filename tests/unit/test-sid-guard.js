@@ -339,7 +339,7 @@ async function runTests() {
 
   await test('manifest.json loads sid-guard.js before content.js for Studocu without changing permissions/version', async () => {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    assert.strictEqual(manifest.version, '2.1.1');
+    assert.strictEqual(manifest.version, '2.1.2');
     assert.deepStrictEqual(manifest.permissions, [
       'storage',
       'cookies',
