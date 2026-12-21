@@ -166,6 +166,33 @@ async function runTests() {
     assert.strictEqual(sanitizeReportUrl('https://www.studocu.com/en/document/x/1#section-2').cleanUrl, 'https://www.studocu.com/en/document/x/1');
   });
 
+  await test('sanitizeReportUrl strips ALL case variants of duplicate sensitive keys (sid/SID, token/Token/TOKEN, __proto__/constructor)', async () => {
+    const { sanitizeReportUrl } = loadTelemetry();
+    
+    // Test sid/SID mixed case - MUST strip BOTH
+    const sidResult = sanitizeReportUrl('https://www.studocu.vn/vn/document/u/c/d/123?sid=1&SID=LEAKED_SECRET&keep=ok');
+    assert.ok(!sidResult.cleanUrl.includes('LEAKED_SECRET'), 'Mixed-case SID must be stripped');
+    assert.ok(!sidResult.cleanUrl.includes('sid='), 'Lowercase sid must be stripped');
+    assert.ok(!sidResult.cleanUrl.includes('SID='), 'Uppercase SID must be stripped');
+    assert.ok(sidResult.cleanUrl.includes('keep=ok'), 'Harmless param must remain');
+    assert.strictEqual(sidResult.hadSid, true, 'hadSid must be true when ANY sid variant exists');
+    
+    // Test token/Token/TOKEN - MUST strip ALL
+    const tokenResult = sanitizeReportUrl('https://example.com/doc?token=a&Token=LEAKED_TOK&TOKEN=LEAKED_TOK2&safe=1');
+    assert.ok(!tokenResult.cleanUrl.includes('LEAKED_TOK'), 'Token= must be stripped');
+    assert.ok(!tokenResult.cleanUrl.includes('LEAKED_TOK2'), 'TOKEN= must be stripped');
+    assert.ok(!tokenResult.cleanUrl.includes('token='), 'token= must be stripped');
+    assert.ok(!tokenResult.cleanUrl.includes('Token='), 'Token= must be stripped');
+    assert.ok(!tokenResult.cleanUrl.includes('TOKEN='), 'TOKEN= must be stripped');
+    assert.ok(tokenResult.cleanUrl.includes('safe=1'), 'Harmless param must remain');
+    
+    // Test __proto__, constructor (safe with null-prototype map)
+    const protoResult = sanitizeReportUrl('https://example.com/doc?__proto__=evil&constructor=bad&safe=1');
+    assert.ok(protoResult.cleanUrl.includes('__proto__=evil'), '__proto__ is harmless and must remain');
+    assert.ok(protoResult.cleanUrl.includes('constructor=bad'), 'constructor is harmless and must remain');
+    assert.ok(protoResult.cleanUrl.includes('safe=1'), 'Harmless param must remain');
+  });
+
   await test('detectBrowserFamily returns only the strict coarse allowlist', async () => {
     const { detectBrowserFamily } = loadTelemetry();
     const cases = [
@@ -298,6 +325,57 @@ async function runTests() {
     assert.ok(parsed.searchParams.get('flags').includes('blurred_assets_detected'));
   });
 
+  await test('content.js collectReportDiagnostics sets residual_overlay ONLY for visible overlays (not data-dc-hidden="1")', async () => {
+    const src = fs.readFileSync(CONTENT_PATH, 'utf8');
+    
+    // Verify the code checks for data-dc-hidden="1"
+    assert.ok(src.includes('data-dc-hidden'), 'collectReportDiagnostics must check for data-dc-hidden attribute');
+    assert.ok(src.includes('residual_overlay'), 'collectReportDiagnostics must have residual_overlay flag logic');
+    
+    // Integration test with actual DOM
+    const mockDOM = createMockDOM({ url: 'https://www.studocu.com/en/document/test/123' });
+    
+    // Test 1: Hidden overlay with data-dc-hidden="1" should NOT trigger flag
+    const hiddenOverlay = mockDOM.document.createElement('div');
+    hiddenOverlay.className = 's8pwRG_premiumBannerWrapper';
+    hiddenOverlay.setAttribute('data-dc-hidden', '1');
+    hiddenOverlay.getBoundingClientRect = () => ({ width: 100, height: 50 });
+    mockDOM.document.body.appendChild(hiddenOverlay);
+    
+    mockDOM.window.getComputedStyle = (el) => ({
+      display: 'block',
+      visibility: 'visible',
+      opacity: '1'
+    });
+    
+    const mockChrome = createMockChrome({ local: { dc_cookie_shield: false } });
+    const sandbox = {
+      window: mockDOM.window, document: mockDOM.document, location: mockDOM.window.location,
+      history: mockDOM.window.history, chrome: mockChrome,
+      navigator: { userAgent: 'Mozilla/5.0 Chrome/120.0.0.0 Safari/537.36' },
+      performance: { getEntriesByType: () => [{ type: 'navigate' }] },
+      console, Date, Math, URL, URLSearchParams,
+      setTimeout: (fn, ms) => setTimeout(fn, ms), clearTimeout: (id) => clearTimeout(id),
+      setInterval: () => 0, clearInterval: () => {}
+    };
+    runInSandbox(TELEMETRY_PATH, sandbox);
+    runInSandbox(I18N_PATH, sandbox);
+    const ctx = runInSandbox(CONTENT_PATH, sandbox);
+    
+    const diagOnlyHidden = ctx.collectReportDiagnostics ? ctx.collectReportDiagnostics({}) : null;
+    assert.ok(diagOnlyHidden, 'collectReportDiagnostics must be exported');
+    assert.ok(!diagOnlyHidden.flags.includes('residual_overlay'), 'Hidden overlay with data-dc-hidden="1" must NOT set residual_overlay flag');
+    
+    // Test 2: Add visible overlay without data-dc-hidden
+    const visibleOverlay = mockDOM.document.createElement('div');
+    visibleOverlay.className = 'vHt8Pq_blobContainer';
+    visibleOverlay.getBoundingClientRect = () => ({ width: 100, height: 50 });
+    mockDOM.document.body.appendChild(visibleOverlay);
+    
+    const diagWithVisible = ctx.collectReportDiagnostics ? ctx.collectReportDiagnostics({}) : null;
+    assert.ok(diagWithVisible.flags.includes('residual_overlay'), 'Visible overlay without data-dc-hidden must set residual_overlay flag');
+  });
+
   await test('popup.js Report Bug link sanitizes the active tab URL and records safe diagnostics', async () => {
     const src = fs.readFileSync(POPUP_JS_PATH, 'utf8');
     assert.ok(src.includes('DocCleanerReportTelemetry'), 'popup.js must consume the shared telemetry module');
@@ -388,6 +466,36 @@ async function runTests() {
     for (const field of ['id', 'reason', 'details', 'version', 'days_used', 'lang', 'timestamp']) {
       assert.ok(Object.prototype.hasOwnProperty.call(body, field), `Payload must preserve Apps Script field: ${field}`);
     }
+  });
+
+  await test('scribd_handler.js fallback URL sanitization fails closed: strips credentials/query/hash, allows only http/https', async () => {
+    const scribdCode = fs.readFileSync(path.join(ROOT, 'scribd_handler.js'), 'utf8');
+    assert.ok(scribdCode.includes('parsed.username = \'\''), 'scribd_handler.js fallback must strip credentials');
+    assert.ok(scribdCode.includes('parsed.search = \'\''), 'scribd_handler.js fallback must strip query');
+    assert.ok(scribdCode.includes('parsed.hash = \'\''), 'scribd_handler.js fallback must strip hash');
+    assert.ok(scribdCode.includes('parsed.origin + parsed.pathname'), 'scribd_handler.js fallback must use origin + pathname only');
+  });
+
+  await test('report.html sanitizeHttpUrl fallback fails closed: strips credentials/query/hash, allows only http/https', async () => {
+    const reportHtml = fs.readFileSync(REPORT_HTML_PATH, 'utf8');
+    assert.ok(reportHtml.includes('parsed.username = \'\''), 'report.html fallback must strip credentials');
+    assert.ok(reportHtml.includes('parsed.search = \'\''), 'report.html fallback must strip query');
+    assert.ok(reportHtml.includes('parsed.hash = \'\''), 'report.html fallback must strip hash');
+    assert.ok(reportHtml.includes('parsed.origin + parsed.pathname'), 'report.html fallback must use origin + pathname only');
+  });
+
+  await test('content.js collectReportDiagnostics sets residualOverlay only for visible overlays lacking data-dc-hidden="1"', async () => {
+    const contentCode = fs.readFileSync(CONTENT_PATH, 'utf8');
+    assert.ok(contentCode.includes('data-dc-hidden'), 'content.js must check data-dc-hidden attribute');
+    assert.ok(contentCode.includes('getComputedStyle'), 'content.js must check actual visibility with getComputedStyle');
+    assert.ok(contentCode.includes('display') && contentCode.includes('visibility') && contentCode.includes('opacity'), 
+      'content.js must check display, visibility, and opacity');
+  });
+
+  await test('content.js detectPageBlurred supports Scribd blur selectors (.blurred_page, .page_missing_explanation)', async () => {
+    const contentCode = fs.readFileSync(CONTENT_PATH, 'utf8');
+    assert.ok(contentCode.includes('.blurred_page'), 'content.js must include .blurred_page selector for Scribd');
+    assert.ok(contentCode.includes('.page_missing_explanation'), 'content.js must include .page_missing_explanation selector for Scribd');
   });
 
   await test('manifest, popup.html, packaging script, CI workflow, and v2.1.1 version lock are wired', async () => {

@@ -149,6 +149,7 @@ async function runTests() {
     assert.ok(zipList.includes('popup.css'), 'ZIP must contain popup.css');
     assert.ok(zipList.includes('popup.js'), 'ZIP must contain popup.js');
     assert.ok(zipList.includes('sid-guard.js'), 'ZIP must contain sid-guard.js');
+    assert.ok(zipList.includes('report-telemetry.js'), 'ZIP must contain report-telemetry.js');
     for (const locale of ['en', 'vi', 'es', 'es_419', 'fr']) {
       assert.ok(zipList.includes(`_locales/${locale}/messages.json`), `ZIP must contain _locales/${locale}/messages.json`);
     }
@@ -178,6 +179,7 @@ async function runTests() {
       'background.js',
       'content.js',
       'sid-guard.js',
+      'report-telemetry.js',
       'popup.js',
       'scribd_handler.js',
       'welcome.js',

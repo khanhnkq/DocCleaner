@@ -100,7 +100,61 @@ function collectReportDiagnostics(opts = {}) {
             totalPages = typeof opts.totalPages === 'number' ? opts.totalPages : doc.querySelectorAll('.pf').length;
             const blurredImgs = doc.querySelectorAll('img[src*="/html/pages/blurred/"]');
             blurredPages = blurredImgs ? blurredImgs.length : 0;
-            residualOverlay = Boolean(doc.querySelector('[class*="premiumBannerWrapper"], [class^="adWrapper"], [class*=" adWrapper"], [class*="_adWrapper"], [class*="-adWrapper"], [class^="adSlot"], [class*=" adSlot"], [class*="_adSlot"], [class*="-adSlot"]'));
+            
+            // Check for visible residual overlays (not hidden with data-dc-hidden="1")
+            const overlaySelectors = [
+                '[class*="premiumBannerWrapper"]', '[class*="mobilePremiumBannerWrapper"]',
+                '[class*="illustrationBannerWrapper"]', '[class*="blobContainer"]',
+                '[class*="topFloatingComponent"]', '[class*="inlineBannerWrapper"]',
+                '[class*="previewBanner"]',
+                '[class^="adWrapper"]', '[class*=" adWrapper"]', '[class*="_adWrapper"]', '[class*="-adWrapper"]',
+                '[class^="adSlot"]', '[class*=" adSlot"]', '[class*="_adSlot"]', '[class*="-adSlot"]'
+            ];
+            const potentialOverlays = doc.querySelectorAll(overlaySelectors.join(', '));
+            for (let i = 0; i < potentialOverlays.length; i++) {
+                const el = potentialOverlays[i];
+                // Check if element or any ancestor has data-dc-hidden="1"
+                let isHidden = false;
+                let current = el;
+                while (current && current.nodeType === 1) {
+                    if (current.getAttribute('data-dc-hidden') === '1') {
+                        isHidden = true;
+                        break;
+                    }
+                    current = current.parentElement;
+                }
+                if (!isHidden) {
+                    // Check actual visibility if getComputedStyle is available
+                    let isVisible = true;
+                    const hasComputedStyle = typeof window !== 'undefined' && typeof window.getComputedStyle === 'function';
+                    if (hasComputedStyle) {
+                        try {
+                            const style = window.getComputedStyle(el);
+                            if (style.display === 'none' || style.visibility === 'hidden') {
+                                isVisible = false;
+                            }
+                            const opacity = parseFloat(style.opacity);
+                            if (!isNaN(opacity) && opacity === 0) {
+                                isVisible = false;
+                            }
+                        } catch (e) {}
+                    }
+                    const hasBoundingRect = typeof el.getBoundingClientRect === 'function';
+                    if (isVisible && hasBoundingRect) {
+                        try {
+                            const rect = el.getBoundingClientRect();
+                            // Only check dimensions if rect has real values (not all zeros from mock)
+                            if (hasComputedStyle && rect.width === 0 && rect.height === 0) {
+                                isVisible = false;
+                            }
+                        } catch (e) {}
+                    }
+                    if (isVisible) {
+                        residualOverlay = true;
+                        break;
+                    }
+                }
+            }
         }
         if (doc && typeof doc.getElementById === 'function') {
             cleanReaderOpen = Boolean(doc.getElementById('clean-viewer-container'));

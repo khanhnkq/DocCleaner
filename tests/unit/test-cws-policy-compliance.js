@@ -217,9 +217,9 @@ async function runTests() {
     }
   });
 
-  await test('CWS Red Nickel: DocCleaner-v2.1.0.zip & dist/DocCleaner-v2.1.0.zip exist with cleaned _locales at v2.1.0, identical SHA256, and exclude non-extension files', () => {
-    const rootZip = path.join(ROOT_DIR, 'DocCleaner-v2.1.0.zip');
-    const distZip = path.join(ROOT_DIR, 'dist', 'DocCleaner-v2.1.0.zip');
+  await test('CWS Red Nickel: DocCleaner-v2.1.1.zip & dist/DocCleaner-v2.1.1.zip exist with cleaned _locales at v2.1.1, identical SHA256, and exclude non-extension files', () => {
+    const rootZip = path.join(ROOT_DIR, 'DocCleaner-v2.1.1.zip');
+    const distZip = path.join(ROOT_DIR, 'dist', 'DocCleaner-v2.1.1.zip');
 
     if (!fs.existsSync(rootZip) || !fs.existsSync(distZip)) {
       execFileSync('bash', [path.join(ROOT_DIR, 'scripts', 'package-extension.sh'), '--no-bump'], {
@@ -228,16 +228,16 @@ async function runTests() {
       });
     }
 
-    assert.ok(fs.existsSync(rootZip), 'DocCleaner-v2.1.0.zip must exist at project root');
-    assert.ok(fs.existsSync(distZip), 'dist/DocCleaner-v2.1.0.zip must exist');
+    assert.ok(fs.existsSync(rootZip), 'DocCleaner-v2.1.1.zip must exist at project root');
+    assert.ok(fs.existsSync(distZip), 'dist/DocCleaner-v2.1.1.zip must exist');
 
     const rootSha256 = crypto.createHash('sha256').update(fs.readFileSync(rootZip)).digest('hex');
     const distSha256 = crypto.createHash('sha256').update(fs.readFileSync(distZip)).digest('hex');
-    assert.strictEqual(rootSha256, distSha256, 'DocCleaner-v2.1.0.zip and dist/DocCleaner-v2.1.0.zip must be byte-for-byte identical');
+    assert.strictEqual(rootSha256, distSha256, 'DocCleaner-v2.1.1.zip and dist/DocCleaner-v2.1.1.zip must be byte-for-byte identical');
 
     const zipList = execFileSync('unzip', ['-l', rootZip], { encoding: 'utf8' });
-    for (const required of ['manifest.json', 'background.js', 'content.js', 'sid-guard.js', 'custom_style.css']) {
-      assert.ok(zipList.includes(required), `DocCleaner-v2.1.0.zip must include ${required}`);
+    for (const required of ['manifest.json', 'background.js', 'content.js', 'sid-guard.js', 'report-telemetry.js', 'custom_style.css']) {
+      assert.ok(zipList.includes(required), `DocCleaner-v2.1.1.zip must include ${required}`);
     }
 
     const excluded = [
@@ -250,13 +250,13 @@ async function runTests() {
       'docs/'
     ];
     for (const item of excluded) {
-      assert.ok(!zipList.includes(item), `DocCleaner-v2.1.0.zip must exclude ${item}`);
+      assert.ok(!zipList.includes(item), `DocCleaner-v2.1.1.zip must exclude ${item}`);
     }
 
     const zipManifest = JSON.parse(
       execFileSync('unzip', ['-p', rootZip, 'manifest.json'], { encoding: 'utf8' })
     );
-    assert.strictEqual(zipManifest.version, '2.1.0', 'Packaged manifest.json must be v2.1.0');
+    assert.strictEqual(zipManifest.version, '2.1.1', 'Packaged manifest.json must be v2.1.1');
 
     for (const [locale, expectedName] of Object.entries(EXPECTED_LOCALE_NAMES)) {
       const zipMsgRaw = execFileSync('unzip', ['-p', rootZip, `_locales/${locale}/messages.json`], {

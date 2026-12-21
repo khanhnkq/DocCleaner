@@ -78,11 +78,10 @@
     }
 
     var keys = [];
-    var seen = {};
+    var seen = Object.create(null);
     parsed.searchParams.forEach(function (value, key) {
-      var lower = key.toLowerCase();
-      if (!seen[lower]) {
-        seen[lower] = true;
+      if (!seen[key]) {
+        seen[key] = true;
         keys.push(key);
       }
     });

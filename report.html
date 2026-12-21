@@ -1027,13 +1027,18 @@
       if (telemetry && typeof telemetry.sanitizeReportUrl === 'function') {
         return telemetry.sanitizeReportUrl(raw).cleanUrl;
       }
+      // Fallback: fail closed - only http/https, strip credentials/query/hash
       if (!raw || typeof raw !== 'string') return '';
       const trimmed = raw.trim();
       if (!trimmed) return '';
       try {
         const parsed = new URL(trimmed);
         if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-          return trimmed.slice(0, 500);
+          parsed.username = '';
+          parsed.password = '';
+          parsed.search = '';
+          parsed.hash = '';
+          return (parsed.origin + parsed.pathname).slice(0, 500);
         }
       } catch (e) {}
       return '';

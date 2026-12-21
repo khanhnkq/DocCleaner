@@ -1427,7 +1427,19 @@
                     sanitizedUrl = result.cleanUrl || '';
                     hasSid = result.hadSid ? '1' : '0';
                 } else if (/^https?:\/\//i.test(href)) {
-                    sanitizedUrl = href.slice(0, 500);
+                    // Fallback: fail closed - strip credentials, query, hash
+                    try {
+                        const parsed = new URL(href);
+                        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                            parsed.username = '';
+                            parsed.password = '';
+                            parsed.search = '';
+                            parsed.hash = '';
+                            sanitizedUrl = (parsed.origin + parsed.pathname).slice(0, 500);
+                        }
+                    } catch (e) {
+                        sanitizedUrl = '';
+                    }
                 }
 
                 let shield = 'on';
