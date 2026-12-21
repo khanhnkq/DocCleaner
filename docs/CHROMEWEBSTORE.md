@@ -1,9 +1,9 @@
-# Chrome Web Store Listing — DocCleaner v2.1.0
+# Chrome Web Store Listing — DocCleaner v2.1.1
 
 > **Last Updated:** December 2026  
-> **Release Version:** `2.1.0`  
+> **Release Version:** `2.1.1`  
 > **Target Platform:** Chrome Web Store (Manifest V3, Native `_locales`: `en`, `vi`, `es`, `es_419`, `fr`)  
-> **Package File:** `DocCleaner-v2.1.0.zip` (and `dist/DocCleaner-v2.1.0.zip`)
+> **Package File:** `DocCleaner-v2.1.1.zip` (and `dist/DocCleaner-v2.1.1.zip`)
 
 ---
 
@@ -397,7 +397,7 @@ DocCleaner uses declarativeNetRequestWithHostAccess solely on the extension's ex
 1. Open the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole).
 2. Click on **"DocCleaner"** item in your developer list.
 3. In the left navigation, click **"Package"** -> Click **"Upload new package"**.
-4. Select the generated file: `DocCleaner-v2.1.0.zip` (located in the project root or `dist/DocCleaner-v2.1.0.zip`).
+4. Select the generated file: `DocCleaner-v2.1.1.zip` (located in the project root or `dist/DocCleaner-v2.1.1.zip`).
 5. In the **"Store listing"** tab:
    - Notice **Extension Name** and **Summary (Short Description)** are automatically populated per locale from `_locales/{en,vi,es,es_419,fr}/messages.json`.
    - Use the **Language selector dropdown** (top-right of the Store listing page) to switch between `English`, `Vietnamese (Tiếng Việt)`, `Spanish (Español)`, `Spanish (Latin America)`, and `French (Français)`.

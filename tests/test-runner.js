@@ -77,6 +77,14 @@ const SUITES = [
     milestone: 'P2-SID-DNR'
   },
   {
+    name: 'Phase 3 Report Telemetry Privacy & Diagnostics',
+    file: 'unit/test-report-telemetry.js',
+    type: 'unit',
+    tier: 'Phase 3',
+    scenarios: ['Report URL Redaction', 'Allowlisted Diagnostics', 'v2.1.1 Sync'],
+    milestone: 'P3-REPORT-TELEMETRY'
+  },
+  {
     name: '1-Click Report Bug & report.html',
     file: 'unit/test-report-bug.js',
     type: 'unit',
@@ -125,7 +133,7 @@ const SUITES = [
     milestone: 'M4'
   },
   {
-    name: 'Packaging, Manifest & Version Lock (2.1.0)',
+    name: 'Packaging, Manifest & Version Lock (2.1.1)',
     file: 'e2e/test-packaging-and-version.js',
     type: 'e2e',
     tier: 'Tier 4',

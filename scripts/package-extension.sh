@@ -82,6 +82,12 @@ if [ -f "$OUTPUT_ZIP" ]; then
     echo "❌ Error: sid-guard.js missing from package."
     exit 1
   fi
+  if [[ "$PACKAGE_FILES" == *$'\n'"report-telemetry.js"$'\n'* ]]; then
+    echo "✅ report-telemetry.js verified in package"
+  else
+    echo "❌ Error: report-telemetry.js missing from package."
+    exit 1
+  fi
   echo ""
   echo "🎉 Success! ${OUTPUT_ZIP} is ready to upload to Chrome Web Store Developer Dashboard!"
 else

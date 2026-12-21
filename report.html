@@ -634,6 +634,33 @@
       color: var(--slate);
     }
 
+    /* Privacy-safe diagnostics preview */
+    .diagnostics-card {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border: var(--border-crisp);
+      border-radius: 12px;
+      background-color: var(--cream);
+    }
+    .diagnostics-title {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .diagnostics-summary {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--slate);
+      word-break: break-word;
+    }
+    .diagnostics-note {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--slate);
+      margin-top: 4px;
+    }
+
     /* Footer */
     footer {
       text-align: center;
@@ -671,7 +698,7 @@
       <a href="https://khanhnkq.github.io/DocCleaner/" class="brand-group" aria-label="DocCleaner Home">
         <img src="icons/icon32.png" alt="DocCleaner Logo" width="26" height="26" class="brand-logo">
         <span class="brand-name">DocCleaner</span>
-        <span class="version-tag" id="version-badge">v2.1.0</span>
+        <span class="version-tag" id="version-badge">v2.1.1</span>
       </a>
 
       <div class="lang-switch" role="group" aria-label="Language Switcher">
@@ -737,6 +764,13 @@
           <label for="manual-url-input" class="manual-url-label" id="i18n-manual-url-label">Document link (Optional):</label>
           <input type="text" inputmode="url" id="manual-url-input" class="text-input" placeholder="https://www.studocu.com/..." maxlength="500">
         </div>
+      </section>
+
+      <!-- Read-Only Privacy-Safe Diagnostics Preview -->
+      <section class="diagnostics-card" id="diagnostics-card" aria-label="Technical diagnostics">
+        <div class="diagnostics-title" id="i18n-diagnostics-title">Technical diagnostics</div>
+        <div class="diagnostics-summary" id="diagnostics-summary"></div>
+        <p class="diagnostics-note" id="i18n-diagnostics-note">Only this summary is sent — no cookies, tokens, raw sid, or document content.</p>
       </section>
 
       <!-- Ultra-Simple 1-Tap Report Form -->
@@ -825,6 +859,7 @@
     </footer>
   </div>
 
+  <script src="report-telemetry.js"></script>
   <script src="feedback-config.js"></script>
   <script>
     const translations = {
@@ -851,7 +886,9 @@
         footerCopy: "DocCleaner — Công cụ học tập miễn phí 100%",
         recoveryNoticeLabel: "Mẹo xử lý nhanh",
         recoveryNoticeText: "Trang bị mờ hoặc không hoạt động? Hãy bấm Quay lại (Back) hoặc Tải lại trang (Reload) — không cần gỡ DocCleaner.",
-        recoveryDismissLabel: "Đóng thông báo"
+        recoveryDismissLabel: "Đóng thông báo",
+        diagnosticsTitle: "Thông tin kỹ thuật",
+        diagnosticsNote: "Chỉ gửi bản tóm tắt này — không gửi cookie, token, sid gốc hay nội dung tài liệu."
       },
       en: {
         badgePill: "2-Click Report",
@@ -876,7 +913,9 @@
         footerCopy: "DocCleaner — Free & Open-Source Study Tool",
         recoveryNoticeLabel: "Quick Tip",
         recoveryNoticeText: "Page looks blurry or isn't working? Go Back or Reload the page — no need to uninstall DocCleaner.",
-        recoveryDismissLabel: "Dismiss notice"
+        recoveryDismissLabel: "Dismiss notice",
+        diagnosticsTitle: "Technical diagnostics",
+        diagnosticsNote: "Only this summary is sent — no cookies, tokens, raw sid, or document content."
       },
       es: {
         badgePill: "Reporte en 2 clics",
@@ -901,7 +940,9 @@
         footerCopy: "DocCleaner — Herramienta de estudio gratuita y de código abierto",
         recoveryNoticeLabel: "Consejo rápido",
         recoveryNoticeText: "¿La página se ve borrosa o no responde? Vuelve atrás o recarga la página — no hace falta desinstalar DocCleaner.",
-        recoveryDismissLabel: "Cerrar aviso"
+        recoveryDismissLabel: "Cerrar aviso",
+        diagnosticsTitle: "Diagnóstico técnico",
+        diagnosticsNote: "Solo se envía este resumen — sin cookies, tokens, sid sin procesar ni contenido del documento."
       },
       fr: {
         badgePill: "Signalement en 2 clics",
@@ -926,7 +967,9 @@
         footerCopy: "DocCleaner — Outil d'étude gratuit et open-source",
         recoveryNoticeLabel: "Astuce rapide",
         recoveryNoticeText: "Page floue ou bloquée ? Revenez en arrière ou rechargez la page — inutile de désinstaller DocCleaner.",
-        recoveryDismissLabel: "Fermer l'avis"
+        recoveryDismissLabel: "Fermer l'avis",
+        diagnosticsTitle: "Diagnostics techniques",
+        diagnosticsNote: "Seul ce résumé est envoyé — aucun cookie, jeton, sid brut ni contenu du document."
       }
     };
 
@@ -971,7 +1014,19 @@
       return translations[primary] ? primary : 'en';
     }
 
+    function getReportTelemetry() {
+      try {
+        if (typeof window !== 'undefined' && window.DocCleanerReportTelemetry) return window.DocCleanerReportTelemetry;
+        if (typeof globalThis !== 'undefined' && globalThis.DocCleanerReportTelemetry) return globalThis.DocCleanerReportTelemetry;
+      } catch (e) {}
+      return null;
+    }
+
     function sanitizeHttpUrl(raw) {
+      const telemetry = getReportTelemetry();
+      if (telemetry && typeof telemetry.sanitizeReportUrl === 'function') {
+        return telemetry.sanitizeReportUrl(raw).cleanUrl;
+      }
       if (!raw || typeof raw !== 'string') return '';
       const trimmed = raw.trim();
       if (!trimmed) return '';
@@ -988,12 +1043,21 @@
     let selectedIssue = '';
     let isSubmitting = false;
     let queryContext = {
-      version: '2.1.0',
+      version: '2.1.1',
       site: 'other',
       url: '',
       shield: 'on',
       blurred: 'no',
-      source: 'direct'
+      source: 'direct',
+      diagnostics: {
+        extVersion: 'unknown',
+        hasSid: 'unknown',
+        totalPages: null,
+        blurredPages: null,
+        navType: 'unknown',
+        browser: 'other',
+        flags: []
+      }
     };
 
     function setText(id, text) {
@@ -1022,6 +1086,8 @@
       setText('i18n-footer-copy', t.footerCopy);
       setText('i18n-recovery-label', t.recoveryNoticeLabel);
       setText('i18n-recovery-text', t.recoveryNoticeText);
+      setText('i18n-diagnostics-title', t.diagnosticsTitle);
+      setText('i18n-diagnostics-note', t.diagnosticsNote);
 
       const recoveryNotice = document.getElementById('dc-recovery-notice');
       if (recoveryNotice) {
@@ -1059,8 +1125,8 @@
 
     function parseContextParams() {
       const searchParams = new URLSearchParams(window.location.search);
-      const rawVersion = (searchParams.get('v') || '2.1.0').trim().slice(0, 20);
-      const safeVersion = rawVersion.replace(/[^0-9a-zA-Z._-]/g, '') || '2.1.0';
+      const rawVersion = (searchParams.get('v') || '2.1.1').trim().slice(0, 20);
+      const safeVersion = rawVersion.replace(/[^0-9a-zA-Z._-]/g, '') || '2.1.1';
       const rawSite = (searchParams.get('site') || '').toLowerCase().trim();
       const safeUrl = sanitizeHttpUrl(searchParams.get('url') || '');
       let safeSite = ['studocu', 'scribd', 'other'].includes(rawSite) ? rawSite : 'other';
@@ -1072,18 +1138,44 @@
       const rawSource = (searchParams.get('source') || 'direct').toLowerCase().trim();
       const safeSource = ['fab', 'reader_bar', 'popup', 'direct'].includes(rawSource) ? rawSource : 'direct';
 
+      const rawFlags = (searchParams.get('flags') || '')
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean);
+      const telemetry = getReportTelemetry();
+      const rawDiagnostics = {
+        extVersion: safeVersion,
+        hasSid: searchParams.get('hasSid') || 'unknown',
+        totalPages: searchParams.get('totalPages'),
+        blurredPages: searchParams.get('blurredPages'),
+        navType: searchParams.get('navType') || 'unknown',
+        browser: searchParams.get('browser') || 'other',
+        flags: rawFlags
+      };
+      const safeDiagnostics = telemetry && typeof telemetry.normalizeDiagnostics === 'function'
+        ? telemetry.normalizeDiagnostics(rawDiagnostics)
+        : queryContext.diagnostics;
+
       queryContext = {
         version: safeVersion,
         site: safeSite,
         url: safeUrl,
         shield: safeShield,
         blurred: safeBlurred,
-        source: safeSource
+        source: safeSource,
+        diagnostics: safeDiagnostics
       };
 
       const versionBadge = document.getElementById('version-badge');
       if (versionBadge) {
         versionBadge.textContent = 'v' + queryContext.version;
+      }
+
+      const diagnosticsSummary = document.getElementById('diagnostics-summary');
+      if (diagnosticsSummary) {
+        diagnosticsSummary.textContent = telemetry && typeof telemetry.formatDiagnosticsSummary === 'function'
+          ? telemetry.formatDiagnosticsSummary(safeDiagnostics)
+          : '';
       }
 
       const siteBadge = document.getElementById('context-site-badge');
@@ -1184,12 +1276,26 @@
         submitBtn.textContent = translations[currentLang].submitting;
       }
 
-      const finalUrl = queryContext.url || sanitizeHttpUrl(manualUrlInput ? manualUrlInput.value : '');
+      const rawManualUrl = manualUrlInput ? manualUrlInput.value : '';
+      const telemetry = getReportTelemetry();
+      const sanitizeSubmittedUrl = (raw) => {
+        if (telemetry && typeof telemetry.sanitizeReportUrl === 'function') {
+          return telemetry.sanitizeReportUrl(raw).cleanUrl;
+        }
+        return sanitizeHttpUrl(raw);
+      };
+      const finalUrl = sanitizeSubmittedUrl(rawManualUrl) || sanitizeSubmittedUrl(queryContext.url);
       const resolvedSite = (queryContext.site === 'other' && finalUrl)
         ? inferSiteFromUrl(finalUrl)
         : queryContext.site;
       const note = noteInput && typeof noteInput.value === 'string' ? noteInput.value.trim().slice(0, 300) : '';
       const issueLabel = translations[currentLang][selectedIssue] || selectedIssue;
+      const safeDiagnostics = telemetry && typeof telemetry.normalizeDiagnostics === 'function'
+        ? telemetry.normalizeDiagnostics(queryContext.diagnostics)
+        : queryContext.diagnostics;
+      const diagnosticsSummary = telemetry && typeof telemetry.formatDiagnosticsSummary === 'function'
+        ? telemetry.formatDiagnosticsSummary(safeDiagnostics)
+        : '';
 
       const reportId = 'bug_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
       const timestamp = new Date().toISOString();
@@ -1199,7 +1305,8 @@
         ' | Shield: ' + queryContext.shield +
         ' | Blurred: ' + queryContext.blurred +
         ' | Source: ' + queryContext.source +
-        (note ? ' | Note: ' + note : '');
+        (note ? ' | Note: ' + note : '') +
+        (diagnosticsSummary ? ' | [Diagnostics] ' + diagnosticsSummary : '');
 
       const basePayload = {
         id: reportId,
@@ -1208,7 +1315,13 @@
         version: queryContext.version,
         days_used: 'bug_report',
         lang: currentLang,
-        timestamp: timestamp
+        timestamp: timestamp,
+        hasSid: safeDiagnostics.hasSid,
+        totalPages: safeDiagnostics.totalPages,
+        blurredPages: safeDiagnostics.blurredPages,
+        navType: safeDiagnostics.navType,
+        browser: safeDiagnostics.browser,
+        flags: safeDiagnostics.flags.join(',')
       };
 
       // Send a single action: 'update' POST (appends row on miss and triggers 1 email notification)

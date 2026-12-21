@@ -67,8 +67,103 @@ function detectPageBlurred(site, doc) {
     return 'no';
 }
 
+function getReportTelemetryClient() {
+    try {
+        if (typeof window !== 'undefined' && window.DocCleanerReportTelemetry) return window.DocCleanerReportTelemetry;
+        if (typeof globalThis !== 'undefined' && globalThis.DocCleanerReportTelemetry) return globalThis.DocCleanerReportTelemetry;
+    } catch (e) {}
+    return null;
+}
+
+function hasSidInUrl(rawUrl) {
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
+    try {
+        const parsed = new URL(rawUrl.trim());
+        let found = false;
+        parsed.searchParams.forEach((value, key) => {
+            if (key.toLowerCase() === 'sid') found = true;
+        });
+        return found;
+    } catch (e) {
+        return /[?&]sid=/i.test(rawUrl);
+    }
+}
+
+function collectReportDiagnostics(opts = {}) {
+    let totalPages = null;
+    let blurredPages = null;
+    let residualOverlay = false;
+    let cleanReaderOpen = false;
+    try {
+        const doc = typeof document !== 'undefined' ? document : null;
+        if (doc && typeof doc.querySelectorAll === 'function') {
+            totalPages = typeof opts.totalPages === 'number' ? opts.totalPages : doc.querySelectorAll('.pf').length;
+            const blurredImgs = doc.querySelectorAll('img[src*="/html/pages/blurred/"]');
+            blurredPages = blurredImgs ? blurredImgs.length : 0;
+            residualOverlay = Boolean(doc.querySelector('[class*="premiumBannerWrapper"], [class^="adWrapper"], [class*=" adWrapper"], [class*="_adWrapper"], [class*="-adWrapper"], [class^="adSlot"], [class*=" adSlot"], [class*="_adSlot"], [class*="-adSlot"]'));
+        }
+        if (doc && typeof doc.getElementById === 'function') {
+            cleanReaderOpen = Boolean(doc.getElementById('clean-viewer-container'));
+        }
+    } catch (e) {}
+
+    const pageUrl = opts.pageUrl !== undefined
+        ? opts.pageUrl
+        : (typeof location !== 'undefined' && location.href ? location.href : '');
+    const rawHasSid = opts.hasSid !== undefined ? opts.hasSid : (hasSidInUrl(pageUrl) ? '1' : '0');
+    const hasSid = (rawHasSid === '1' || rawHasSid === true)
+        ? '1'
+        : ((rawHasSid === '0' || rawHasSid === false) ? '0' : 'unknown');
+
+    let navType = 'unknown';
+    try {
+        if (typeof performance !== 'undefined' && typeof performance.getEntriesByType === 'function') {
+            const entries = performance.getEntriesByType('navigation');
+            if (entries && entries[0] && typeof entries[0].type === 'string') {
+                navType = entries[0].type;
+            }
+        }
+    } catch (e) {}
+
+    let extVersion = 'unknown';
+    try {
+        if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getManifest === 'function') {
+            extVersion = chrome.runtime.getManifest().version || 'unknown';
+        }
+    } catch (e) {}
+
+    const telemetry = getReportTelemetryClient();
+    const browser = telemetry && typeof telemetry.detectBrowserFamily === 'function'
+        ? telemetry.detectBrowserFamily(typeof navigator !== 'undefined' ? navigator.userAgent : '')
+        : 'other';
+
+    const flags = [];
+    const addFlag = (flag) => {
+        if (typeof flag === 'string' && flags.indexOf(flag) === -1) flags.push(flag);
+    };
+    if (opts.shield === 'off' || opts.shield === false) addFlag('cookie_shield_off');
+    if (opts.blurred === 'yes' || opts.blurred === true) addFlag('has_blurred_access');
+    if (typeof blurredPages === 'number' && blurredPages > 0) addFlag('blurred_assets_detected');
+    if (residualOverlay) addFlag('residual_overlay');
+    if (cleanReaderOpen || opts.cleanReaderOpen === true) addFlag('clean_reader_open');
+    if (opts.sidReloadCooldown) addFlag('sid_reload_cooldown');
+    if (Array.isArray(opts.flags)) opts.flags.forEach(addFlag);
+
+    return {
+        extVersion,
+        hasSid,
+        totalPages,
+        blurredPages,
+        navType,
+        browser,
+        flags
+    };
+}
+
 function buildReportBugUrl(opts = {}) {
-    const params = new URLSearchParams();
+    const rawUrlInput = opts.url !== undefined
+        ? opts.url
+        : (typeof window !== 'undefined' && window.location ? window.location.href : '');
 
     let version = opts.v || '';
     if (!version) {
@@ -78,41 +173,42 @@ function buildReportBugUrl(opts = {}) {
             }
         } catch (e) {}
     }
-    params.set('v', version || '2.1.0');
+    version = version || '2.1.1';
 
-    const rawUrlInput = opts.url !== undefined
-        ? opts.url
-        : (typeof window !== 'undefined' && window.location ? window.location.href : '');
-    let safeUrl = '';
-    if (typeof rawUrlInput === 'string' && rawUrlInput.trim()) {
-        const trimmed = rawUrlInput.trim();
-        try {
-            const parsed = new URL(trimmed);
-            if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-                safeUrl = trimmed.slice(0, 500);
-            }
-        } catch (e) {}
-    }
-
-    const site = opts.site || detectReportSite(safeUrl || (typeof window !== 'undefined' && window.location ? window.location.hostname : ''));
-    params.set('site', ['studocu', 'scribd', 'other'].includes(site) ? site : 'other');
-
-    if (safeUrl) {
-        params.set('url', safeUrl);
-    }
-
-    params.set('lang', normalizeReportLang(opts.lang || 'en'));
-    params.set('shield', (opts.shield === 'off' || opts.shield === false) ? 'off' : 'on');
-
+    const site = opts.site || detectReportSite(rawUrlInput || (typeof window !== 'undefined' && window.location ? window.location.hostname : ''));
+    const safeSite = ['studocu', 'scribd', 'other'].includes(site) ? site : 'other';
+    const shieldState = (opts.shield === 'off' || opts.shield === false) ? 'off' : 'on';
     const blurred = opts.blurred !== undefined
         ? ((opts.blurred === 'yes' || opts.blurred === true) ? 'yes' : 'no')
         : detectPageBlurred(site);
+
+    const diagnostics = opts.diagnostics || collectReportDiagnostics({
+        pageUrl: rawUrlInput,
+        shield: shieldState,
+        blurred,
+        cleanReaderOpen: opts.cleanReaderOpen === true
+    });
+
+    const telemetry = getReportTelemetryClient();
+    let reportUrl = REPORT_BUG_BASE_URL;
+    if (telemetry && typeof telemetry.buildReportPageUrl === 'function') {
+        reportUrl = telemetry.buildReportPageUrl({
+            baseReportUrl: REPORT_BUG_BASE_URL,
+            pageUrl: rawUrlInput,
+            extVersion: version,
+            diagnostics
+        });
+    }
+
+    const params = new URL(reportUrl).searchParams;
+    params.set('site', safeSite);
+    params.set('lang', normalizeReportLang(opts.lang || 'en'));
+    params.set('shield', shieldState);
     params.set('blurred', blurred);
+    params.set('source', ['fab', 'reader_bar', 'popup'].includes(opts.source) ? opts.source : 'fab');
 
-    const source = ['fab', 'reader_bar', 'popup'].includes(opts.source) ? opts.source : 'fab';
-    params.set('source', source);
-
-    return `${REPORT_BUG_BASE_URL}?${params.toString()}`;
+    const baseUrl = new URL(reportUrl);
+    return `${baseUrl.origin}${baseUrl.pathname}?${params.toString()}`;
 }
 
 async function openReportBugPage(source = 'fab', extraOpts = {}) {
@@ -132,14 +228,26 @@ async function openReportBugPage(source = 'fab', extraOpts = {}) {
     } catch (e) {}
 
     const site = extraOpts.site || detectReportSite();
+    const shieldState = shield === undefined ? 'on' : shield;
+    const blurred = extraOpts.blurred !== undefined ? extraOpts.blurred : detectPageBlurred(site);
+    const pageUrl = extraOpts.url !== undefined
+        ? extraOpts.url
+        : (typeof window !== 'undefined' && window.location ? window.location.href : '');
+    const diagnostics = extraOpts.diagnostics || collectReportDiagnostics({
+        pageUrl,
+        shield: shieldState,
+        blurred,
+        cleanReaderOpen: extraOpts.cleanReaderOpen === true || source === 'reader_bar'
+    });
     const reportUrl = buildReportBugUrl({
         v: extraOpts.v,
         site,
-        url: extraOpts.url !== undefined ? extraOpts.url : (typeof window !== 'undefined' && window.location ? window.location.href : ''),
+        url: pageUrl,
         lang,
-        shield: shield === undefined ? 'on' : shield,
-        blurred: extraOpts.blurred !== undefined ? extraOpts.blurred : detectPageBlurred(site),
-        source
+        shield: shieldState,
+        blurred,
+        source,
+        diagnostics
     });
 
     if (typeof window !== 'undefined' && typeof window.open === 'function') {

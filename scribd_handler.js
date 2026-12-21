@@ -1415,24 +1415,40 @@
                     window.openReportBugPage('reader_bar', { site: 'scribd', lang: activeLang });
                     return;
                 }
+                // Scribd fallback report builder with privacy redaction (Phase 3)
+                const href = (window.location && window.location.href) ? window.location.href : '';
+                const telemetryAPI = (typeof window.DocCleanerReportTelemetry !== 'undefined')
+                    ? window.DocCleanerReportTelemetry
+                    : null;
+                let sanitizedUrl = '';
+                let hasSid = '0';
+                if (telemetryAPI && telemetryAPI.sanitizeReportUrl && /^https?:\/\//i.test(href)) {
+                    const result = telemetryAPI.sanitizeReportUrl(href);
+                    sanitizedUrl = result.cleanUrl || '';
+                    hasSid = result.hadSid ? '1' : '0';
+                } else if (/^https?:\/\//i.test(href)) {
+                    sanitizedUrl = href.slice(0, 500);
+                }
+
                 let shield = 'on';
-                let version = '2.1.0';
+                let version = '2.1.1';
                 try {
                     if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getManifest === 'function') {
-                        version = chrome.runtime.getManifest().version || '2.1.0';
+                        version = chrome.runtime.getManifest().version || '2.1.1';
                     }
                     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
                         const stored = await chrome.storage.local.get(['dc_cookie_shield']);
                         if (stored && stored.dc_cookie_shield === false) shield = 'off';
                     }
                 } catch (e) {}
+
                 const params = new URLSearchParams();
                 params.set('v', version);
                 params.set('site', 'scribd');
-                const href = (window.location && window.location.href) ? window.location.href : '';
-                if (/^https?:\/\//i.test(href)) params.set('url', href.slice(0, 500));
+                if (sanitizedUrl) params.set('url', sanitizedUrl);
                 params.set('lang', activeLang);
                 params.set('shield', shield);
+                params.set('hasSid', hasSid);
                 params.set('blurred', document.querySelector('.blurred_page, .page_missing_explanation') ? 'yes' : 'no');
                 params.set('source', 'reader_bar');
                 window.open(`https://khanhnkq.github.io/DocCleaner/report.html?${params.toString()}`, '_blank', 'noopener,noreferrer');

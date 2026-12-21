@@ -4,16 +4,16 @@ An intelligent, lightweight Chrome Extension designed for a **better, distractio
 
 Think of it as **"Reader Mode" for academic study platforms**, tailored specifically for clean document viewing and distraction-free reading.
 
-> **Version:** `v2.1.0` (Studocu & Scribd Clean Reader · Free & Open Source)  
+> **Version:** `v2.1.1` (Studocu & Scribd Clean Reader · Free & Open Source)  
 > 🌐 **Official Website:** [https://khanhnkq.github.io/DocCleaner/](https://khanhnkq.github.io/DocCleaner/)
 
-![DocCleaner v2.1.0 Demo](assets/demo/doccleaner_demo.gif)
+![DocCleaner v2.1.1 Demo](assets/demo/doccleaner_demo.gif)
 
 ---
 
 ## ✨ Key Features
 
-### 1. 📖 Interactive Clean Reader Mode (v2.1)
+### 1. 📖 Interactive Clean Reader Mode (v2.1.1)
 - **Top Reader Bar:** Fixed status bar with real-time page counter (`Page X of Y`), direct "Print / Save PDF (A4)" button, and "Exit Clean View".
 - **Day-0 Onboarding Tour & First-Mile Guidance:** Automated 3-step welcome guide, first-run FAB pulse, and smart print dialog recommendations (Zero-blank A4 tips).
 - **Clean Studocu Viewing:** Automatically cleans the viewing canvas, removes intrusive promotional banners, and provides a focused study environment.
@@ -60,7 +60,7 @@ Think of it as **"Reader Mode" for academic study platforms**, tailored specific
 ## 🛠 Installation Guide
 
 ### Option 1: Download `.zip` File (Recommended for Users)
-1. Download **`DocCleaner-v2.1.0.zip`** from [Releases](https://github.com/khanhnkq/DocCleaner/releases).
+1. Download **`DocCleaner-v2.1.1.zip`** from [Releases](https://github.com/khanhnkq/DocCleaner/releases).
 2. Extract the ZIP file to a local folder.
 3. Open `chrome://extensions/` ➔ Enable **Developer mode** in the top-right corner.
 4. Click **Load unpacked** and select the extracted folder.

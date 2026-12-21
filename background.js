@@ -45,7 +45,7 @@ async function setupUninstallURL() {
     const manifest = (chrome.runtime && typeof chrome.runtime.getManifest === 'function')
       ? chrome.runtime.getManifest()
       : {};
-    const currentVersion = manifest.version || '2.1.0';
+    const currentVersion = manifest.version || '2.1.1';
 
     // Xác định ngôn ngữ: Ưu tiên thiết lập người dùng chọn -> Mặc định 'en'
     let userLang = data.lang || 'en';

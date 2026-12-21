@@ -36,6 +36,7 @@ async function runTests() {
   const manifestPath = path.join(rootDir, 'manifest.json');
   const bgPath = path.join(rootDir, 'background.js');
   const contentPath = path.join(rootDir, 'content.js');
+  const telemetryPath = path.join(rootDir, 'report-telemetry.js');
   const scribdPath = path.join(rootDir, 'scribd_handler.js');
   const viewerCssPath = path.join(rootDir, 'viewer_styles.css');
   const popupHtmlPath = path.join(rootDir, 'popup.html');
@@ -72,6 +73,7 @@ async function runTests() {
       clearInterval: () => {},
       ...extraSandbox
     };
+    runInSandbox(telemetryPath, sandbox);
     runInSandbox(i18nPath, sandbox);
     const ctx = runInSandbox(contentPath, sandbox);
     return { sandbox: ctx, mockChrome, openedUrls };
@@ -90,7 +92,7 @@ async function runTests() {
     assert.strictEqual(typeof buildFn, 'function', 'buildReportBugUrl must be exported from content.js');
 
     const built = buildFn({
-      v: '2.1.0',
+      v: '2.1.1',
       site: 'studocu',
       url: 'https://www.studocu.vn/vn/document/uni/course/sample/152923271?origin=search&ref=abc',
       lang: 'vi',
@@ -101,7 +103,7 @@ async function runTests() {
 
     const parsed = new URL(built);
     assert.strictEqual(parsed.origin + parsed.pathname, 'https://khanhnkq.github.io/DocCleaner/report.html');
-    assert.strictEqual(parsed.searchParams.get('v'), '2.1.0');
+    assert.strictEqual(parsed.searchParams.get('v'), '2.1.1');
     assert.strictEqual(parsed.searchParams.get('site'), 'studocu');
     assert.strictEqual(
       parsed.searchParams.get('url'),
@@ -217,7 +219,7 @@ async function runTests() {
 
     const opened = new URL(openedUrls[0].url);
     assert.strictEqual(opened.origin + opened.pathname, 'https://khanhnkq.github.io/DocCleaner/report.html');
-    assert.strictEqual(opened.searchParams.get('v'), '2.1.0');
+    assert.strictEqual(opened.searchParams.get('v'), '2.1.1');
     assert.strictEqual(opened.searchParams.get('site'), 'studocu');
     assert.strictEqual(opened.searchParams.get('lang'), 'vi');
     assert.strictEqual(opened.searchParams.get('shield'), 'off');
@@ -342,6 +344,7 @@ async function runTests() {
       setTimeout,
       clearTimeout
     };
+    runInSandbox(telemetryPath, sandbox);
     runInSandbox(i18nPath, sandbox);
     runInSandbox(popupJsPath, sandbox);
 
@@ -357,7 +360,7 @@ async function runTests() {
     assert.strictEqual(createdTabs.length, 1, 'Clicking #reportBugBtn must open report.html in a new tab');
     const opened = new URL(createdTabs[0].url);
     assert.strictEqual(opened.origin + opened.pathname, 'https://khanhnkq.github.io/DocCleaner/report.html');
-    assert.strictEqual(opened.searchParams.get('v'), '2.1.0');
+    assert.strictEqual(opened.searchParams.get('v'), '2.1.1');
     assert.strictEqual(opened.searchParams.get('site'), 'studocu');
     assert.strictEqual(opened.searchParams.get('lang'), 'vi');
     assert.strictEqual(opened.searchParams.get('shield'), 'on');
@@ -369,7 +372,7 @@ async function runTests() {
   // 4. SECURITY & ZERO EXTERNAL NETWORK CALLS INSIDE EXTENSION SCRIPTS
   // =========================================================================
 
-  await test('Extension scripts contain ZERO fetch() calls to script.google.com and manifest stays locked at v2.1.0 with no new permissions', async () => {
+  await test('Extension scripts contain ZERO fetch() calls to script.google.com and manifest stays locked at v2.1.1 with no new permissions', async () => {
     for (const filePath of [bgPath, contentPath, scribdPath, popupJsPath]) {
       const src = fs.readFileSync(filePath, 'utf8');
       assert.ok(
@@ -383,7 +386,7 @@ async function runTests() {
     }
 
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    assert.strictEqual(manifest.version, '2.1.0');
+    assert.strictEqual(manifest.version, '2.1.1');
     assert.deepStrictEqual(manifest.permissions, [
       'storage',
       'cookies',
@@ -420,12 +423,12 @@ async function runTests() {
 
     // Critical bump-version.js regex markers in report.html
     assert.ok(
-      /<span class="version-tag" id="version-badge">v2\.1\.0<\/span>/.test(reportHtml),
-      'report.html must preserve exact <span class="version-tag" id="version-badge">v2.1.0</span> marker'
+      /<span class="version-tag" id="version-badge">v2\.1\.1<\/span>/.test(reportHtml),
+      'report.html must preserve exact <span class="version-tag" id="version-badge">v2.1.1</span> marker'
     );
     assert.ok(
-      /searchParams\.get\('v'\) \|\| '2\.1\.0'/.test(reportHtml),
-      "report.html must preserve exact searchParams.get('v') || '2.1.0' marker"
+      /searchParams\.get\('v'\) \|\| '2\.1\.1'/.test(reportHtml),
+      "report.html must preserve exact searchParams.get('v') || '2.1.1' marker"
     );
 
     // P1-2: novalidate on form + type="text" inputmode="url" on manual-url-input
@@ -583,7 +586,7 @@ async function runTests() {
     }
 
     // Case A: Malicious javascript: URL -> rejected, manual URL input shown, ZERO fetch on load
-    const badCase = buildReportSandbox('?v=2.1.0&site=studocu&url=javascript%3Aalert(1)&lang=vi&shield=on&blurred=yes&source=fab');
+    const badCase = buildReportSandbox('?v=2.1.1&site=studocu&url=javascript%3Aalert(1)&lang=vi&shield=on&blurred=yes&source=fab');
     assert.strictEqual(badCase.fetchCalls.length, 0, 'report.html MUST NOT call fetch on page load');
     assert.strictEqual(badCase.doc.getElementById('captured-url-text').textContent, '');
     assert.strictEqual(badCase.doc.getElementById('captured-url-box').style.display, 'none');
@@ -593,7 +596,7 @@ async function runTests() {
 
     // Case B: Valid pre-filled report -> select issue -> submit -> SINGLE action:'update' POST + double-submit guard
     const validCase = buildReportSandbox(
-      '?v=2.1.0&site=studocu&url=' + encodeURIComponent('https://www.studocu.vn/vn/document/uni/course/doc/152923271') +
+      '?v=2.1.1&site=studocu&url=' + encodeURIComponent('https://www.studocu.vn/vn/document/uni/course/doc/152923271') +
       '&lang=vi&shield=on&blurred=yes&source=fab'
     );
     assert.strictEqual(validCase.fetchCalls.length, 0, 'Zero fetch calls before user clicks submit');
@@ -628,7 +631,7 @@ async function runTests() {
     assert.ok(updateCall.body.id.startsWith('bug_'), 'Report ID must start with bug_');
     assert.ok(updateCall.body.reason.startsWith('[BUG][studocu] '), `Reason must have [BUG][studocu] prefix (got: ${updateCall.body.reason})`);
     assert.strictEqual(updateCall.body.days_used, 'bug_report');
-    assert.strictEqual(updateCall.body.version, '2.1.0');
+    assert.strictEqual(updateCall.body.version, '2.1.1');
     assert.strictEqual(updateCall.body.lang, 'vi');
     assert.ok(updateCall.body.details.includes('URL: https://www.studocu.vn/vn/document/uni/course/doc/152923271'));
     assert.ok(updateCall.body.details.includes('Shield: on'));
@@ -667,12 +670,12 @@ async function runTests() {
 
     // Critical bump-version.js regex markers
     assert.ok(
-      /<span class="version-tag" id="version-badge">v2\.1\.0<\/span>/.test(uninstallHtml),
-      'uninstall.html must preserve exact <span class="version-tag" id="version-badge">v2.1.0</span> marker'
+      /<span class="version-tag" id="version-badge">v2\.1\.1<\/span>/.test(uninstallHtml),
+      'uninstall.html must preserve exact <span class="version-tag" id="version-badge">v2.1.1</span> marker'
     );
     assert.ok(
-      /searchParams\.get\('v'\) \|\| '2\.1\.0'/.test(uninstallHtml),
-      "uninstall.html must preserve exact searchParams.get('v') || '2.1.0' marker"
+      /searchParams\.get\('v'\) \|\| '2\.1\.1'/.test(uninstallHtml),
+      "uninstall.html must preserve exact searchParams.get('v') || '2.1.1' marker"
     );
 
     // P1-2: novalidate on form + type="text" inputmode="url" on #broken-url
@@ -853,12 +856,12 @@ async function runTests() {
     }
 
     // Case A: Bug reason card (1-4) + platform chip + valid URL + note + double-submit guard
-    const caseA = buildUninstallSandbox('?v=2.1.0&lang=vi&days=7&ref=ext_uninstall');
+    const caseA = buildUninstallSandbox('?v=2.1.1&lang=vi&days=7&ref=ext_uninstall');
     assert.strictEqual(caseA.fetchCalls.length, 1, 'uninstall.html must send 1 init POST on load');
     assert.strictEqual(caseA.fetchCalls[0].url, EXPECTED_FEEDBACK_ENDPOINT, 'init POST must target shared feedback-config.js endpoint');
     assert.strictEqual(caseA.fetchCalls[0].body.action, 'init');
     assert.ok(caseA.fetchCalls[0].body.id.startsWith('dc_'), 'init id must keep dc_ session prefix');
-    assert.strictEqual(caseA.fetchCalls[0].body.version, '2.1.0');
+    assert.strictEqual(caseA.fetchCalls[0].body.version, '2.1.1');
     assert.strictEqual(caseA.fetchCalls[0].body.days_used, '7');
     assert.strictEqual(caseA.fetchCalls[0].body.lang, 'vi');
     assert.strictEqual(caseA.doc.documentElement.lang, 'vi');
@@ -899,7 +902,7 @@ async function runTests() {
     );
 
     // Case B: Switch from bug card (with invalid text in #broken-url) to non-bug card -> #broken-url disabled & submit succeeds cleanly
-    const caseB = buildUninstallSandbox('?v=2.1.0&lang=es&days=2');
+    const caseB = buildUninstallSandbox('?v=2.1.1&lang=es&days=2');
     assert.strictEqual(caseB.doc.documentElement.lang, 'es');
     caseB.doc.getElementById('reason-card-logged_out_cookie').click();
     assert.strictEqual(caseB.doc.getElementById('broken-url').disabled, false);

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_extName__",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "__MSG_extDescription__",
   "permissions": [
     "storage",
@@ -55,6 +55,7 @@
       ],
       "js": [
         "i18n.js",
+        "report-telemetry.js",
         "sid-guard.js",
         "content.js"
       ],
@@ -66,6 +67,7 @@
       ],
       "js": [
         "i18n.js",
+        "report-telemetry.js",
         "scribd_handler.js",
         "content.js"
       ],

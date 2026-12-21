@@ -339,7 +339,7 @@ async function runTests() {
 
   await test('manifest.json loads sid-guard.js before content.js for Studocu without changing permissions/version', async () => {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    assert.strictEqual(manifest.version, '2.1.0');
+    assert.strictEqual(manifest.version, '2.1.1');
     assert.deepStrictEqual(manifest.permissions, [
       'storage',
       'cookies',
@@ -357,7 +357,7 @@ async function runTests() {
       (entry) => Array.isArray(entry.js) && entry.matches.some((m) => m.includes('studocu.com'))
     );
     assert.ok(studocuEntry, 'Studocu content_scripts entry must exist');
-    assert.deepStrictEqual(studocuEntry.js, ['i18n.js', 'sid-guard.js', 'content.js']);
+    assert.deepStrictEqual(studocuEntry.js, ['i18n.js', 'report-telemetry.js', 'sid-guard.js', 'content.js']);
     assert.ok(studocuEntry.js.indexOf('sid-guard.js') < studocuEntry.js.indexOf('content.js'), 'sid-guard.js must load before content.js');
   });
 

@@ -20,8 +20,22 @@
 
   const REPORT_BUG_BASE_URL = 'https://khanhnkq.github.io/DocCleaner/report.html';
 
+  function getReportTelemetry() {
+    try {
+      if (typeof window !== 'undefined' && window.DocCleanerReportTelemetry) return window.DocCleanerReportTelemetry;
+      if (typeof globalThis !== 'undefined' && globalThis.DocCleanerReportTelemetry) return globalThis.DocCleanerReportTelemetry;
+    } catch (e) {}
+    return null;
+  }
+
   function buildPopupReportUrl(opts = {}) {
-    const params = new URLSearchParams();
+    const telemetry = getReportTelemetry();
+    const rawUrl = typeof opts.url === 'string' ? opts.url.trim() : '';
+    const sanitized = telemetry && typeof telemetry.sanitizeReportUrl === 'function'
+      ? telemetry.sanitizeReportUrl(rawUrl)
+      : { cleanUrl: '', hadSid: false, redactedCount: 0 };
+    const safeUrl = sanitized.cleanUrl || '';
+
     let version = opts.v || '';
     if (!version) {
       try {
@@ -30,30 +44,44 @@
         }
       } catch (e) {}
     }
-    params.set('v', version || '2.1.0');
+    version = version || '2.1.1';
 
-    let safeUrl = '';
-    const rawUrl = typeof opts.url === 'string' ? opts.url.trim() : '';
-    if (rawUrl) {
-      try {
-        const parsed = new URL(rawUrl);
-        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-          safeUrl = rawUrl.slice(0, 500);
-        }
-      } catch (e) {}
-    }
+    const shieldState = (opts.shield === 'off' || opts.shield === false) ? 'off' : 'on';
+    const browser = telemetry && typeof telemetry.detectBrowserFamily === 'function'
+      ? telemetry.detectBrowserFamily(typeof navigator !== 'undefined' ? navigator.userAgent : '')
+      : 'other';
+    const flags = [];
+    if (shieldState === 'off') flags.push('cookie_shield_off');
+
+    const diagnostics = opts.diagnostics || {
+      extVersion: version,
+      hasSid: safeUrl ? (sanitized.hadSid ? '1' : '0') : 'unknown',
+      navType: 'unknown',
+      browser: browser,
+      flags: flags
+    };
 
     let site = opts.site;
     if (!site) {
-      const lower = safeUrl.toLowerCase();
+      const lower = (safeUrl || rawUrl).toLowerCase();
       if (lower.includes('studocu.com') || lower.includes('studocu.vn')) site = 'studocu';
       else if (lower.includes('scribd.com')) site = 'scribd';
       else site = 'other';
     }
+
+    let reportUrl = REPORT_BUG_BASE_URL;
+    if (telemetry && typeof telemetry.buildReportPageUrl === 'function') {
+      reportUrl = telemetry.buildReportPageUrl({
+        baseReportUrl: REPORT_BUG_BASE_URL,
+        pageUrl: rawUrl,
+        extVersion: version,
+        diagnostics: diagnostics
+      });
+    }
+    const params = new URL(reportUrl).searchParams;
     params.set('site', site);
-    if (safeUrl) params.set('url', safeUrl);
     params.set('lang', normalizeDocLang(opts.lang || currentLang));
-    params.set('shield', (opts.shield === 'off' || opts.shield === false) ? 'off' : 'on');
+    params.set('shield', shieldState);
     params.set('blurred', (opts.blurred === 'yes' || opts.blurred === true) ? 'yes' : 'no');
     params.set('source', opts.source || 'popup');
     return `${REPORT_BUG_BASE_URL}?${params.toString()}`;

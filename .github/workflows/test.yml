@@ -29,6 +29,7 @@ jobs:
           node -c welcome.js
           node -c i18n.js
           node -c sid-guard.js
+          node -c report-telemetry.js
           node -c scripts/bump-version.js
 
       - name: Run Full Test Runner (Unit & E2E)
