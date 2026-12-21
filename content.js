@@ -1906,7 +1906,15 @@ function initStudocuAdBlocker() {
             '#didomi-host',
             '#credential_picker_container',
             '#credential_picker_iframe',
-            'iframe[src*="accounts.google.com/gsi"]'
+            'iframe[src*="accounts.google.com/gsi"]',
+            // Residual Overlay 1: Studocu AI floating bar (Ask a question / Mock exam / Summary / Quiz)
+            '[class*="p1lQQq_aiToolbarWrapper"]',
+            '[class*="p1lQQq_aiToolbar"]',
+            '[class*="p1lQQq_toolbarWithToggleListWrapper"]',
+            // Residual Overlay 2: Survicate lazy-loaded bottom-right survey/feedback popup
+            '#survicate-box',
+            '[class^="survicate-"]',
+            'iframe[src*="survicate.com"]'
         ];
         adSelectors.forEach(sel => {
             document.querySelectorAll(sel).forEach(el => {

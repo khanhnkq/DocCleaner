@@ -217,6 +217,42 @@ aside button,
 }
 
 /* ==========================================================================
+   STUDOCU AI FLOATING BAR (Ask a question / Mock exam / Summary / Quiz)
+   Hides only the AI toolbar children, NOT the outer sticky nav container
+   (.hV2cuW_bottomFloatingComponent) which may hold legitimate navigation.
+   ========================================================================== */
+.p1lQQq_aiToolbarWrapper,
+.p1lQQq_aiToolbar,
+.p1lQQq_toolbarWithToggleListWrapper {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    height: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+/* ==========================================================================
+   SURVICATE SURVEY & FEEDBACK WIDGETS (lazy-loaded bottom-right popup)
+   ========================================================================== */
+#survicate-box,
+[class^="survicate-"],
+iframe[src*="survicate.com"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    height: 0 !important;
+    width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+/* ==========================================================================
    DEFAULT PRINT SAFETY SUPPRESSION
    ========================================================================== */
 @media print {

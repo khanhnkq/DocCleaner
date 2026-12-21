@@ -45,6 +45,14 @@ const SUITES = [
     milestone: 'M6'
   },
   {
+    name: 'Residual Overlay Fixes (AI Bar & Survicate)',
+    file: 'unit/test-residual-overlays.js',
+    type: 'unit',
+    tier: 'Phase 2',
+    scenarios: ['AI Floating Bar Suppress', 'Survicate Popup Suppress', 'hV2cuW Nav Safety'],
+    milestone: 'P2-RESIDUAL-OVERLAYS'
+  },
+  {
     name: 'Phase 2 Hydration-Safe Hiding & Overlay Selectors',
     file: 'unit/test-hydration-and-overlays.js',
     type: 'unit',
