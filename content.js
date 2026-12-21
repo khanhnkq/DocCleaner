@@ -1908,12 +1908,14 @@ function initStudocuAdBlocker() {
             '#credential_picker_iframe',
             'iframe[src*="accounts.google.com/gsi"]',
             // Residual Overlay 1: Studocu AI floating bar (Ask a question / Mock exam / Summary / Quiz)
-            '[class*="p1lQQq_aiToolbarWrapper"]',
-            '[class*="p1lQQq_aiToolbar"]',
-            '[class*="p1lQQq_toolbarWithToggleListWrapper"]',
+            // Hash-agnostic: CSS-module hash prefix rotates between builds; match stable suffix
+            '[class*="_aiToolbarWrapper"]',
+            '[class*="_aiToolbar"]',
+            '[class*="_toolbarWithToggleListWrapper"]',
             // Residual Overlay 2: Survicate lazy-loaded bottom-right survey/feedback popup
+            // class*= (not class^=) covers multi-class elements like "wrapper survicate-widget"
             '#survicate-box',
-            '[class^="survicate-"]',
+            '[class*="survicate-"]',
             'iframe[src*="survicate.com"]'
         ];
         adSelectors.forEach(sel => {

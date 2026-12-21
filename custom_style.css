@@ -218,12 +218,14 @@ aside button,
 
 /* ==========================================================================
    STUDOCU AI FLOATING BAR (Ask a question / Mock exam / Summary / Quiz)
-   Hides only the AI toolbar children, NOT the outer sticky nav container
-   (.hV2cuW_bottomFloatingComponent) which may hold legitimate navigation.
+   Hash-agnostic: Studocu CSS-module hashes rotate between builds (e.g. p1lQQq_,
+   abc123_). Matching the stable suffix after _ is robust across deploys.
+   The outer sticky container [class*="_bottomFloatingComponent"] is intentionally
+   NOT suppressed — it may hold legitimate document navigation controls.
    ========================================================================== */
-.p1lQQq_aiToolbarWrapper,
-.p1lQQq_aiToolbar,
-.p1lQQq_toolbarWithToggleListWrapper {
+[class*="_aiToolbarWrapper"],
+[class*="_aiToolbar"],
+[class*="_toolbarWithToggleListWrapper"] {
     display: none !important;
     visibility: hidden !important;
     opacity: 0 !important;
@@ -237,9 +239,11 @@ aside button,
 
 /* ==========================================================================
    SURVICATE SURVEY & FEEDBACK WIDGETS (lazy-loaded bottom-right popup)
+   [class*="survicate-"] covers both single-class and multi-class elements,
+   e.g. class="wrapper survicate-widget" (class^= would miss these).
    ========================================================================== */
 #survicate-box,
-[class^="survicate-"],
+[class*="survicate-"],
 iframe[src*="survicate.com"] {
     display: none !important;
     visibility: hidden !important;
