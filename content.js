@@ -795,7 +795,7 @@ function stripStudocuPaywallBanners(root) {
     const CORE_CONTENT_SELECTOR = '.pf, .pc, .page-content, .t, img.bi, img[src*="doc-assets.studocu.com"]';
     const isProtected = (el) => {
         if (!el || el === root) return true;
-        if (typeof el.matches === 'function' && el.matches('.pf, .pc, .page-content, .t, img.bi, img, img[src*="doc-assets.studocu.com"]')) {
+        if (typeof el.matches === 'function' && el.matches('.pf, .pc, .page-content, .t, img.bi, img[src*="doc-assets.studocu.com"], img[src*="doc-assets.studocu.vn"]')) {
             return true;
         }
         if (typeof el.querySelector === 'function' && el.querySelector(CORE_CONTENT_SELECTOR)) {
@@ -815,15 +815,17 @@ function stripStudocuPaywallBanners(root) {
         '[class*="PaywallOverlay"]',
         '[class*="paywall_overlay"]',
         '[class*="mobilePremiumBannerWrapper"]',
+        '[class*="premiumBannerWrapper"]',
         '[class*="PremiumBannerWrapper"]',
         '[class*="illustrationBannerWrapper"]',
         '[class*="topFloatingComponent"]',
-        '[class*="blobContainer"]'
+        '[class*="blobContainer"]',
+        '[data-dc-hidden="1"]'
     ].join(', ');
 
     root.querySelectorAll(bannerSelectors).forEach(el => {
         if (!isProtected(el)) {
-            hideElementNonDestructively(el);
+            suppressElementForHydration(el);
         }
     });
 
@@ -832,7 +834,7 @@ function stripStudocuPaywallBanners(root) {
         if (isProtected(el)) return;
         const text = (el.innerText || el.textContent || '').trim();
         if (text && paywallTextPattern.test(text)) {
-            hideElementNonDestructively(el);
+            suppressElementForHydration(el);
         }
     });
 }
@@ -878,17 +880,40 @@ function initSidGuard() {
     window.__dc_sid_guard_initialized = true;
 
     const historyObj = window.history;
+    const nativePushState = historyObj && typeof historyObj.pushState === 'function'
+        ? historyObj.pushState
+        : null;
     const nativeReplaceState = historyObj && typeof historyObj.replaceState === 'function'
         ? historyObj.replaceState
         : null;
 
-    const runSidRecovery = () => {
-        if (sidGuardRunning) return;
+    let guardEnabled = false;
+    let guardReady = false;
+    let navDepth = 0;
+
+    const applyShieldFlag = (value) => {
+        guardEnabled = value !== false;
+    };
+
+    try {
+        if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged &&
+            typeof chrome.storage.onChanged.addListener === 'function') {
+            chrome.storage.onChanged.addListener((changes, areaName) => {
+                if (areaName !== 'local' || !changes || !Object.prototype.hasOwnProperty.call(changes, 'dc_cookie_shield')) return;
+                const change = changes.dc_cookie_shield;
+                applyShieldFlag(change ? change.newValue : undefined);
+            });
+        }
+    } catch (e) {}
+
+    const runRecovery = (href) => {
+        if (!guardReady || !guardEnabled || sidGuardRunning) return;
+        if (!href || typeof guard.isStudocuDocumentUrl !== 'function' || !guard.isStudocuDocumentUrl(href)) return;
+        if (typeof guard.stripSidFromUrl === 'function' && guard.stripSidFromUrl(href) === href) return;
         sidGuardRunning = true;
         try {
-            const href = window.location.href || '';
             const state = typeof guard.detectBlurredStudocuState === 'function'
-                ? guard.detectBlurredStudocuState(document)
+                ? guard.detectBlurredStudocuState(document, href)
                 : null;
             const result = guard.evaluateSidRecovery({ url: href, state: state, nowMs: Date.now() });
             applySidRecovery(result, nativeReplaceState);
@@ -899,12 +924,19 @@ function initSidGuard() {
         }
     };
 
-    if (historyObj && nativeReplaceState) {
-        historyObj.replaceState = function (...args) {
+    const wrapHistoryMethod = (methodName, nativeMethod) => {
+        historyObj[methodName] = function (...args) {
             const baseHref = (typeof window !== 'undefined' && window.location && window.location.href)
                 ? window.location.href
                 : '';
-            const ret = nativeReplaceState.apply(this, args);
+            let ret;
+            navDepth++;
+            try {
+                ret = nativeMethod.apply(this, args);
+            } finally {
+                navDepth--;
+            }
+            if (navDepth > 0 || sidGuardRunning || !guardReady || !guardEnabled) return ret;
             let nextHref = '';
             try {
                 const target = args && args[2] !== undefined && args[2] !== null ? String(args[2]) : baseHref;
@@ -912,29 +944,46 @@ function initSidGuard() {
             } catch (e) {
                 nextHref = '';
             }
-            if (!nextHref || sidGuardRunning) return ret;
-            if (!guard.isStudocuDocumentUrl(nextHref) || guard.stripSidFromUrl(nextHref) === nextHref) return ret;
-            sidGuardRunning = true;
-            try {
-                const state = guard.detectBlurredStudocuState(document);
-                const result = guard.evaluateSidRecovery({ url: nextHref, state: state, nowMs: Date.now() });
-                applySidRecovery(result, nativeReplaceState);
-            } catch (err) {
-                console.warn('[DocCleaner] sid guard replaceState error:', err);
-            } finally {
-                sidGuardRunning = false;
-            }
+            if (nextHref) runRecovery(nextHref);
             return ret;
         };
-    }
+    };
+
+    if (historyObj && nativePushState) wrapHistoryMethod('pushState', nativePushState);
+    if (historyObj && nativeReplaceState) wrapHistoryMethod('replaceState', nativeReplaceState);
 
     if (typeof window.addEventListener === 'function') {
+        window.addEventListener('popstate', () => {
+            runRecovery(window.location.href || '');
+        });
         window.addEventListener('pageshow', (event) => {
-            if (event && event.persisted) runSidRecovery();
+            if (event && event.persisted) runRecovery(window.location.href || '');
         });
     }
 
-    runSidRecovery();
+    const finishInit = () => {
+        guardReady = true;
+        runRecovery(window.location.href || '');
+    };
+
+    try {
+        if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local &&
+            typeof chrome.storage.local.get === 'function') {
+            Promise.resolve(chrome.storage.local.get(['dc_cookie_shield'])).then((data) => {
+                applyShieldFlag(data ? data.dc_cookie_shield : undefined);
+                finishInit();
+            }).catch(() => {
+                applyShieldFlag(undefined);
+                finishInit();
+            });
+        } else {
+            applyShieldFlag(undefined);
+            finishInit();
+        }
+    } catch (e) {
+        applyShieldFlag(undefined);
+        finishInit();
+    }
 }
 
 // Global exports across browser window, sandbox context, and Node.js
@@ -1650,7 +1699,17 @@ function initStudocuAdBlocker() {
             '[class*="paywall-overlay"]',
             '[class*="PaywallOverlay"]',
             '[class*="paywall_overlay"]',
+            '[class*="mobilePremiumBannerWrapper"]',
+            '[class*="premiumBannerWrapper"]',
+            '[class*="PremiumBannerWrapper"]',
+            '[class*="blobContainer"]',
+            '[class*="illustrationBannerWrapper"]',
+            '[class*="topFloatingComponent"]',
             '.viewer-paywall-banner',
+            '.AdSlot', '.adSlot', '.ad-slot', '.adWrapper',
+            '[class^="adWrapper"]', '[class*=" adWrapper"]', '[class*="_adWrapper"]', '[class*="-adWrapper"]',
+            '[class^="adSlot"]', '[class*=" adSlot"]', '[class*="_adSlot"]', '[class*="-adSlot"]',
+            '[class*="AdSlot"]', '[class*="AdWrapper"]',
             '#onetrust-consent-sdk',
             '.onetrust-pc-dark-filter',
             '#didomi-host',
@@ -1669,22 +1728,6 @@ function initStudocuAdBlocker() {
         // Strip inline paywall cards inside live .pf containers without touching core content
         document.querySelectorAll('.pf').forEach(pf => {
             stripStudocuPaywallBanners(pf);
-        });
-
-        // Unblur document wrapper & pages safely and ensure display is block
-        document.querySelectorAll('.pf, .pc, #document-wrapper').forEach(el => {
-            el.style.filter = 'none';
-            el.style.webkitFilter = 'none';
-            el.style.opacity = '1';
-            el.style.visibility = 'visible';
-            el.style.display = 'block';
-        });
-
-        document.querySelectorAll('.page-content, [class*="blurredImageWrapper"], [class*="blurred"] img').forEach(el => {
-            el.style.filter = 'none';
-            el.style.webkitFilter = 'none';
-            el.style.opacity = '1';
-            el.style.visibility = 'visible';
         });
     };
 
@@ -1915,8 +1958,14 @@ async function runStudocuCleanViewer() {
             // Strip ad banners, paywall overlays, inline paywall cards, or buttons
             stripStudocuPaywallBanners(clone);
 
-            // Unhide any force-hidden elements inside clone
+            // Physically purge hydration-hidden banners/promo nodes from the detached clone
+            clone.querySelectorAll('[data-dc-hidden="1"]').forEach(el => {
+                try { el.remove(); } catch (e) {}
+            });
+
+            // Unhide any force-hidden non-sanitized elements inside clone
             clone.querySelectorAll('[style]').forEach(el => {
+                if (typeof el.closest === 'function' && el.closest('[data-dc-hidden="1"]')) return;
                 const st = el.getAttribute('style') || '';
                 if (/display:\s*none/i.test(st)) {
                     el.style.setProperty('display', 'block', 'important');
@@ -1941,7 +1990,10 @@ async function runStudocuCleanViewer() {
 
             // Handle background image layer
             const hasText = clone.querySelectorAll('.t').length > 5;
-            let imgEl = clone.querySelector('img.bi') || clone.querySelector('img');
+            const selectableImgs = Array.from(clone.querySelectorAll('img')).filter(img => {
+                return !(typeof img.closest === 'function' && img.closest('[data-dc-hidden="1"]'));
+            });
+            let imgEl = selectableImgs.find(img => typeof img.matches === 'function' && img.matches('img.bi')) || selectableImgs[0];
             if (!imgEl) {
                 imgEl = document.createElement('img');
                 imgEl.className = 'bi x0 y0 w1 h1';
@@ -2034,6 +2086,7 @@ async function runStudocuCleanViewer() {
             pagesList.forEach(p => {
                 const wrapperPageIdx = parseInt(p.dataset && p.dataset.pageIndex ? p.dataset.pageIndex : '', 10);
                 p.querySelectorAll('img').forEach(img => {
+                    if (typeof img.closest === 'function' && img.closest('[data-dc-hidden="1"]')) return;
                     const src = img.getAttribute('src');
                     if (src && src.startsWith('http') && !seenUrls.has(src)) {
                         seenUrls.add(src);
@@ -2100,6 +2153,7 @@ async function runStudocuCleanViewer() {
             // Replace img src attributes with transient Blob Object URLs
             pagesList.forEach(p => {
                 p.querySelectorAll('img').forEach(img => {
+                    if (typeof img.closest === 'function' && img.closest('[data-dc-hidden="1"]')) return;
                     const s = img.getAttribute('src');
                     if (urlMap[s]) {
                         img.setAttribute('src', urlMap[s]);

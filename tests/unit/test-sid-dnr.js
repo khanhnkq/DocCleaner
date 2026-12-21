@@ -48,6 +48,7 @@ async function runTests() {
   };
 
   const EXPECTED_SID_REGEX = '^https?://([^/]+\\.)?studocu\\.(com|vn)/(?:[^?#]*/)?document/[^?#]*\\?(?:[^#]*&)?sid=';
+  const SID_REMOVE_PARAMS = ['sid', 'SID', 'Sid', 'sId', 'siD', 'SId', 'SiD', 'sID'];
 
   const toHost = (value) => JSON.parse(JSON.stringify(value));
 
@@ -96,7 +97,7 @@ async function runTests() {
         redirect: {
           transform: {
             queryTransform: {
-              removeParams: ['sid']
+              removeParams: SID_REMOVE_PARAMS
             }
           }
         }
@@ -130,6 +131,23 @@ async function runTests() {
     ];
     for (const url of positives) {
       assert.strictEqual(sandbox.matchesSidStripUrl(url), true, `Expected match: ${url}`);
+    }
+  });
+
+  await test('rule 1002 removeParams enumerates all 8 sid case permutations for case-sensitive DNR execution', async () => {
+    const { sandbox } = initBackground();
+    const rule = toHost(sandbox.buildSidStripRule());
+    const removeParams = rule.action.redirect.transform.queryTransform.removeParams;
+    assert.deepStrictEqual(removeParams, SID_REMOVE_PARAMS);
+
+    for (const variant of SID_REMOVE_PARAMS) {
+      const url = `https://www.studocu.vn/vn/document/uni/course/slug/123?${variant}=SECRET&foo=1`;
+      assert.strictEqual(sandbox.matchesSidStripUrl(url), true, `regexFilter must match ?${variant}=`);
+      const parsed = new URL(url);
+      for (const key of [...parsed.searchParams.keys()]) {
+        if (removeParams.includes(key)) parsed.searchParams.delete(key);
+      }
+      assert.strictEqual(parsed.href, 'https://www.studocu.vn/vn/document/uni/course/slug/123?foo=1', `case-sensitive removeParams must strip ?${variant}=`);
     }
   });
 
@@ -168,7 +186,7 @@ async function runTests() {
     const byId = Object.fromEntries(rules.map((r) => [r.id, toHost(r)]));
     assert.deepStrictEqual(byId[1001], EXPECTED_COOKIE_RULE);
     assert.strictEqual(byId[1002].priority, 2);
-    assert.deepStrictEqual(byId[1002].action.redirect.transform.queryTransform, { removeParams: ['sid'] });
+    assert.deepStrictEqual(byId[1002].action.redirect.transform.queryTransform, { removeParams: SID_REMOVE_PARAMS });
     assert.strictEqual(byId[1002].condition.regexFilter, EXPECTED_SID_REGEX);
     assert.strictEqual(byId[1002].condition.isUrlFilterCaseSensitive, false);
     assert.deepStrictEqual(byId[1002].condition.resourceTypes, ['main_frame']);

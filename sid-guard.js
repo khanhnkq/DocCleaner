@@ -83,20 +83,41 @@
         return candidates.some((value) => value.includes('/html/pages/blurred/'));
     }
 
-    function detectBlurredStudocuState(doc) {
-        const target = doc || (typeof document !== 'undefined' ? document : null);
-        let hasBlurredPages = false;
-        const data = readNextData(target);
-        const access = data && data.props && data.props.pageProps && data.props.pageProps.documentAccess;
-        if (access && access.hasBlurredPages === true) hasBlurredPages = true;
-        let blurredAssetCount = 0;
-        try {
-            const imgs = target && typeof target.querySelectorAll === 'function'
-                ? target.querySelectorAll('img') : [];
-            for (const img of imgs) {
-                if (imageHasBlurredAsset(img)) blurredAssetCount++;
+    function extractDocIdFromUrl(urlString) {
+        if (typeof urlString !== 'string' || !urlString) return null;
+        try { const m = new URL(urlString).pathname.match(/\/document\/(?:[^/]+\/)*(\d+)\/?$/i); return m ? m[1] : null; }
+        catch (e) { return null; }
+    }
+
+    function detectBlurredStudocuState(doc, hrefArg) {
+        const spec = doc && typeof doc === 'object' && typeof doc.querySelectorAll !== 'function' &&
+            ('nextDataText' in doc || 'imageSrcs' in doc || 'href' in doc) ? doc : null;
+        const target = spec ? null : (doc || (typeof document !== 'undefined' ? document : null));
+        const href = typeof hrefArg === 'string' ? hrefArg
+            : (hrefArg && typeof hrefArg.href === 'string' ? hrefArg.href
+                : (spec && typeof spec.href === 'string' ? spec.href : ''));
+        let data = null;
+        if (spec) {
+            if (typeof spec.nextDataText === 'string' && spec.nextDataText) {
+                try { const p = JSON.parse(spec.nextDataText); data = p && typeof p === 'object' ? p : null; } catch (e) {}
             }
-        } catch (e) {}
+        } else data = readNextData(target);
+        const pageProps = data && data.props && data.props.pageProps;
+        const access = pageProps && pageProps.documentAccess;
+        const nextId = pageProps && pageProps.document ? pageProps.document.id : null;
+        const urlId = extractDocIdFromUrl(href);
+        const stale = !!(urlId && nextId !== null && nextId !== undefined && nextId !== '' && String(urlId) !== String(nextId));
+        const hasBlurredPages = !stale && !!(access && access.hasBlurredPages === true);
+        let blurredAssetCount = 0;
+        if (spec) {
+            const srcs = Array.isArray(spec.imageSrcs) ? spec.imageSrcs : [];
+            blurredAssetCount = srcs.filter((src) => typeof src === 'string' && src.includes('/html/pages/blurred/')).length;
+        } else {
+            try {
+                const imgs = target && typeof target.querySelectorAll === 'function' ? target.querySelectorAll('img') : [];
+                for (const img of imgs) if (imageHasBlurredAsset(img)) blurredAssetCount++;
+            } catch (e) {}
+        }
         return { hasBlurredPages, blurredAssetCount };
     }
 
@@ -123,9 +144,7 @@
         } catch (e) { return false; }
     }
 
-    function getDefaultStorage() {
-        try { return typeof sessionStorage !== 'undefined' ? sessionStorage : null; } catch (e) { return null; }
-    }
+    function getDefaultStorage() { try { return typeof sessionStorage !== 'undefined' ? sessionStorage : null; } catch (e) { return null; } }
 
     function resolveBlurredFlag(opts) {
         if (opts.isBlurred === true || opts.blurred === true || opts.hasBlurredPages === true) return true;
@@ -155,11 +174,13 @@
         const nowMs = typeof opts.nowMs === 'number' && Number.isFinite(opts.nowMs) ? opts.nowMs : Date.now();
         const rawStamp = readCooldownStamp(storage, key);
         const lastMs = typeof rawStamp === 'number' ? rawStamp : Number(rawStamp);
-        if (typeof rawStamp === 'string' && rawStamp !== '' && Number.isFinite(lastMs) &&
-            nowMs >= lastMs && (nowMs - lastMs) < RELOAD_COOLDOWN_MS) {
+        const hasStamp = (typeof rawStamp === 'number' || (typeof rawStamp === 'string' && rawStamp !== '')) && Number.isFinite(lastMs);
+        if (hasStamp && nowMs >= lastMs && (nowMs - lastMs) < RELOAD_COOLDOWN_MS) {
             return { action: 'none', cleanUrl };
         }
-        writeCooldownStamp(storage, key, String(nowMs));
+        if (!writeCooldownStamp(storage, key, String(nowMs))) {
+            return { action: 'none', cleanUrl };
+        }
         return { action: 'reload-clean', cleanUrl };
     }
 

@@ -61,6 +61,14 @@ const SUITES = [
     milestone: 'P2-SID-GUARD'
   },
   {
+    name: 'Phase 2 sid Guard Integration (Toggle/SPA/Clean Reader)',
+    file: 'unit/test-sid-guard-integration.js',
+    type: 'unit',
+    tier: 'Phase 2',
+    scenarios: ['dc_cookie_shield Toggle', 'pushState/popstate Recovery', 'Clean Reader Cloning', 'Stale __NEXT_DATA__'],
+    milestone: 'P2-SID-GUARD-INT'
+  },
+  {
     name: 'Phase 2 DNR sid Strip & Permission Lock',
     file: 'unit/test-sid-dnr.js',
     type: 'unit',

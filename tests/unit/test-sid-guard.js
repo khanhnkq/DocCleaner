@@ -33,6 +33,7 @@ async function runTests() {
   const i18nPath = path.join(rootDir, 'i18n.js');
 
   const toHost = (value) => JSON.parse(JSON.stringify(value));
+  const wait = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
   const DOC_BASE = 'https://www.studocu.vn/vn/document/truong-dai-hoc/kinh-te/kinh-te-vi-mo/12345';
 
   function loadGuard(extraGlobals = {}) {
@@ -106,12 +107,7 @@ async function runTests() {
     assert.ok(lineCount < 200, `sid-guard.js must be < 200 lines (got ${lineCount})`);
 
     const { ctx, win } = loadGuard();
-    const expectedFns = [
-      'isStudocuDocumentUrl',
-      'stripSidFromUrl',
-      'detectBlurredStudocuState',
-      'evaluateSidRecovery'
-    ];
+    const expectedFns = ['isStudocuDocumentUrl', 'stripSidFromUrl', 'detectBlurredStudocuState', 'evaluateSidRecovery'];
     for (const fn of expectedFns) {
       assert.strictEqual(typeof ctx[fn], 'function', `${fn} must be on globalThis`);
       assert.strictEqual(typeof win[fn], 'function', `${fn} must be on window`);
@@ -134,24 +130,16 @@ async function runTests() {
     const positives = [
       'https://www.studocu.vn/vn/document/truong-dai-hoc/kinh-te/kinh-te-vi-mo/12345',
       'https://www.studocu.com/en/document/uni/course/slug/122145490?sid=1#x',
-      'http://studocu.com/document/doc-123',
-      'https://STUDOCU.VN/vn/document/UPPER/123/'
+      'http://studocu.com/document/doc-123', 'https://STUDOCU.VN/vn/document/UPPER/123/'
     ];
     for (const url of positives) {
       assert.strictEqual(ctx.isStudocuDocumentUrl(url), true, `Should accept ${url}`);
     }
     const negatives = [
-      'https://www.studocu.vn/vn/login?sid=1',
-      'https://www.studocu.vn/vn/documents/123?sid=1',
-      'https://www.scribd.com/document/123?sid=1',
-      'https://studocu.com.evil.com/document/123?sid=1',
-      'https://evilstudocu.com/document/123?sid=1',
-      'https://example.com/document/123?sid=1',
-      'not a url',
-      '',
-      null,
-      undefined,
-      123
+      'https://www.studocu.vn/vn/login?sid=1', 'https://www.studocu.vn/vn/documents/123?sid=1',
+      'https://www.scribd.com/document/123?sid=1', 'https://studocu.com.evil.com/document/123?sid=1',
+      'https://evilstudocu.com/document/123?sid=1', 'https://example.com/document/123?sid=1',
+      'not a url', '', null, undefined, 123
     ];
     for (const url of negatives) {
       assert.strictEqual(ctx.isStudocuDocumentUrl(url), false, `Should reject ${String(url)}`);
@@ -309,22 +297,31 @@ async function runTests() {
     assert.strictEqual(storage.map.get('dc_sid_reload_v1:/en/document/uni/course/other/999'), '1030001');
   });
 
-  await test('evaluateSidRecovery supports plain-object storage and never throws on storage read/write failures', async () => {
+  await test('evaluateSidRecovery supports plain-object storage, numeric timestamps, and fails safe on storage failures', async () => {
     const { ctx } = loadGuard();
+    const key = 'dc_sid_reload_v1:/vn/document/truong-dai-hoc/kinh-te/kinh-te-vi-mo/12345';
     const plain = {};
     const result = toHost(ctx.evaluateSidRecovery({ url: `${DOC_BASE}?sid=SECRET`, isBlurred: true, storage: plain, nowMs: 500 }));
     assert.strictEqual(result.action, 'reload-clean');
-    assert.strictEqual(plain['dc_sid_reload_v1:/vn/document/truong-dai-hoc/kinh-te/kinh-te-vi-mo/12345'], '500');
+    assert.strictEqual(plain[key], '500');
+
+    const numericPlain = { [key]: 1000 };
+    const resultNumeric = toHost(ctx.evaluateSidRecovery({ url: `${DOC_BASE}?sid=SECRET`, isBlurred: true, storage: numericPlain, nowMs: 2000 }));
+    assert.deepStrictEqual(resultNumeric, { action: 'none', cleanUrl: DOC_BASE }, 'Numeric timestamp in plain object must enforce cooldown');
+    assert.strictEqual(numericPlain[key], 1000);
 
     const throwingStorage = {
       getItem() { throw new Error('SecurityError'); },
       setItem() { throw new Error('QuotaExceededError'); }
     };
     const resultThrow = toHost(ctx.evaluateSidRecovery({ url: `${DOC_BASE}?sid=SECRET`, isBlurred: true, storage: throwingStorage, nowMs: 900 }));
-    assert.deepStrictEqual(resultThrow, { action: 'reload-clean', cleanUrl: DOC_BASE });
+    assert.deepStrictEqual(resultThrow, { action: 'none', cleanUrl: DOC_BASE }, 'Throwing storage must fail safe without reloading');
+    const blockedStorage = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } };
+    assert.deepStrictEqual(toHost(ctx.evaluateSidRecovery({ url: `${DOC_BASE}?sid=SECRET`, isBlurred: true, storage: blockedStorage, nowMs: 901 })), { action: 'none', cleanUrl: DOC_BASE });
+    assert.deepStrictEqual(toHost(ctx.evaluateSidRecovery({ url: `${DOC_BASE}?sid=SECRET`, isBlurred: true, storage: null, nowMs: 902 })), { action: 'none', cleanUrl: DOC_BASE }, 'Null storage must fail safe without reloading');
 
     const corruptStorage = makeMemoryStorage();
-    corruptStorage.map.set('dc_sid_reload_v1:/vn/document/truong-dai-hoc/kinh-te/kinh-te-vi-mo/12345', 'not-a-number');
+    corruptStorage.map.set(key, 'not-a-number');
     const resultCorrupt = toHost(ctx.evaluateSidRecovery({ url: `${DOC_BASE}?sid=SECRET`, isBlurred: true, storage: corruptStorage, nowMs: 1200 }));
     assert.strictEqual(resultCorrupt.action, 'reload-clean', 'Corrupt cooldown value must be treated as missing');
   });
@@ -426,6 +423,7 @@ async function runTests() {
       nextData: nextDataWith(true),
       imgs: [{ src: 'https://doc-assets.studocu.com/key/html/pages/blurred/page1.webp' }]
     });
+    await wait();
     assert.strictEqual(replaced.length, 1, 'Blurred initial load must trigger exactly one location.replace');
     assert.strictEqual(replaced[0], `${DOC_BASE}?foo=1#frag`, 'Must navigate to clean URL preserving other params & hash');
     const key = 'dc_sid_reload_v1:/vn/document/truong-dai-hoc/kinh-te/kinh-te-vi-mo/12345';
@@ -438,6 +436,7 @@ async function runTests() {
       url,
       nextData: nextDataWith(false)
     });
+    await wait();
     assert.strictEqual(replaced.length, 0, 'Unblurred page must not reload');
     assert.strictEqual(mockDOM.window.location.href, `${DOC_BASE}?foo=1#frag`, 'History URL must be cleaned in place');
   });
@@ -447,6 +446,7 @@ async function runTests() {
       url: DOC_BASE,
       nextData: nextDataWith(false)
     });
+    await wait();
     assert.strictEqual(mockDOM.window.location.href, DOC_BASE);
 
     // Unblurred: client-side replaceState appends sid -> clean in place, no navigation
@@ -467,6 +467,7 @@ async function runTests() {
       url: DOC_BASE,
       nextData: nextDataWith(false)
     });
+    await wait();
     const key = 'dc_sid_reload_v1:/vn/document/truong-dai-hoc/kinh-te/kinh-te-vi-mo/12345';
 
     // Simulate bfcache/Orca appending sid + server blur marker before pageshow

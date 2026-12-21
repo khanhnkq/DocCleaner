@@ -109,15 +109,17 @@ async function runTests() {
     pf.appendChild(blurredProtected);
 
     const premiumWrapper = el(doc, 'div', 's8pwRG_mobilePremiumBannerWrapper');
+    const lowerPremiumWrapper = el(doc, 'div', 's8pwRG_premiumBannerWrapper');
     const blobContainer = el(doc, 'div', 'vHt8Pq_blobContainer');
     const illustrationBanner = el(doc, 'div', 'LvXanq_illustrationBannerWrapper');
     const topFloating = el(doc, 'div', 'JGlYUa_topFloatingComponent');
     pf.appendChild(premiumWrapper);
+    pf.appendChild(lowerPremiumWrapper);
     pf.appendChild(blobContainer);
     pf.appendChild(illustrationBanner);
     pf.appendChild(topFloating);
 
-    for (const node of [inlineBanner, previewBanner, paywallCard, premiumWrapper, blobContainer, illustrationBanner, topFloating]) {
+    for (const node of [inlineBanner, previewBanner, paywallCard, premiumWrapper, lowerPremiumWrapper, blobContainer, illustrationBanner, topFloating]) {
       node.remove = () => {
         throw new Error('React-managed SSR node must never be removed during hydration');
       };
@@ -137,6 +139,7 @@ async function runTests() {
     assertHidden(previewBanner, 'previewBanner');
     assertHidden(paywallCard, 'out-of-focus paywall card');
     assertHidden(premiumWrapper, 'mobilePremiumBannerWrapper');
+    assertHidden(lowerPremiumWrapper, 'premiumBannerWrapper (lowercase p)');
     assertHidden(blobContainer, 'blobContainer');
     assertHidden(illustrationBanner, 'illustrationBannerWrapper');
     assertHidden(topFloating, 'topFloatingComponent');
@@ -184,7 +187,50 @@ async function runTests() {
     const externalOverlay = el(doc, 'div', '', { id: 'onetrust-consent-sdk' });
     doc.body.appendChild(externalOverlay);
 
+    // Page-level residual wrappers outside .pf must also be hidden non-destructively
+    const docWrapper = el(doc, 'div', '', { id: 'document-wrapper' });
+    const pageBlurredWrapper = el(doc, 'div', 'Page_blurredImageWrapper__xyz');
+    docWrapper.appendChild(pageBlurredWrapper);
+    mainWrapper.appendChild(docWrapper);
+    const pageLevelWrappers = [
+      el(doc, 'div', 's8pwRG_premiumBannerWrapper'),
+      el(doc, 'div', 's8pwRG_mobilePremiumBannerWrapper'),
+      el(doc, 'div', 'vHt8Pq_blobContainer'),
+      el(doc, 'div', 'LvXanq_illustrationBannerWrapper'),
+      el(doc, 'div', 'JGlYUa_topFloatingComponent')
+    ];
+    pageLevelWrappers.forEach((node) => mainWrapper.appendChild(node));
+
+    // Boundary selectors must never hide these false-positive collision classes
+    const collisionClasses = ['downloadWrapper', 'uploadWrapper', 'loadWrapper', 'headWrapper', 'readWrapper', 'downloadSlot', 'headSlot'];
+    const collisionNodes = collisionClasses.map((cls) => {
+      const node = el(doc, 'div', cls);
+      mainWrapper.appendChild(node);
+      return node;
+    });
+
     assert.doesNotThrow(() => loadContent(mockDOM));
+
+    assertUntouchedCore(pf, '.pf');
+    assertUntouchedCore(pc, '.pc.page-content');
+    assertUntouchedCore(tSpan, '.t');
+    assertUntouchedCore(bi, 'img.bi');
+    assertUntouchedCore(docWrapper, '#document-wrapper');
+    assertUntouchedCore(pageBlurredWrapper, '[class*="blurredImageWrapper"]');
+    pageLevelWrappers.forEach((node, i) => assertHidden(node, `page-level wrapper ${i + 1}`));
+    collisionNodes.forEach((node, i) => assertUntouchedCore(node, `collision class ${collisionClasses[i]}`));
+
+    // Finding 9: initStudocuAdBlocker must not clobber inline styles on live SSR nodes
+    for (const [label, node] of [['.pf', pf], ['.pc', pc], ['#document-wrapper', docWrapper], ['blurredImageWrapper', pageBlurredWrapper]]) {
+      assert.strictEqual(node.style.filter, undefined, `${label} style.filter must stay untouched`);
+      assert.strictEqual(node.style.webkitFilter, undefined, `${label} style.webkitFilter must stay untouched`);
+      assert.strictEqual(node.style.opacity, undefined, `${label} style.opacity must stay untouched`);
+      assert.strictEqual(node.style.visibility, undefined, `${label} style.visibility must stay untouched`);
+      assert.strictEqual(node.style.display, undefined, `${label} style.display must stay untouched`);
+    }
+    const unblurCss = fs.readFileSync(cssPath, 'utf8');
+    assert.ok(/\.pf,\s*\.pc,\s*#document-wrapper\s*\{[^}]*filter:\s*none\s*!important/i.test(unblurCss), 'CSS must unblur .pf/.pc/#document-wrapper');
+    assert.ok(/\.page-content,\s*\[class\*="blurredImageWrapper"\][\s\S]*?filter:\s*none\s*!important/i.test(unblurCss), 'CSS must unblur .page-content and blurredImageWrapper');
 
     assertUntouchedCore(pf, '.pf');
     assertUntouchedCore(pc, '.pc.page-content');
@@ -255,6 +301,7 @@ async function runTests() {
     const requiredSelectors = [
       '[data-dc-hidden="1"]',
       '[class*="mobilePremiumBannerWrapper"]',
+      '[class*="premiumBannerWrapper"]',
       '[class*="blobContainer"]',
       '[class*="illustrationBannerWrapper"]',
       '[class*="topFloatingComponent"]',
@@ -268,6 +315,14 @@ async function runTests() {
       '.adSlot',
       '.ad-slot',
       '.adWrapper',
+      '[class^="adWrapper"]',
+      '[class*=" adWrapper"]',
+      '[class*="_adWrapper"]',
+      '[class*="-adWrapper"]',
+      '[class^="adSlot"]',
+      '[class*=" adSlot"]',
+      '[class*="_adSlot"]',
+      '[class*="-adSlot"]',
       '.stickyAd',
       '.betweenPagesAd'
     ];
@@ -288,6 +343,63 @@ async function runTests() {
       const tokenRe = new RegExp(`(^|[\\s,])${escaped}($|[\\s,])`);
       assert.ok(!tokenRe.test(hiddenSelectorText), `Hidden CSS must NOT hide protected selector ${protectedSel}`);
     }
+  });
+
+  await test('custom_style.css residual wrappers and boundary adWrapper/adSlot selectors have zero false-positive collisions', async () => {
+    const css = fs.readFileSync(cssPath, 'utf8');
+    const screenCss = css.split('@media print')[0].replace(/\/\*[\s\S]*?\*\//g, '');
+    const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
+    let match;
+    const hiddenSelectors = [];
+    while ((match = ruleRe.exec(screenCss)) !== null) {
+      if (/display\s*:\s*none\s*!important/i.test(match[2])) {
+        match[1].split(',').map((s) => s.trim()).filter(Boolean).forEach((s) => hiddenSelectors.push(s));
+      }
+    }
+
+    function classSelectorMatches(selector, className) {
+      let rest = selector.trim();
+      if (!rest || /[\s>+~:()]/.test(rest)) return false;
+      const tokens = className.split(/\s+/).filter(Boolean);
+      while (rest.length > 0) {
+        let m;
+        if ((m = rest.match(/^\.([A-Za-z0-9_-]+)/))) {
+          if (!tokens.includes(m[1])) return false;
+          rest = rest.slice(m[0].length);
+        } else if ((m = rest.match(/^\[class\*="([^"]*)"\]/))) {
+          if (!className.includes(m[1])) return false;
+          rest = rest.slice(m[0].length);
+        } else if ((m = rest.match(/^\[class\^="([^"]*)"\]/))) {
+          if (!className.startsWith(m[1])) return false;
+          rest = rest.slice(m[0].length);
+        } else {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    const positiveClasses = [
+      's8pwRG_premiumBannerWrapper', 's8pwRG_mobilePremiumBannerWrapper',
+      'vHt8Pq_blobContainer', 'LvXanq_illustrationBannerWrapper', 'JGlYUa_topFloatingComponent',
+      'adWrapper', 'adWrapper_x', 'foo adWrapper', 'foo_adWrapper', 'foo-adWrapper',
+      'adSlot', 'adSlot_x', 'foo adSlot', 'foo_adSlot', 'foo-adSlot'
+    ];
+    for (const cls of positiveClasses) {
+      assert.ok(hiddenSelectors.some((sel) => classSelectorMatches(sel, cls)), `Hidden CSS must match positive class: ${cls}`);
+    }
+
+    const collisionClasses = ['downloadWrapper', 'uploadWrapper', 'loadWrapper', 'headWrapper', 'readWrapper', 'downloadSlot', 'headSlot'];
+    for (const cls of collisionClasses) {
+      const matched = hiddenSelectors.filter((sel) => classSelectorMatches(sel, cls));
+      assert.deepStrictEqual(matched, [], `${cls} must never be matched by hidden CSS selectors: ${matched.join(', ')}`);
+    }
+
+    assert.ok(!css.includes('[class*="adWrapper"]'), 'Unanchored [class*="adWrapper"] must be removed from custom_style.css');
+    assert.ok(!css.includes('[class*="adSlot"]'), 'Unanchored [class*="adSlot"] must be removed from custom_style.css');
+    const contentSrc = fs.readFileSync(contentPath, 'utf8');
+    assert.ok(!contentSrc.includes('[class*="adWrapper"]'), 'content.js must never use unanchored [class*="adWrapper"]');
+    assert.ok(!contentSrc.includes('[class*="adSlot"]'), 'content.js must never use unanchored [class*="adSlot"]');
   });
 
   console.log(`\nAll ${testCount} assertions in test-hydration-and-overlays.js passed successfully!`);

@@ -373,6 +373,21 @@ class MockElement {
     }
   }
 
+  cloneNode(deep = false) {
+    const copy = new MockElement(this.tagName, this.ownerDocument);
+    copy.attributes = { ...this.attributes };
+    copy.style = { ...this.style };
+    copy._innerText = this._innerText;
+    copy._innerHTML = this._innerHTML;
+    if (deep) {
+      for (const child of this.children) {
+        const cloned = typeof child.cloneNode === 'function' ? child.cloneNode(true) : child;
+        copy.appendChild(cloned);
+      }
+    }
+    return copy;
+  }
+
   get innerText() {
     if (this._innerText) return this._innerText;
     return this.children.map((c) => c.innerText || '').join(' ').trim();
@@ -593,7 +608,9 @@ function createMockDOM(options = {}) {
       hash: parsedUrl.hash
     },
     history: {
+      state: null,
       pushState: (state, title, newUrl) => {
+        windowMock.history.state = state;
         if (newUrl) {
           const resolved = new URL(newUrl, windowMock.location.href);
           windowMock.location.href = resolved.href;

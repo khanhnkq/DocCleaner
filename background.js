@@ -173,7 +173,7 @@ function buildSidStripRule() {
       redirect: {
         transform: {
           queryTransform: {
-            removeParams: ['sid']
+            removeParams: ['sid', 'SID', 'Sid', 'sId', 'siD', 'SId', 'SiD', 'sID']
           }
         }
       }
